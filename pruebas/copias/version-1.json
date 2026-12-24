@@ -1,0 +1,51 @@
+{
+ "app": "entrenamiento",
+ "exportado": "2026-12-24T22:00:00.000Z",
+ "datos": {
+  "version": 1,
+  "intentos": [
+   {
+    "t": 1,
+    "dia": "2026-12-24",
+    "key": "mecatronica-01/nivel-tanque-negativo",
+    "version": 1,
+    "tipo": "opcion",
+    "bien": true,
+    "confianza": "seguro",
+    "seg": 60
+   },
+   {
+    "t": 2,
+    "dia": "2026-12-24",
+    "key": "mecatronica-01/par-salida-reductor",
+    "version": 1,
+    "tipo": "calculo",
+    "bien": false,
+    "confianza": "dudo",
+    "seg": 90
+   }
+  ],
+  "sesiones": [
+   {
+    "t": 3,
+    "dia": "2026-12-24",
+    "min": 3,
+    "hechos": 2,
+    "parecio": "justa"
+   }
+  ],
+  "manual": {
+   "mecatronica-01/nivel-tanque-negativo": {
+    "t": 1,
+    "nota": "3,6 mA"
+   }
+  },
+  "propias": [],
+  "marcas": {},
+  "packs": [],
+  "borradores": [],
+  "sesion": null,
+  "ultimaCopia": "2026-12-24T22:00:00.000Z",
+  "desde": "2026-12-24"
+ }
+}

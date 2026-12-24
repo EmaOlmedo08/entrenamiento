@@ -65,6 +65,16 @@ export function evaluarAbierta(e, marcados) {
 /* ---------- Modo Guardia ---------- */
 export const accionDe = (e, id) => e.acciones.find((a) => a.id === id);
 export const gastado = (e, hechas) => suma(hechas.map((id) => accionDe(e, id).min));
+/** Si el caso deja cortar la energía y no trae cómo reponerla, se agrega: cortar primero no puede dejarte sin salida. */
+export function completar(e) {
+  if (e.tipo !== "guardia") return e;
+  const vuelve = (e.estados_iniciales || []).filter((s) => e.acciones.some((a) => (a.saca || []).includes(s)) && !e.acciones.some((a) => (a.pone || []).includes(s)));
+  if (!vuelve.length) return e;
+  const deja = [...new Set(e.acciones.filter((a) => (a.saca || []).some((s) => vuelve.includes(s))).flatMap((a) => a.pone || []))];
+  return { ...e, acciones: [...e.acciones, { id: "reponer", texto: "Despejar la zona, sacar el bloqueo y reponer la energía", min: 3, resultado: "La máquina tiene energía otra vez.", pone: vuelve, saca: deja, necesita: [{ estado: deja[0], porque: "La máquina ya tiene energía." }] }] };
+}
+/** Cortar o reponer se puede repetir si volvió a hacer falta; una medición ya hecha, no. */
+export function repetible(e, hechas, a) { const s = estadosTras(e, hechas); return !!a.pone?.length && a.pone.some((x) => !s.has(x)); }
 /** Condiciones de la máquina después de esos pasos (por ejemplo: energizado, bloqueado). */
 export function estadosTras(e, hechas) {
   const s = new Set(e.estados_iniciales || []);
