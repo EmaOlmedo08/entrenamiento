@@ -15,7 +15,8 @@ Contestá **solo con un JSON**, sin texto antes ni después. Si no te digo cuán
 - No digas en el enunciado, el título o una opción cuál es la respuesta. La correcta no puede ser siempre la más larga.
 - Nunca un paso inseguro como bueno. Antes de tocar: cortar, bloquear, señalizar y comprobar que no haya tensión, presión ni movimiento. Ojo con la energía guardada: capacitores, acumuladores, resortes, pesos.
 - Si no estás seguro de un dato, no lo uses. No inventes normas, artículos, valores de fabricante ni direcciones.
-- Si el ejercicio **depende** de un dato de seguridad, de una norma o de un fabricante, lleva `delicado` y una fuente que abriste, con su dirección y la fecha. Si no la podés abrir, hacé otro ejercicio.
+- Si el ejercicio **depende** de un dato de seguridad, de una norma o de un fabricante, lleva `delicado` y una fuente que abriste, con su dirección y la fecha. Si no la podés abrir, hacé otro ejercicio. Cortar, bloquear, descargar y comprobar como procedimiento general no lo hace delicado; un tiempo, una distancia o un límite concretos, sí.
+- Si el caso necesita datos de catálogo, dalos en el enunciado como parte de la situación, sin nombrar marca ni modelo.
 
 ## El pack
 ```json
@@ -29,7 +30,7 @@ Contestá **solo con un JSON**, sin texto antes ni después. Si no te digo cuán
 Áreas que ya existen: `control` (PLC y automatización), `electricidad` (Instalaciones y máquinas eléctricas), `mecanica` (Mecánica), `neumatica-hidraulica` (Neumática e hidráulica), `instrumentacion` (Instrumentación). Declarar en `areas` las que uses. Los `id` van en minúsculas, sin tildes, con guiones, y no se repiten.
 
 ## Lo que llevan todos
-`id`, `version` (1), `tipo` (`opcion`, `calculo`, `abierta` o `guardia`), `titulo` (hasta 70 letras), `area`, `nivel` (1 fácil, 2 medio, 3 difícil), `minutos` (opción 3, cálculo 5, abierta 8, guardia 10), `enunciado` (hasta 80 palabras), `regla` (hasta 260 letras) y `fuente`: `{ "texto": "…", "url": "https://…", "cotejada": "2026-12-24" }`; `url` y `cotejada` solo si la abriste.
+`id`, `version` (1), `tipo` (`opcion`, `calculo`, `abierta` o `guardia`), `titulo` (hasta 70 letras), `area`, `nivel` (1 fácil, 2 medio, 3 difícil), `minutos` (opción 3, cálculo 5, abierta 8, guardia 10), `enunciado` (hasta 80 palabras), `regla` (hasta 260 letras) y `fuente`: `{ "texto": "…", "url": "https://…", "cotejada": "2026-12-24" }`; `url` y `cotejada` solo si la abriste. Sin `delicado` alcanza con `texto`: de qué principio o práctica sale.
 Opcionales: `pista`, `etiquetas` (lista de palabras) y `delicado` (lista con `"seguridad"`, `"norma"` o `"fabricante"`; obliga a poner `url` y `cotejada`).
 
 ## Opción múltiple
@@ -39,10 +40,10 @@ Opcionales: `pista`, `etiquetas` (lista de palabras) y `delicado` (lista con `"s
  { "texto": "…", "correcta": true, "porque": "…" }
 ]
 ```
-Cuatro opciones y una sola correcta. Con los datos dados, ninguna otra se puede defender.
+Cuatro opciones y una sola correcta. La app mezcla el orden de las opciones y de los diagnósticos: no escribas «la primera» ni «todas las anteriores». Con los datos dados, ninguna otra se puede defender.
 
 ## Cálculo
-Los números cambian cada vez. En el enunciado van entre llaves: `Un motor de {P} kW…`.
+Los números cambian cada vez. En el enunciado van entre llaves: `Un motor de {P} kW…`. Si una variable no tiene unidad, no pongas `unidad`.
 ```json
 "variables": {
  "P": { "min": 1, "max": 5.5, "paso": 0.5, "unidad": "kW" },
@@ -103,7 +104,7 @@ Un caso de falla con tiempo limitado. Cada acción gasta minutos y devuelve una 
 - Las lecturas tienen que ser coherentes entre sí y con la física, y descartar los otros diagnósticos.
 - `texto` no delata nada: ni que es peligrosa, ni que falta cortar antes.
 - `necesita` con `"seguridad": true` es lo que no se puede saltear. Quien lo intenta queda frenado y no aprueba.
-- `prueba`: los grupos de mediciones que demuestran el diagnóstico; alcanza con completar uno. Al menos dos por grupo: con una sola se aprobaría adivinando. Si hay otro camino que también lo demuestra, agregalo como otro grupo.
+- `prueba`: los grupos de acciones (mediciones u observaciones) que demuestran el diagnóstico; alcanza con completar uno. Al menos dos por grupo: con una sola se aprobaría adivinando. Si hay otro camino que también lo demuestra, agregalo como otro grupo.
 - `camino_experto`: lo que haría alguien con oficio, en orden, dentro del tiempo y sin nada inseguro. Tiene que incluir una `prueba` completa.
 
 Antes de contestar, resolvé cada ejercicio de nuevo como si no conocieras la respuesta. Si te da distinto, corregilo.
