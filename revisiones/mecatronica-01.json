@@ -1,0 +1,50 @@
+{
+ "celda-espera-pinza": {
+  "version": 1,
+  "huella": "7b6d042036188729",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cilindro-a-tirones": {
+  "version": 1,
+  "huella": "a704f6166a4ac2eb",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "extractor-que-zumba": {
+  "version": 1,
+  "huella": "cf193195c26ef610",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "nivel-tanque-negativo": {
+  "version": 1,
+  "huella": "e386598891ca20de",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "par-salida-reductor": {
+  "version": 1,
+  "huella": "8d1ed4c5d6a14b58",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "potencia-central-hidraulica": {
+  "version": 1,
+  "huella": "63ef5588a0e28133",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "ruido-variador-senal": {
+  "version": 1,
+  "huella": "8b74b5ada60d5fc5",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "vibracion-motor-nuevo": {
+  "version": 1,
+  "huella": "0bef1016dcd60270",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ }
+}

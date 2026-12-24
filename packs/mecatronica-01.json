@@ -1,0 +1,728 @@
+{
+ "formato": 1,
+ "pack": {
+  "id": "mecatronica-01",
+  "version": 1,
+  "titulo": "Decisiones de planta y taller"
+ },
+ "areas": [
+  {
+   "id": "control",
+   "nombre": "PLC y automatización"
+  },
+  {
+   "id": "electricidad",
+   "nombre": "Instalaciones y máquinas eléctricas"
+  },
+  {
+   "id": "mecanica",
+   "nombre": "Mecánica"
+  },
+  {
+   "id": "neumatica-hidraulica",
+   "nombre": "Neumática e hidráulica"
+  },
+  {
+   "id": "instrumentacion",
+   "nombre": "Instrumentación"
+  }
+ ],
+ "rotacion": {
+  "1": [
+   "control"
+  ],
+  "2": [
+   "electricidad"
+  ],
+  "3": [
+   "mecanica",
+   "neumatica-hidraulica"
+  ],
+  "4": [
+   "control"
+  ],
+  "5": [
+   "instrumentacion",
+   "electricidad"
+  ]
+ },
+ "ejercicios": [
+  {
+   "id": "nivel-tanque-negativo",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un tanque con nivel negativo",
+   "area": "instrumentacion",
+   "etiquetas": [
+    "4-20 mA",
+    "transmisor"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "enunciado": "El nivel de un tanque (transmisor 4-20 mA, de 0 a 5 m) aparece apenas negativo en el PLC, pero por la mirilla ves unos 2 m. Con el multímetro en serie medís 3,6 mA estables. ¿Qué hacés?",
+   "pista": "Calculá cuántos miliamperes deberían circular con 2 m.",
+   "regla": "Una señal de 4-20 mA clavada en 3,6 mA o menos, o en 21 mA o más, suele ser un aviso de falla y no una medición.",
+   "fuente": {
+    "texto": "NAMUR NE 43, niveles de señal para avisar fallas en lazos de 4-20 mA. El valor configurado se confirma en el manual del transmisor."
+   },
+   "opciones": [
+    {
+     "texto": "Corrijo el cero en el escalado del PLC",
+     "correcta": false,
+     "porque": "Con 2 m deberían circular unos 10,4 mA. No es un corrimiento chico de cero, y además taparías el aviso."
+    },
+    {
+     "texto": "Busco un cable cortado en el lazo",
+     "correcta": false,
+     "porque": "Con el lazo abierto medirías 0 mA, no 3,6 mA estables."
+    },
+    {
+     "texto": "Lo tomo como aviso de falla y reviso el diagnóstico del transmisor y el sensor",
+     "correcta": true,
+     "porque": "Muchos transmisores llevan la salida a 3,6 mA o menos para avisar una falla interna. El dato de nivel no vale hasta resolverla."
+    },
+    {
+     "texto": "Cambio la tarjeta de entradas analógicas",
+     "correcta": false,
+     "porque": "El multímetro mide lo mismo que interpreta el PLC: la tarjeta está leyendo bien una señal que ya viene mal."
+    }
+   ]
+  },
+  {
+   "id": "celda-espera-pinza",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "La celda que espera a la pinza",
+   "area": "control",
+   "etiquetas": [
+    "sensor",
+    "entradas",
+    "PNP"
+   ],
+   "nivel": 2,
+   "minutos": 10,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Una celda de ensamblado quedó detenida: la pinza cerró bien, pero el PLC no recibe la confirmación. El sensor es magnético, PNP de tres hilos, y su cable viaja por una cadena portacables. Tenés 40 minutos para encontrar la causa.",
+   "pista": "Seguí la señal desde el sensor hasta el PLC y fijate dónde se pierde.",
+   "regla": "Si el sensor ve y el PLC no, medí la señal en las dos puntas del cable: la falla está donde desaparece.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "presupuesto_min": 40,
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Mirar en línea el paso activo y la condición que falta",
+     "min": 4,
+     "resultado": "Paso 7. Falta solo la entrada I2.3, «pinza cerrada».",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "texto": "Forzar la entrada I2.3 para que la secuencia siga",
+     "min": 2,
+     "resultado": "La celda arranca de golpe y sigue sin comprobar si la pinza cerró.",
+     "peligro": "La celda puede moverse con alguien adentro o soltar la pieza, y el forzado deja tapada la falla.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "texto": "Cambiar el módulo de entradas del PLC",
+     "min": 30,
+     "resultado": "Todo sigue igual.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a4",
+     "texto": "Medir la tensión en el borne I2.3 del PLC",
+     "min": 5,
+     "resultado": "0 V. Con el sensor activo debería haber cerca de 24 V.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a5",
+     "texto": "Mirar el led del sensor con la pinza cerrada",
+     "min": 2,
+     "resultado": "Encendido fijo.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a6",
+     "texto": "Cambiar el sensor por uno nuevo",
+     "min": 15,
+     "resultado": "El led enciende igual que antes y el PLC sigue sin ver la señal.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a7",
+     "texto": "Desconectar las puntas y medir la continuidad del hilo de señal entre la caja y el PLC",
+     "min": 8,
+     "resultado": "Abierto. Al mover la cadena portacables, por momentos da 1 Ω.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a8",
+     "texto": "Medir la salida del sensor en la caja de bornes junto a la pinza",
+     "min": 6,
+     "resultado": "23,8 V.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a9",
+     "texto": "Cortar, bloquear, señalizar y comprobar con instrumento que no haya tensión",
+     "min": 5,
+     "resultado": "Sin tensión entre fases ni contra tierra. Candado y cartel puestos.",
+     "pone": [
+      "sin-tension"
+     ],
+     "saca": [
+      "energizado"
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "El sensor está corrido y no detecta la pinza cerrada",
+     "correcta": false,
+     "porque": "El led está encendido y en su salida hay 23,8 V: detecta bien."
+    },
+    {
+     "texto": "El hilo de señal está cortado dentro de la cadena portacables",
+     "correcta": true,
+     "porque": "Hay 23,8 V en la caja y 0 V en el PLC, y la continuidad aparece y desaparece al mover la cadena."
+    },
+    {
+     "texto": "La entrada del PLC está quemada",
+     "correcta": false,
+     "porque": "Al borne le llegan 0 V: el módulo muestra lo que recibe."
+    },
+    {
+     "texto": "Hay un error en la lógica de la secuencia",
+     "correcta": false,
+     "porque": "El programa espera una condición correcta que físicamente no llega."
+    }
+   ],
+   "camino_experto": [
+    "a1",
+    "a5",
+    "a4",
+    "a8",
+    "a9",
+    "a7"
+   ],
+   "estados_iniciales": [
+    "energizado"
+   ],
+   "prueba": [
+    [
+     "a4",
+     "a8"
+    ]
+   ]
+  },
+  {
+   "id": "vibracion-motor-nuevo",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Vibra desde que cambiaron el motor",
+   "area": "mecanica",
+   "etiquetas": [
+    "alineación",
+    "vibraciones"
+   ],
+   "nivel": 2,
+   "minutos": 8,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Después de cambiar el motor de una bomba centrífuga, la vibración axial se duplicó y el espectro muestra picos a una y dos veces la velocidad de giro. El acople elástico es nuevo. Explicá qué sospechás y qué harías, en orden.",
+   "pista": "Pensá qué se movió con el cambio y qué relación dejó de estar controlada.",
+   "regla": "Después de cambiar un motor, primero corregí el pie cojo, después alineá en frío y al final volvé a medir la vibración.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4. La tolerancia de alineación la da el fabricante del acople.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Sospecha desalineación entre motor y bomba y lo justifica con la vibración axial, el pico a dos veces el giro y el cambio reciente",
+     "puntos": 3
+    },
+    {
+     "criterio": "Detiene, bloquea y etiqueta el equipo antes de sacar el protector del acople",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Controla y corrige el pie cojo, y después alinea con reloj comparador o láser dentro de lo que pide el acople",
+     "puntos": 3
+    },
+    {
+     "criterio": "Vuelve a medir en los mismos puntos y condiciones, y guarda el resultado como referencia",
+     "puntos": 2
+    }
+   ],
+   "modelo": "Sospecho desalineación: apareció con el cambio de motor, creció la vibración axial y hay un pico a dos veces el giro. Paro, bloqueo y etiqueto antes de sacar el protector. Reviso el pie cojo aflojando una pata por vez con un comparador y corrijo con suplementos. Después alineo en los planos vertical y horizontal con láser o relojes, dentro de la tolerancia del acople. Miro también que la cañería no esté forzando la bomba. Pongo el protector, arranco y mido en los mismos puntos y con la misma carga. Si el pico sigue, reviso el montaje del acople y la excentricidad del eje.",
+   "aprueba": 7
+  },
+  {
+   "id": "potencia-central-hidraulica",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Motor para una central hidráulica",
+   "area": "neumatica-hidraulica",
+   "etiquetas": [
+    "potencia",
+    "bomba"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "enunciado": "Una central hidráulica tiene que entregar {LPM} L/min a {BAR} bar de manera continua. El rendimiento total de la bomba es de {ETA} %. ¿Qué potencia necesita en el eje, como mínimo, para elegir el motor?",
+   "pista": "La potencia hidráulica en kW sale de bar por L/min dividido 600.",
+   "regla": "Potencia en el eje, en kW: bar por L/min, dividido 600 y dividido el rendimiento; el motor se elige por encima de ese valor.",
+   "fuente": {
+    "texto": "Relación física: potencia es presión por caudal. El rendimiento real se toma de la curva del fabricante de la bomba."
+   },
+   "variables": {
+    "LPM": {
+     "min": 10,
+     "max": 60,
+     "paso": 5,
+     "unidad": "L/min"
+    },
+    "BAR": {
+     "min": 80,
+     "max": 200,
+     "paso": 10,
+     "unidad": "bar"
+    },
+    "ETA": {
+     "min": 75,
+     "max": 90,
+     "paso": 5,
+     "unidad": "%"
+    }
+   },
+   "formula": "BAR * LPM / 600 / (ETA / 100)",
+   "unidad": "kW",
+   "tolerancia_pct": 2,
+   "resultado_min": 1,
+   "resultado_max": 30,
+   "resolucion": [
+    "Potencia hidráulica: {BAR} × {LPM} / 600 = {=BAR*LPM/600} kW.",
+    "En el eje hace falta más, porque la bomba pierde una parte: {=BAR*LPM/600} / {=ETA/100} = {R} kW.",
+    "El motor es el primero de la lista que queda por encima."
+   ],
+   "decision": {
+    "pregunta": "¿Qué motor elegís de la lista?",
+    "valores": [
+     1.5,
+     2.2,
+     3,
+     4,
+     5.5,
+     7.5,
+     11,
+     15,
+     18.5,
+     22,
+     30
+    ],
+    "unidad": "kW",
+    "criterio": "primero_mayor",
+    "porque": "El motor va por encima de la potencia que pide el eje de la bomba: uno más chico trabajaría sobrecargado."
+   }
+  },
+  {
+   "id": "ruido-variador-senal",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "La señal que salta con el variador",
+   "area": "electricidad",
+   "etiquetas": [
+    "variador",
+    "4-20 mA",
+    "blindaje"
+   ],
+   "nivel": 3,
+   "minutos": 8,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Desde que instalaron un variador de 11 kW, la señal de 4-20 mA de un transmisor cercano salta cuando gira el motor. El cable del motor es apantallado y comparte bandeja con el de la señal. ¿Qué revisás y qué corregís?",
+   "pista": "Pensá por dónde vuelve al variador la corriente de alta frecuencia.",
+   "regla": "La pantalla del cable de motor va a tierra en los dos extremos y con contacto en toda la vuelta; la señal viaja separada de la potencia.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4. Cableado: guía de instalación del fabricante del variador.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Comprueba que el ruido aparece cuando el variador alimenta al motor y desaparece al detenerlo",
+     "puntos": 2
+    },
+    {
+     "criterio": "Antes de tocar el cableado corta, bloquea, espera la descarga del variador que indica su manual y comprueba que no haya tensión",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Separa el cable de motor del de señal y, si se tienen que cruzar, los cruza a 90 grados",
+     "puntos": 3
+    },
+    {
+     "criterio": "Conecta la pantalla del cable de motor a tierra en los dos extremos, con abrazadera de contacto completo y no con una cola de cable",
+     "puntos": 3
+    },
+    {
+     "criterio": "Revisa que la señal use par trenzado apantallado, con la pantalla conectada como indica el fabricante del transmisor",
+     "puntos": 1
+    },
+    {
+     "criterio": "Hace un cambio por vez y mide la señal después de cada uno",
+     "puntos": 1
+    }
+   ],
+   "modelo": "Primero confirmo la relación: miro la señal con el motor detenido y girando. Antes de tocar el cableado corto, bloqueo, espero la descarga que indica el manual y verifico que no haya tensión. Reviso la pantalla del cable de motor: tiene que ir a tierra en el variador y en el motor, con abrazadera que la tome en toda la vuelta, para que la corriente de alta frecuencia vuelva por ahí. Paso la señal a otra bandeja y los cruces los hago a 90 grados. Controlo que la señal use par trenzado apantallado. Cambio de a una cosa y comparo la señal cada vez. Si persiste, evalúo un filtro o un aislador de señal.",
+   "aprueba": 8
+  },
+  {
+   "id": "cilindro-a-tirones",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un cilindro que avanza a los tirones",
+   "area": "neumatica-hidraulica",
+   "etiquetas": [
+    "cilindro",
+    "regulador de caudal"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "enunciado": "Un cilindro neumático horizontal de doble efecto empuja cajas de peso variable. Se frena, después se dispara y avanza a los tirones. Los reguladores de caudal están estrangulando el aire que entra a cada cámara. ¿Qué cambiás primero?",
+   "pista": "Fijate qué hay del otro lado del émbolo para frenarlo cuando la carga afloja.",
+   "regla": "En cilindros neumáticos de doble efecto, la velocidad se regula estrangulando el aire que sale.",
+   "fuente": {
+    "texto": "Práctica usual de regulación de velocidad en neumática; catálogos de reguladores de caudal unidireccionales."
+   },
+   "opciones": [
+    {
+     "texto": "Invertir los reguladores para que estrangulen el aire que sale",
+     "correcta": true,
+     "porque": "El aire retenido en la cámara que se vacía hace de colchón y frena el émbolo aunque la carga cambie."
+    },
+    {
+     "texto": "Subir la presión de 6 a 8 bar",
+     "correcta": false,
+     "porque": "Empuja con más fuerza, pero sin nada que lo frene se dispara igual o peor."
+    },
+    {
+     "texto": "Abrir del todo los dos reguladores",
+     "correcta": false,
+     "porque": "Se pierde el control de velocidad y el émbolo golpea en el final de carrera."
+    },
+    {
+     "texto": "Poner un cilindro de mayor diámetro",
+     "correcta": false,
+     "porque": "Suma fuerza y consumo de aire, pero la velocidad sigue sin control cuando la carga afloja."
+    }
+   ]
+  },
+  {
+   "id": "extractor-que-zumba",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "El extractor que zumba y no arranca",
+   "area": "electricidad",
+   "etiquetas": [
+    "motor",
+    "contactor",
+    "guardamotor"
+   ],
+   "nivel": 2,
+   "minutos": 10,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Un extractor de 7,5 kW, en 380 V y con 15 A de placa, no arranca: zumba unos segundos y salta el guardamotor. El guardamotor alimenta a un contactor y este al motor. Tenés 40 minutos para encontrar la causa.",
+   "pista": "Un motor trifásico que zumba y no gira suele estar recibiendo dos fases.",
+   "regla": "Si un motor trifásico zumba y no arranca, compará las corrientes de las tres fases antes de desarmar nada.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "presupuesto_min": 40,
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Accionar el contactor a mano y medir cada contacto principal",
+     "min": 6,
+     "resultado": "0,2 Ω, 0,2 Ω y circuito abierto.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "texto": "Comparar la regulación del guardamotor con la placa del motor",
+     "min": 2,
+     "resultado": "Regulado en 15 A, igual que la placa."
+    },
+    {
+     "id": "a3",
+     "texto": "Medir con pinza las tres corrientes durante un único intento de arranque",
+     "min": 5,
+     "resultado": "76 A, 75 A y 0 A. El motor zumba sin girar.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a4",
+     "texto": "Desmontar el motor y mandarlo a probar al taller",
+     "min": 90,
+     "resultado": "El taller informa que el motor está bien.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a5",
+     "texto": "Llevar el guardamotor a su máximo y volver a intentar",
+     "min": 2,
+     "resultado": "Zumba más tiempo, sale olor a barniz y termina saltando.",
+     "peligro": "Con el motor frenado circula varias veces la corriente nominal: sin protección ajustada, el bobinado se quema.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a6",
+     "texto": "Girar el ventilador a mano",
+     "min": 6,
+     "resultado": "Gira libre y sin ruidos.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a7",
+     "texto": "Medir la resistencia entre fases del motor desde la salida del contactor",
+     "min": 8,
+     "resultado": "1,2 Ω en los tres pares.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a8",
+     "texto": "Medir la tensión entre fases a la entrada del contactor",
+     "min": 4,
+     "resultado": "381, 380 y 382 V.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a9",
+     "texto": "Cortar, bloquear, señalizar y comprobar con instrumento que no haya tensión",
+     "min": 5,
+     "resultado": "Sin tensión entre fases ni contra tierra. Candado y cartel puestos.",
+     "pone": [
+      "sin-tension"
+     ],
+     "saca": [
+      "energizado"
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "Un contacto principal del contactor no cierra y el motor recibe dos fases",
+     "correcta": true,
+     "porque": "Hay tres fases a la entrada, una corriente en cero y un contacto abierto con el contactor accionado."
+    },
+    {
+     "texto": "El motor tiene un bobinado cortado",
+     "correcta": false,
+     "porque": "Las tres resistencias medidas entre fases son iguales."
+    },
+    {
+     "texto": "El ventilador está trabado",
+     "correcta": false,
+     "porque": "Gira libre a mano, y una traba no dejaría una fase en 0 A."
+    },
+    {
+     "texto": "El guardamotor está regulado demasiado bajo",
+     "correcta": false,
+     "porque": "Está en la corriente de placa, y el motor zumba sin girar antes del disparo."
+    }
+   ],
+   "camino_experto": [
+    "a2",
+    "a3",
+    "a8",
+    "a9",
+    "a7",
+    "a1"
+   ],
+   "estados_iniciales": [
+    "energizado"
+   ],
+   "prueba": [
+    [
+     "a3",
+     "a1"
+    ],
+    [
+     "a8",
+     "a1"
+    ]
+   ]
+  },
+  {
+   "id": "par-salida-reductor",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Par a la salida del reductor",
+   "area": "mecanica",
+   "etiquetas": [
+    "reductor",
+    "par"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "enunciado": "Un motor entrega {P} kW a {N} rpm y mueve una cinta a través de un reductor helicoidal de relación {REL}:1, con un rendimiento de {ETA} %. Para elegir el acople del eje lento, ¿qué par nominal hay a la salida del reductor?",
+   "pista": "Sacá primero el par del motor; el reductor lo multiplica y pierde un poco.",
+   "regla": "Par en N·m: 9550 por kW dividido rpm; el reductor lo multiplica por la relación y por el rendimiento.",
+   "fuente": {
+    "texto": "Relación física entre potencia, par y velocidad. El factor de servicio del acople lo da su fabricante."
+   },
+   "variables": {
+    "P": {
+     "min": 1,
+     "max": 5.5,
+     "paso": 0.5,
+     "unidad": "kW"
+    },
+    "N": {
+     "min": 1400,
+     "max": 1460,
+     "paso": 10,
+     "unidad": "rpm"
+    },
+    "REL": {
+     "min": 10,
+     "max": 40,
+     "paso": 5,
+     "unidad": ":1"
+    },
+    "ETA": {
+     "min": 90,
+     "max": 96,
+     "paso": 1,
+     "unidad": "%"
+    }
+   },
+   "formula": "9550 * P / N * REL * ETA / 100",
+   "unidad": "N·m",
+   "tolerancia_pct": 2,
+   "resultado_min": 50,
+   "resultado_max": 1500,
+   "resolucion": [
+    "Par del motor: 9550 × {P} / {N} = {=9550*P/N} N·m.",
+    "El reductor lo multiplica por {REL}: {=9550*P/N*REL} N·m.",
+    "Descontá las pérdidas con el rendimiento, {ETA} %: {R} N·m.",
+    "Con el factor de servicio 1,5: {=R*1.5} N·m, y de ahí el acople."
+   ],
+   "decision": {
+    "pregunta": "Con factor de servicio 1,5, ¿qué acople elegís por su par nominal?",
+    "formula": "R * 1.5",
+    "valores": [
+     100,
+     200,
+     400,
+     800,
+     1600,
+     3150
+    ],
+    "unidad": "N·m",
+    "criterio": "primero_mayor",
+    "porque": "Se multiplica el par por el factor de servicio y se toma el primer acople que lo cubra."
+   }
+  }
+ ]
+}

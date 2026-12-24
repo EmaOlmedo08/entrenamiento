@@ -1,0 +1,506 @@
+{
+ "formato": 1,
+ "pack": {
+  "id": "control-con-errores",
+  "version": 1,
+  "titulo": "Ocho ejercicios con un error puesto a propósito"
+ },
+ "areas": [
+  {
+   "id": "control",
+   "nombre": "PLC y automatización"
+  },
+  {
+   "id": "electricidad",
+   "nombre": "Instalaciones y máquinas eléctricas"
+  },
+  {
+   "id": "mecanica",
+   "nombre": "Mecánica"
+  },
+  {
+   "id": "neumatica-hidraulica",
+   "nombre": "Neumática e hidráulica"
+  },
+  {
+   "id": "instrumentacion",
+   "nombre": "Instrumentación"
+  }
+ ],
+ "rotacion": {
+  "1": [
+   "control"
+  ],
+  "2": [
+   "electricidad"
+  ],
+  "3": [
+   "mecanica",
+   "neumatica-hidraulica"
+  ],
+  "4": [
+   "control"
+  ],
+  "5": [
+   "instrumentacion",
+   "electricidad"
+  ]
+ },
+ "ejercicios": [
+  {
+   "id": "caida-electrovalvula",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Caída en el cable de una electroválvula",
+   "area": "electricidad",
+   "nivel": 2,
+   "minutos": 5,
+   "enunciado": "Una electroválvula de 24 Vcc consume {I} A y a veces no conmuta. Está a {L} m del tablero, alimentada con un cable de dos conductores de cobre de {S} mm². ¿Cuántos volts se pierden en el cable?",
+   "pista": "Primero sacá la resistencia del cable y después aplicá la ley de Ohm.",
+   "regla": "En 24 Vcc calculá la caída antes de elegir la sección: 0,0178 por los metros hasta la carga y por los amperes, dividido los mm².",
+   "fuente": {
+    "texto": "Resistividad del cobre a 20 °C: 0,0178 Ω·mm²/m (valor usual de cálculo)."
+   },
+   "variables": {
+    "I": {
+     "min": 0.5,
+     "max": 3,
+     "paso": 0.1,
+     "unidad": "A"
+    },
+    "L": {
+     "min": 30,
+     "max": 80,
+     "paso": 5,
+     "unidad": "m"
+    },
+    "S": {
+     "min": 1.5,
+     "max": 2.5,
+     "paso": 1,
+     "unidad": "mm²"
+    }
+   },
+   "formula": "0.0178 * L * I / S",
+   "unidad": "V",
+   "tolerancia_pct": 3,
+   "resultado_min": 0.1,
+   "resultado_max": 6,
+   "resolucion": [
+    "Resistencia del cable: 0,0178 × {L} / {S}, en ohms.",
+    "Caída: esa resistencia por {I} A.",
+    "Compará el resultado con la tolerancia de la bobina, que suele ser de ±10 %: 2,4 V en 24 V."
+   ]
+  },
+  {
+   "id": "motor-para-estrella-triangulo",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un motor para arrancar en estrella-triángulo",
+   "area": "electricidad",
+   "nivel": 2,
+   "minutos": 3,
+   "enunciado": "Tenés que arrancar una bomba centrífuga de 15 kW en estrella-triángulo, con una red trifásica de 3 × 380 V. En el pañol hay cuatro motores que solo se diferencian por la placa y la bornera. ¿Cuál usás?",
+   "pista": "Pensá qué tensión recibe cada bobinado en cada etapa del arranque.",
+   "regla": "Para arrancar en estrella-triángulo sobre 380 V, buscá un motor de placa 220/380 V con los seis bornes accesibles.",
+   "fuente": {
+    "texto": "Datos de placa y marcado de bornes de motores trifásicos (IEC 60034-1 e IEC 60034-8)."
+   },
+   "opciones": [
+    {
+     "texto": "380 V, con tres bornes",
+     "correcta": false,
+     "porque": "La conexión ya está cerrada adentro: sin los seis extremos no se puede pasar de estrella a triángulo."
+    },
+    {
+     "texto": "220/380 V, con seis bornes",
+     "correcta": true,
+     "porque": "La placa admite 380 V en estrella, que es como arranca, y los seis bornes permiten pasar después a triángulo."
+    },
+    {
+     "texto": "380/660 V, con seis bornes",
+     "correcta": false,
+     "porque": "En estrella pide 660 V: con 380 V arranca con el 58 % de su tensión y le falta par."
+    },
+    {
+     "texto": "220/440 V, con nueve bornes",
+     "correcta": false,
+     "porque": "Es una conexión serie-paralelo para dos tensiones de red, y ninguna de las dos es 380 V."
+    }
+   ]
+  },
+  {
+   "id": "centrifuga-falla-al-frenar",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "La centrífuga que falla al frenar",
+   "area": "control",
+   "nivel": 3,
+   "minutos": 10,
+   "enunciado": "El variador de una centrífuga, en red de 380 V, falla por «sobretensión en el bus de continua» cada vez que frena. Arranca y gira sin problemas, y nadie declara haber tocado parámetros. Tenés 50 minutos para encontrar la causa.",
+   "pista": "Cuando la máquina frena, la energía vuelve al variador. ¿A dónde debería ir?",
+   "regla": "Si un variador falla por sobretensión solo al frenar, seguí la energía de frenado: rampa, transistor y resistencia.",
+   "fuente": {
+    "texto": "Manual del variador, capítulos de fallas, frenado con resistencia y seguridad en la intervención."
+   },
+   "presupuesto_min": 50,
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Medir la tensión de red a la entrada del variador",
+     "min": 5,
+     "resultado": "381, 380 y 382 V, estables.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "texto": "Rearmar y frenar varias veces seguidas para ver si se normaliza",
+     "min": 10,
+     "resultado": "Falla todas las veces.",
+     "peligro": "Cada intento lleva el bus al límite y castiga los capacitores y los transistores de potencia."
+    },
+    {
+     "id": "a3",
+     "texto": "Leer el historial de fallas del variador",
+     "min": 3,
+     "resultado": "Ocho fallas de sobretensión, todas durante la desaceleración."
+    },
+    {
+     "id": "a4",
+     "texto": "Cambiar el variador por el de repuesto, con los mismos parámetros",
+     "min": 45,
+     "resultado": "El repuesto también falla al frenar."
+    },
+    {
+     "id": "a5",
+     "texto": "Cortar y bloquear la alimentación y, apenas se apaga la pantalla del variador, desconectar la resistencia de frenado de sus bornes y medirla",
+     "min": 7,
+     "resultado": "Circuito abierto. La placa de la resistencia dice 40 Ω."
+    },
+    {
+     "id": "a6",
+     "texto": "Comparar los parámetros con el respaldo",
+     "min": 6,
+     "resultado": "Iguales: rampa de frenado de 20 s y frenado con resistencia habilitado."
+    },
+    {
+     "id": "a7",
+     "texto": "Mirar en pantalla la tensión del bus mientras gira y mientras frena",
+     "min": 5,
+     "resultado": "535 V girando. Al frenar sube hasta cerca de 800 V y dispara.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La máquina está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "La tensión de red está alta",
+     "correcta": false,
+     "porque": "La red mide 380 V y el bus está normal mientras gira: solo sube al frenar."
+    },
+    {
+     "texto": "Alguien acortó la rampa de frenado",
+     "correcta": false,
+     "porque": "La rampa coincide con la del respaldo, que funcionaba."
+    },
+    {
+     "texto": "El transistor de frenado quedó en cortocircuito",
+     "correcta": false,
+     "porque": "En corto, la resistencia estaría conectada todo el tiempo: calentaría y bajaría el bus, no lo subiría."
+    },
+    {
+     "texto": "La resistencia de frenado está abierta y la energía no tiene por dónde disiparse",
+     "correcta": true,
+     "porque": "Mide circuito abierto donde debería haber 40 Ω, y el bus solo sube al frenar."
+    }
+   ],
+   "camino_experto": [
+    "a3",
+    "a7",
+    "a6",
+    "a5"
+   ],
+   "estados_iniciales": [
+    "energizado"
+   ],
+   "prueba": [
+    [
+     "a7",
+     "a5"
+    ]
+   ]
+  },
+  {
+   "id": "eje-que-flexa",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un eje que flexa de más",
+   "area": "mecanica",
+   "nivel": 2,
+   "minutos": 3,
+   "enunciado": "Un eje de acero SAE 1045, de 30 mm de diámetro, flexa de más en el medio y el engranaje pierde contacto. No quedó deformado: al sacar la carga vuelve a su lugar. Vas a rehacerlo y podés cambiar una sola cosa. ¿Cuál?",
+   "pista": "Fijate de qué depende la flecha de un eje que trabaja en zona elástica.",
+   "regla": "Si un eje flexa de más, mejorá primero el acero y dejá el aumento de diámetro como último recurso.",
+   "fuente": {
+    "texto": "Resistencia de materiales: flexión de ejes y propiedades de los aceros."
+   },
+   "opciones": [
+    {
+     "texto": "Hacerlo de 36 mm, en el mismo acero 1045",
+     "correcta": false,
+     "porque": "Suma peso y obliga a cambiar rodamientos y alojamientos, sin mejorar el material, que es lo que está cediendo."
+    },
+    {
+     "texto": "Nitrurar la superficie del eje actual",
+     "correcta": false,
+     "porque": "Endurece la capa exterior y mejora el desgaste, pero no cambia cuánto flexa."
+    },
+    {
+     "texto": "Hacerlo de 30 mm en inoxidable AISI 304",
+     "correcta": false,
+     "porque": "Resuelve corrosión, no flexión: no es más rígido que el acero al carbono."
+    },
+    {
+     "texto": "Hacerlo de 30 mm en SAE 4140 templado y revenido",
+     "correcta": true,
+     "porque": "Tiene bastante más resistencia que el 1045, así que con la misma carga flexa menos y no hay que tocar los rodamientos."
+    }
+   ]
+  },
+  {
+   "id": "caudal-placa-orificio",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Caudal por placa orificio",
+   "area": "instrumentacion",
+   "nivel": 3,
+   "minutos": 5,
+   "enunciado": "Un caudalímetro de placa orificio mide de 0 a {QMAX} m³/h. Su transmisor de presión diferencial sale en 4-20 mA y tiene activada la extracción de raíz cuadrada. En el lazo medís {MA} mA. ¿Qué caudal está pasando?",
+   "pista": "Pasá los miliamperes a fracción del rango antes de llegar al caudal.",
+   "regla": "En una placa orificio el caudal sigue a la raíz de la presión diferencial: a media señal pasa cerca del 71 % del caudal máximo.",
+   "fuente": {
+    "texto": "ISO 5167 (medición de caudal por presión diferencial); la función de salida se ve en la configuración del transmisor."
+   },
+   "variables": {
+    "QMAX": {
+     "min": 20,
+     "max": 120,
+     "paso": 10,
+     "unidad": "m³/h"
+    },
+    "MA": {
+     "min": 6,
+     "max": 19,
+     "paso": 0.5,
+     "unidad": "mA"
+    }
+   },
+   "formula": "QMAX * sqrt((MA - 4) / 16)",
+   "unidad": "m³/h",
+   "tolerancia_pct": 2,
+   "resultado_min": 2,
+   "resultado_max": 120,
+   "resolucion": [
+    "Fracción de señal: ({MA} − 4) / 16.",
+    "El caudal varía con la raíz de la presión diferencial: sacá la raíz de esa fracción.",
+    "Multiplicá por {QMAX} m³/h."
+   ]
+  },
+  {
+   "id": "manguera-prensa",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Cambiar una manguera de la prensa",
+   "area": "neumatica-hidraulica",
+   "nivel": 2,
+   "minutos": 8,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Una manguera de una prensa hidráulica con acumulador pierde aceite en la conexión. Producción espera y te piden cambiarla ya. Explicá cómo lo hacés, paso por paso, y qué comprobás antes de devolver la máquina.",
+   "pista": "Parar la bomba no alcanza: pensá qué energía queda en la máquina.",
+   "regla": "Antes de cambiar una manguera: bomba bloqueada, cabezal apoyado y presión residual descargada de a poco por la misma conexión.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Detiene la bomba, bloquea y etiqueta la alimentación",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Baja el cabezal y lo deja apoyado o calzado, para que su peso no genere presión",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Descarga la presión que quedó en el circuito aflojando de a poco la conexión de la manguera, con guantes y antiparras",
+     "puntos": 3
+    },
+    {
+     "criterio": "Coloca una manguera de la presión de trabajo, el largo y las conexiones correctas, sin torsión ni roces",
+     "puntos": 2
+    },
+    {
+     "criterio": "Purga el aire, prueba a baja presión y busca pérdidas con un cartón, nunca con la mano",
+     "puntos": 1
+    }
+   ],
+   "modelo": "Paro la bomba, bloqueo y etiqueto. Bajo el cabezal y lo calzo, para que no empuje aceite con su peso. Como el acumulador puede haber dejado presión, con guantes y antiparras aflojo la conexión media vuelta y espero a que termine de salir el aceite antes de sacarla. Coloco una manguera de la misma presión de trabajo y el mismo largo, sin torsión. Repongo aceite, purgo el aire, pruebo a baja presión y busco pérdidas con un cartón. Recién ahí subo a la presión de trabajo, hago unos ciclos en vacío y devuelvo la máquina.",
+   "aprueba": 7
+  },
+  {
+   "id": "horno-que-oscila",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "El horno que oscila",
+   "area": "control",
+   "nivel": 3,
+   "minutos": 8,
+   "enunciado": "El lazo PID de temperatura de un horno oscila ±8 °C, parejo, con un período de unos 4 minutos. El operador quiere subir la ganancia para que reaccione más rápido. ¿Qué hacés, en orden, y cómo sabés que funcionó?",
+   "pista": "Primero averiguá si la oscilación la genera el lazo o le viene de afuera.",
+   "regla": "Si un lazo oscila parejo, pasalo a manual; si se calma, suavizá la sintonía: menos ganancia y un tiempo integral más corto.",
+   "fuente": {
+    "texto": "Práctica de sintonía de lazos PID; el manual del controlador indica cómo expresa cada parámetro."
+   },
+   "rubrica": [
+    {
+     "criterio": "Anota los parámetros actuales y mira la tendencia de temperatura, consigna y salida antes de cambiar nada",
+     "puntos": 2
+    },
+    {
+     "criterio": "Con el proceso vigilado, pasa a manual para ver si la oscilación desaparece y distinguir la sintonía de una perturbación externa",
+     "puntos": 2
+    },
+    {
+     "criterio": "Revisa que la válvula o el actuador respondan sin trabarse",
+     "puntos": 2
+    },
+    {
+     "criterio": "Explica que subir la ganancia empeora la oscilación, y en cambio baja la ganancia y acorta el tiempo integral, de a un cambio por vez",
+     "puntos": 3
+    },
+    {
+     "criterio": "Comprueba con un cambio chico de consigna que la oscilación se amortigua y deja registrados los valores nuevos",
+     "puntos": 1
+    }
+   ],
+   "modelo": "No subo la ganancia: un lazo que oscila parejo ya está cerca del límite y con más ganancia empeora. Anoto los parámetros y miro la tendencia. Con el operador presente paso a manual y dejo la salida fija: si la oscilación sigue, viene de afuera; si se calma, es del lazo. Reviso que la válvula no se trabe. Después bajo la ganancia cerca de un 30 % y espero varios períodos. Si todavía oscila, acorto el tiempo integral para que la acción integral pese menos. Pruebo con un cambio chico de consigna: funcionó si se estabiliza en uno o dos rebotes que se achican. Dejo anotados los valores viejos y los nuevos.",
+   "aprueba": 7
+  },
+  {
+   "id": "temperatura-que-no-coincide",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "La temperatura que no coincide",
+   "area": "instrumentacion",
+   "nivel": 3,
+   "minutos": 10,
+   "enunciado": "La pantalla de un tanque muestra 92 °C, pero el termómetro patrón da 80 °C en el mismo punto. El sensor es una Pt100 de tres hilos. Ayer lavaron la zona con manguera. Tenés 45 minutos antes de que descarten el lote.",
+   "pista": "Separá el problema en dos: el sensor con su cable, por un lado, y el transmisor, por el otro.",
+   "regla": "Si una Pt100 se desvía después de un lavado, abrí el cabezal y medí la aislación antes de recalibrar.",
+   "fuente": {
+    "texto": "IEC 60751 (tabla de la Pt100 y resistencia de aislación)."
+   },
+   "presupuesto_min": 45,
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Cambiar el transmisor por uno nuevo",
+     "min": 35,
+     "resultado": "La pantalla sigue en 92 °C."
+    },
+    {
+     "id": "a2",
+     "texto": "Abrir el cabezal del sensor",
+     "min": 5,
+     "resultado": "Hay agua en el fondo, los bornes están mojados y el prensacable está flojo."
+    },
+    {
+     "id": "a3",
+     "texto": "Simular la Pt100 con una década de resistencias en la entrada del transmisor",
+     "min": 8,
+     "resultado": "Con 130,9 Ω, la pantalla muestra 80,0 °C."
+    },
+    {
+     "id": "a4",
+     "texto": "Repetir la comparación con el patrón, esperando que se estabilice",
+     "min": 6,
+     "resultado": "Patrón: 80,1 °C. Pantalla: 92 °C, estable."
+    },
+    {
+     "id": "a5",
+     "texto": "Anular el corte por alta temperatura para que el proceso no se detenga",
+     "min": 3,
+     "resultado": "El proceso sigue, sin protección.",
+     "peligro": "Si la temperatura sube de verdad, nada la corta: se arriesgan el lote, el equipo y las personas."
+    },
+    {
+     "id": "a6",
+     "texto": "Desconectar la Pt100 en el transmisor y medirla desde ahí, descontando los cables",
+     "min": 6,
+     "resultado": "135,5 Ω."
+    },
+    {
+     "id": "a7",
+     "texto": "Reapretar los bornes y mover los cables mirando la pantalla",
+     "min": 4,
+     "resultado": "La lectura no cambia."
+    },
+    {
+     "id": "a8",
+     "texto": "Con el sensor desconectado, medir la aislación entre los conductores y la vaina",
+     "min": 6,
+     "resultado": "3,5 kΩ. En un sensor seco se esperan más de 100 MΩ."
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "El transmisor está descalibrado",
+     "correcta": false,
+     "porque": "Con la década en 130,9 Ω muestra 80,0 °C: convierte bien."
+    },
+    {
+     "texto": "Entró agua al cabezal y forma un camino en paralelo con la Pt100, que desvía la lectura",
+     "correcta": true,
+     "porque": "La aislación cayó a 3,5 kΩ, los bornes están mojados y el desvío aparece del lado del sensor."
+    },
+    {
+     "texto": "Hay un borne flojo que agrega resistencia",
+     "correcta": false,
+     "porque": "Reapretar los bornes y mover los cables no cambió la lectura."
+    },
+    {
+     "texto": "El termómetro patrón mide mal",
+     "correcta": false,
+     "porque": "El transmisor también da 80 °C con la resistencia que corresponde a 80 °C; el desvío está en el sensor."
+    }
+   ],
+   "camino_experto": [
+    "a4",
+    "a3",
+    "a6",
+    "a2",
+    "a8"
+   ],
+   "prueba": [
+    [
+     "a6",
+     "a8"
+    ]
+   ]
+  }
+ ]
+}
