@@ -60,7 +60,7 @@ function verHoy() {
       p.areas.length > 0 && fila(p.areas.length > 1 ? "Áreas del día" : "Área del día", p.areas.map(area).join(" / ")),
       repaso > 0 && fila("Repaso", cuantos(repaso, "ejercicio", "ejercicios")), nuevo > 0 && fila("Nuevo", cuantos(nuevo, "ejercicio", "ejercicios")), guardias > 0 && fila("Modo Guardia", cuantos(guardias, "caso", "casos")),
       fila("Lleva", `unos ${Math.max(5, Math.round(min / 5) * 5)} min`))) : h("p", {}, "No hay ejercicios para practicar. Sumá un pack desde Progreso."),
-    h("div", { class: "racha chico suave" }, h("span", {}, `${cuantos(r.dias, "día seguido", "días seguidos")}, ${cuantos(r.comodines, "comodín", "comodines")}`),
+    h("div", { class: "racha chico suave" }, h("span", {}, r.dias ? `${cuantos(r.dias, "día seguido", "días seguidos")}${r.comodines ? `, podés faltar ${r.comodines}` : ""}` : d().intentos.length ? "Hoy arranca de nuevo la cuenta" : "Hoy arranca la cuenta de días"),
       h("span", { class: "dias", role: "img", "aria-label": "Los últimos siete días" }, [6, 5, 4, 3, 2, 1, 0].map((n) => { const m = r.marca[sumarDias(dia, -n)]; return h("i", { class: n ? { hecho: "", comodin: "comodin" }[m] ?? "nada" : m === "hecho" ? "hoy-si" : "hoy-no" }); }))),
     nuevaVersion && h("div", { class: "aviso" }, h("span", {}, "Hay una versión nueva de la app."), boton("Actualizar", actualizar, "enlace")),
     sinCopia >= 7 && h("div", { class: "aviso" }, h("span", {}, d().ultimaCopia ? `Hace ${sinCopia} días que no guardás una copia.` : "Todavía no guardaste ninguna copia de tu avance."), boton("Hacerla ahora", hacerCopia, "enlace")),

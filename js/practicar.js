@@ -63,7 +63,7 @@ function verCalculo(ctx) {
   const poner = () => {
     c.cuenta = campo.value; const v = leerCuenta(c.cuenta), aviso = c.cuenta ? "La cuenta está incompleta" : `Vale con ${num(e.tolerancia_pct)} % de diferencia`;
     sal.replaceChildren(v === null ? "" : corto(v), h("small", {}, e.unidad));
-    pie.replaceChildren(e.decision ? h("div", { class: "confianza" }, h("p", {}, v === null ? aviso : "Falta una decisión con ese número"), boton("Seguir", listo, "boton", { disabled: v === null })) : confianza(ctx, v !== null, aviso, listo));
+    pie.replaceChildren(e.decision ? boton(v === null ? aviso : "Decidir con ese número", listo, "boton", { disabled: v === null }) : confianza(ctx, v !== null, aviso, listo));
     ctx.guardar();
   };
   campo.addEventListener("input", () => { const p = campo.selectionStart; campo.value = campo.value.replace(/\./g, ",").replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−"); campo.setSelectionRange(p, p); poner(); });

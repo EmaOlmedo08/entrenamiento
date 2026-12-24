@@ -21,7 +21,7 @@ async function parte(nombre, hacer) {
         const v = await t.ver(`import("./js/practica.js").then(p=>p.valorExacto(${JSON.stringify(e)},${JSON.stringify(d.sesion.cur.vars)}))`);
         for (const x of (v * (bien ? 1 : 2)).toFixed(4)) await t.tocar(x === "." ? "Coma" : x);
         await foto("cuenta");
-        if (e.decision) { await t.tocar("Seguir"); const ok = await t.ver(`import("./js/practica.js").then(p=>p.decisionCorrecta(${JSON.stringify(e)},${JSON.stringify(d.sesion.cur.vars)}))`); await t.tocar("css:.op", ok); await foto("decision"); }
+        if (e.decision) { await t.tocar("Decidir con ese número"); const ok = await t.ver(`import("./js/practica.js").then(p=>p.decisionCorrecta(${JSON.stringify(e)},${JSON.stringify(d.sesion.cur.vars)}))`); await t.tocar("css:.op", ok); await foto("decision"); }
       }
       if (e.tipo === "abierta") { await t.escribir("textarea", "Primero corto, bloqueo y compruebo. Después mido y comparo con la chapa."); await foto("escrita"); await t.tocar("Seguro"); if (bien) for (let i = 0; i < e.rubrica.length; i++) await t.tocar("css:.op", i); await foto("rubrica"); }
       if (e.tipo === "guardia") {
