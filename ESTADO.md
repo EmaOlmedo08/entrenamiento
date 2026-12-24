@@ -6,6 +6,7 @@
 - 43 ejercicios en `packs/mecatronica-01.json`: alcanzan para dos o tres semanas. Todos se resolvieron a ciegas y se revisaron enteros con otra IA; las huellas están en `revisiones/`.
 - Sesión del día, repaso de lo que sale mal, manual, progreso, copia para llevar y traer, y sumar ejercicios de otra IA.
 - Uso sin internet, comprobado con el servidor apagado, y llegada de una versión nueva sin perder el avance.
+- Crear ejercicios con otra IA: una que solo vio `docs/para-gemini-crear.md` hizo tres, otra los resolvió a ciegas y los revisó, y entraron por la pantalla «Sumar ejercicios». No se probó con Gemini.
 
 ## Qué no se probó
 - Un celular real: instalarla, el teclado, compartir la copia a Drive y que el sistema no borre los datos.
