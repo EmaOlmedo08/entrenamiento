@@ -26,9 +26,11 @@ export async function chrome({ ancho = 360, alto = 740, fotos } = {}) {
   });
   const enviar = (method, params = {}, sessionId) => new Promise((ok, no) => { pend.set(++n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params, sessionId })); });
   await enviar("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: bajadas });
+  const control = { errores, perfil, bajadas, /** milisegundos que se adelanta el reloj de las pestañas nuevas */ reloj: 0 };
   async function pestana(url) {
     const { targetId } = await enviar("Target.createTarget", { url: "about:blank" }), { sessionId } = await enviar("Target.attachToTarget", { targetId, flatten: true }), S = (m, q) => enviar(m, q, sessionId);
     await S("Runtime.enable"); await S("Page.enable");
+    if (control.reloj) await S("Page.addScriptToEvaluateOnNewDocument", { source: `{const R=Date;globalThis.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+${control.reloj})}static now(){return R.now()+${control.reloj}}}}` });
     await S("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: 2, mobile: true }); await S("Emulation.setTouchEmulationEnabled", { enabled: true });
     const t = {
       enviar: S,
@@ -38,7 +40,7 @@ export async function chrome({ ancho = 360, alto = 740, fotos } = {}) {
       /** Toca con el dedo un botón por su texto (o por selector con «css:»), como lo haría una persona. */
       async tocar(que, cual = 0) {
         const buscar = que.startsWith("css:") ? `[...document.querySelectorAll(${JSON.stringify(que.slice(4))})]` : `[...document.querySelectorAll("button,summary,a")].filter(b=>(b.getAttribute("aria-label")||b.innerText).trim()===${JSON.stringify(que)})`;
-        const c = await t.ver(`(()=>{const hoja=document.querySelector("dialog[open]");const b=${buscar}.filter(x=>x.offsetParent&&!x.disabled&&(!hoja||hoja.contains(x))).at(${cual});if(!b)return null;b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,q=document.elementFromPoint(x,y);return{x,y,rapido:b.matches(".op,.acc,.teclas button"),tapado:!(q&&(b.contains(q)||q.contains(b)))}})()`);
+        const c = await t.ver(`(()=>{const hoja=document.querySelector("dialog[open]");const b=${buscar}.filter(x=>x.offsetParent&&(!hoja||hoja.contains(x))).at(${cual});if(!b||b.disabled)return null;b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,q=document.elementFromPoint(x,y);return{x,y,rapido:b.matches(".op,.acc,.teclas button"),tapado:!(q&&(b.contains(q)||q.contains(b)))}})()`);
         if (!c) throw Error(`No hay un botón «${que}» para tocar. En pantalla: ${(await t.texto()).slice(0, 400)}`);
         if (c.tapado) throw Error(`«${que}» está tapado`);
         await S("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] }); await S("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await espera(c.rapido ? 50 : 460); // la app ignora toques por 0,4 s al cambiar de pantalla
@@ -49,9 +51,11 @@ export async function chrome({ ancho = 360, alto = 740, fotos } = {}) {
       async foto(nombre) { if (!fotos) return; const { data } = await S("Page.captureScreenshot", { format: "png" }); fs.mkdirSync(fotos, { recursive: true }); fs.writeFileSync(path.join(fotos, `${nombre}.png`), Buffer.from(data, "base64")); },
       /** Lo que se sale de costado o mide menos de lo que un dedo acierta. */
       flojo: () => t.ver(`(()=>{const m=[];if(document.documentElement.scrollWidth>innerWidth)m.push("se sale de costado");for(const e of document.querySelectorAll("main,footer,header")){if(e.scrollWidth>e.clientWidth+1)m.push(e.tagName+" se sale de costado")}for(const b of document.querySelectorAll("button,a,input:not([hidden]),textarea,summary")){if(!b.offsetParent)continue;const r=b.getBoundingClientRect();if(r.height<40&&b.tagName!=="A")m.push("bajo ("+Math.round(r.height)+"): "+(b.innerText||b.getAttribute("aria-label")||b.tagName))}return m})()`),
+      /** Elige un archivo en el selector de la página, como si se lo buscara en Descargas. */
+      async archivo(ruta, sel = "input[type=file]") { const { root } = await S("DOM.getDocument"), { nodeId } = await S("DOM.querySelector", { nodeId: root.nodeId, selector: sel }); await S("DOM.setFileInputFiles", { nodeId, files: [ruta] }); },
       cerrar: () => enviar("Target.closeTarget", { targetId }),
     };
     if (url) await t.abrir(url); return t;
   }
-  return { pestana, errores, perfil, bajadas, async cerrar() { try { await enviar("Browser.close"); } catch { p.kill(); } await new Promise((ok) => (p.exitCode !== null ? ok() : p.once("exit", ok))); await espera(300); try { fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* lo limpia el sistema */ } } };
+  return Object.assign(control, { pestana, async cerrar() { try { await enviar("Browser.close"); } catch { p.kill(); } await new Promise((ok) => (p.exitCode !== null ? ok() : p.once("exit", ok))); await espera(300); try { fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* lo limpia el sistema */ } } });
 }

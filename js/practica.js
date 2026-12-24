@@ -132,7 +132,7 @@ export function armarSesion({ catalogo, intentos, dia, rotacion = {}, evitar = [
 
   // El caso del fin de semana se reserva primero, así siempre entra.
   const deGuardia = (l) => l.find((c) => c.e.tipo === "guardia" && !esta(c.key));
-  const caso = finde && (deGuardia(vencidos) || deGuardia(nuevos));
+  const caso = finde && (deGuardia(nuevos) || deGuardia(vencidos)); // el repaso de un caso también entra entre semana
   const reservado = caso ? caso.e.minutos : 0;
 
   for (const c of vencidos) {

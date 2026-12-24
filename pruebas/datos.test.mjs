@@ -27,3 +27,11 @@ test("lee las copias de todos los formatos anteriores", () => {
   const dir = new URL("./copias/", import.meta.url);
   for (const f of fs.readdirSync(dir)) { const c = JSON.parse(fs.readFileSync(new URL(f, dir), "utf8")), r = juntar(vacio(), c); assert.equal(r.datos.version, VERSION_DATOS, f); assert.equal(r.nuevos, c.datos.intentos.length, f); }
 });
+test("sumar un pack de otra IA: solo quedan los aprobados y no se pierde lo que ya estaba", async () => {
+  const { balance, unir } = await import("../js/sumar.js"), base = JSON.parse(fs.readFileSync(new URL("../packs/mecatronica-01.json", import.meta.url), "utf8")), [a, b] = base.ejercicios.filter((e) => e.tipo === "opcion"), p = { ...base, ejercicios: [a, b] };
+  const ok = (e) => ({ id: e.id, elegida: e.opciones.findIndex((o) => o.correcta) + 1 }), rev = { [a.id]: { veredicto: "bien" }, [b.id]: { veredicto: "error", que_esta_mal: "x" } };
+  assert.equal(balance({ p }).falta.length, 2); const r = balance({ p, respuestas: { [a.id]: ok(a), [b.id]: ok(b) }, revision: rev }); assert.deepEqual([r.bien.map((e) => e.id), r.mal.map((m) => m.e.id)], [[a.id], [b.id]]);
+  assert.equal(balance({ p, respuestas: { [a.id]: ok(a) }, revision: { [a.id]: rev[a.id], [b.id]: { veredicto: "bien" } } }).mal.length, 1, "sin resolver no entra");
+  const u = unir({ ...p, ejercicios: [b], pack: { ...p.pack, version: 3 } }, p, [a]); assert.deepEqual([u.ejercicios.map((e) => e.id).sort(), u.pack.version], [[a.id, b.id].sort(), 3]);
+});
+test("la app está sellada: el celular recibe esta versión", async () => { const { execFileSync } = await import("node:child_process"), { fileURLToPath } = await import("node:url"); execFileSync(process.execPath, [fileURLToPath(new URL("../herramientas/sellar.mjs", import.meta.url)), "--revisar"]); });

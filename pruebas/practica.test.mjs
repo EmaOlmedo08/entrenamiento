@@ -106,9 +106,9 @@ test("el día cambia a las 3 de la mañana", () => {
   assert.equal(P.diaDe(new Date(2026, 0, 2, 1, 0)), "2026-01-01"); assert.equal(P.diaDe(new Date(2026, 0, 2, 4, 0)), "2026-01-02");
 });
 
-test("sesión: 14 días seguidos, siempre entre 5 y 30 minutos, con caso el fin de semana", () => {
+test("sesión: tres semanas seguidas, hasta 30 minutos, con caso el fin de semana y sin dejar nada afuera", () => {
   const catalogo = pack.ejercicios.map((e) => ({ key: e.id, e })), intentos = []; let dia = "2026-12-28", casos = 0; const vistos = new Set(), linea = [];
-  for (let n = 0; n < 14; n++, dia = P.sumarDias(dia, 1)) {
+  for (let n = 0; n < 21; n++, dia = P.sumarDias(dia, 1)) {
     const s = P.armarSesion({ catalogo, intentos, dia, rotacion: pack.rotacion });
     assert.ok(s.items.length, `${dia} vacío`); assert.equal(new Set(s.items.map((x) => x.key)).size, s.items.length);
     assert.ok(s.minutos <= P.MINUTOS.maximo, `${dia}: ${s.minutos} min`);

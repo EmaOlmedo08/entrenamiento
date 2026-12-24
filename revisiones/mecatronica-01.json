@@ -1,7 +1,55 @@
 {
+ "arranque-estrella-triangulo": {
+  "version": 1,
+  "huella": "583e8bd7e867fde5",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "aviso-por-horas-de-marcha": {
+  "version": 1,
+  "huella": "499d50464658e952",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "bomba-al-fondo": {
+  "version": 1,
+  "huella": "667cefcda0fdfc49",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "borne-mas-caliente": {
+  "version": 1,
+  "huella": "566b67b582ed6527",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "carcasa-con-tension-tt": {
+  "version": 1,
+  "huella": "aea1a4b886bfcf46",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cargar-un-cambio-de-programa": {
+  "version": 1,
+  "huella": "7518ac2f606f717f",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "caudal-coincide-en-puntas": {
+  "version": 1,
+  "huella": "d6d4a5a7ef0c80a6",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
  "celda-espera-pinza": {
   "version": 1,
   "huella": "7b6d042036188729",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cero-voltios-en-pantalla": {
+  "version": 1,
+  "huella": "1dcf5a83dc9c8a77",
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
@@ -11,15 +59,111 @@
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
+ "cilindro-diametro-presion": {
+  "version": 1,
+  "huella": "47ca1846e7474066",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cinco-alarmas-juntas": {
+  "version": 1,
+  "huella": "93f7ebfb1d094223",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cinta-que-arranca-sola": {
+  "version": 1,
+  "huella": "fb7de1ff08b7e1d2",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cinta-que-se-detiene": {
+  "version": 1,
+  "huella": "af301d55918b261e",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "circuitos-en-un-cano": {
+  "version": 1,
+  "huella": "a9531edf6f773bcd",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cosquilleo-en-el-gabinete": {
+  "version": 1,
+  "huella": "bc9882970fdf90ae",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "cuentas-a-bar-compresor": {
+  "version": 1,
+  "huella": "b4557d729f1b5277",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "diferencial-que-salta": {
+  "version": 1,
+  "huella": "cb467f419076b825",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "encajonadora-cuenta-de-mas": {
+  "version": 1,
+  "huella": "93f44bf589435d36",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
  "extractor-que-zumba": {
   "version": 1,
   "huella": "cf193195c26ef610",
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
+ "frecuencia-de-encoder": {
+  "version": 1,
+  "huella": "1a48719f99448f94",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "inversion-sin-contactos-cruzados": {
+  "version": 1,
+  "huella": "ad35d8b172beede1",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "lamparas-que-brillan-de-mas": {
+  "version": 1,
+  "huella": "2289949d71914316",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "manometro-rango-grande": {
+  "version": 1,
+  "huella": "d0af15705d5745e0",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "mesa-que-baja-sola": {
+  "version": 1,
+  "huella": "467ad17317d99a5e",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "mordaza-por-tiempo": {
+  "version": 1,
+  "huella": "fbec61dcd45014e2",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "nivel-congelado-por-red": {
+  "version": 1,
+  "huella": "f2daed4a1bf1c49c",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
  "nivel-tanque-negativo": {
   "version": 1,
-  "huella": "e386598891ca20de",
+  "huella": "ed07b751e80b57a6",
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
@@ -29,15 +173,81 @@
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
+ "pi-que-integra-de-noche": {
+  "version": 1,
+  "huella": "a5f4bf66403285f3",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "placa-gastada": {
+  "version": 1,
+  "huella": "1a3162f8cfe11318",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "polea-ventilador-limite": {
+  "version": 1,
+  "huella": "5e8fb3a2f0327a53",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
  "potencia-central-hidraulica": {
   "version": 1,
   "huella": "63ef5588a0e28133",
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },
+ "pulso-corto-y-ciclo": {
+  "version": 1,
+  "huella": "043a5b76f2b776df",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "recargo-por-reactiva": {
+  "version": 1,
+  "huella": "a197b07dbccdc55c",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "repuesto-npn-en-entrada-pnp": {
+  "version": 1,
+  "huella": "c48d6dacb6f71f03",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "rodamiento-polea-tensora": {
+  "version": 1,
+  "huella": "5447a947530e2328",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "ronda-modbus-variadores": {
+  "version": 1,
+  "huella": "98c04b9bdb450e88",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
  "ruido-variador-senal": {
   "version": 1,
   "huella": "8b74b5ada60d5fc5",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "salida-escrita-dos-veces": {
+  "version": 1,
+  "huella": "01411da66baa40f3",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "seta-con-contacto-abierto": {
+  "version": 1,
+  "huella": "73e9abe49d5ef9fd",
+  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "dia": "2026-12-24"
+ },
+ "termocupla-cable-nuevo": {
+  "version": 1,
+  "huella": "97ddbaa0c3a6bcc9",
   "reviso": "Claude Sonnet 5.6, a ciegas",
   "dia": "2026-12-24"
  },

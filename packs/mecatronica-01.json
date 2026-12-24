@@ -62,8 +62,13 @@
    "enunciado": "El nivel de un tanque (transmisor 4-20 mA, de 0 a 5 m) aparece apenas negativo en el PLC, pero por la mirilla ves unos 2 m. Con el multímetro en serie medís 3,6 mA estables. ¿Qué hacés?",
    "pista": "Calculá cuántos miliamperes deberían circular con 2 m.",
    "regla": "Una señal de 4-20 mA clavada en 3,6 mA o menos, o en 21 mA o más, suele ser un aviso de falla y no una medición.",
+   "delicado": [
+    "norma"
+   ],
    "fuente": {
-    "texto": "NAMUR NE 43, niveles de señal para avisar fallas en lazos de 4-20 mA. El valor configurado se confirma en el manual del transmisor."
+    "texto": "Límites de NAMUR NE 43 publicados por Beckhoff en su manual de entradas y salidas analógicas: falla hasta 3,6 mA y desde 21 mA; medición entre 3,8 y 20,5 mA. El valor configurado se confirma en el manual del transmisor.",
+    "url": "https://infosys.beckhoff.com/content/1033/ioanalogmanual/3904850187.html",
+    "cotejada": "2026-12-24"
    },
    "opciones": [
     {
@@ -722,6 +727,2291 @@
     "unidad": "N·m",
     "criterio": "primero_mayor",
     "porque": "Se multiplica el par por el factor de servicio y se toma el primer acople que lo cubra."
+   }
+  },
+  {
+   "id": "seta-con-contacto-abierto",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "La seta nueva que anduvo en la prueba",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 3,
+   "etiquetas": [
+    "parada de emergencia",
+    "NA/NC"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "En una cinta cambiaron la seta de parada de emergencia. No había una igual: pusieron una con contacto normalmente abierto, conectada a una entrada común del PLC, e invirtieron la lógica en el programa. La probaste: apretás y la cinta se detiene. ¿Qué hacés?",
+   "pista": "Imaginá que mañana se corta uno de los dos cables de la seta.",
+   "regla": "La parada se cablea con contactos normalmente cerrados: un cable cortado o un borne flojo tiene que detener la máquina, no dejarla sin parada.",
+   "fuente": {
+    "texto": "INSST (España), NTP 86, de 1984, orientativa: la seta lleva contactos de apertura forzada y completa y, en el ejemplo correcto, al accionarla caen todos los contactores. Lo del cable cortado sale del propio circuito.",
+    "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/3-serie-ntp-numeros-086-a-120-ano-1984/ntp-86-dispositivos-de-parada-de-emergencia",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "La dejo en servicio: la probé y detiene la cinta",
+     "correcta": false,
+     "porque": "La prueba solo vale con el cable sano. Si se corta, apretar no hace nada y nadie se entera hasta la emergencia."
+    },
+    {
+     "texto": "La dejo y agrego una prueba semanal con registro",
+     "correcta": false,
+     "porque": "Entre una prueba y otra, la cinta puede trabajar varios días sin parada de emergencia y sin ningún aviso."
+    },
+    {
+     "texto": "Sumo otro contacto normalmente abierto, con su propio cable, en una segunda entrada",
+     "correcta": false,
+     "porque": "Un cable cortado sigue sin dar aviso, y la parada sigue dependiendo de una entrada común y del programa."
+    },
+    {
+     "texto": "La saco de servicio hasta volver a contactos normalmente cerrados",
+     "correcta": true,
+     "porque": "Con el contacto cerrado en reposo, apretar la seta o cortarse un cable producen lo mismo: la cinta para. Y se cablea para que corte la maniobra sin depender del programa. Un corto entre cables no se descubre así: para eso se usan dos canales y un relé de seguridad."
+    }
+   ]
+  },
+  {
+   "id": "aviso-por-horas-de-marcha",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El aviso de mantenimiento que nunca llega",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 3,
+   "etiquetas": [
+    "temporizador",
+    "TON",
+    "memoria retentiva"
+   ],
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Un reductor pide cambio de aceite cada 500 horas de marcha. El PLC usa un temporizador a la conexión (TON) de 500 h, con la señal «motor en marcha» en la entrada. El motor para todas las noches. Pasó un año y el aviso nunca apareció. ¿Qué cambiás?",
+   "pista": "¿Qué le pasa al tiempo que lleva contado un TON cuando su entrada cae?",
+   "regla": "Un TON vuelve a cero cada vez que su entrada cae. Para sumar ratos de marcha hace falta un acumulador que conserve el valor, también sin tensión.",
+   "fuente": {
+    "texto": "Ayuda en línea de CODESYS, biblioteca Standard, bloque TON: un flanco de bajada en IN reinicia la cuenta.",
+    "url": "https://content.helpme-codesys.com/en/libs/Standard/Current/Timer/TON.html",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Uso un temporizador a la desconexión (TOF) de 500 h",
+     "correcta": false,
+     "porque": "Un TOF cuenta desde que el motor para, no mientras trabaja, y cada arranque lo vuelve a empezar."
+    },
+    {
+     "texto": "Acumulo las horas de marcha en memoria retentiva",
+     "correcta": true,
+     "porque": "Cada tramo de marcha se suma al anterior y el total sobrevive a las paradas y a los cortes de tensión. Se pone en cero al cambiar el aceite."
+    },
+    {
+     "texto": "Bajo el tiempo del TON a 400 h para que llegue antes",
+     "correcta": false,
+     "porque": "El TON arranca de cero cada mañana: con un motor que para todas las noches no llega a 400 h ni a 24 h."
+    },
+    {
+     "texto": "Dejo la entrada del TON siempre en 1, sin depender del motor",
+     "correcta": false,
+     "porque": "Contaría horas de reloj y no de marcha. Además, un TON común pierde la cuenta si el PLC se queda sin tensión."
+    }
+   ]
+  },
+  {
+   "id": "repuesto-npn-en-entrada-pnp",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El repuesto que enciende y no avisa",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 3,
+   "etiquetas": [
+    "PNP/NPN",
+    "sensor",
+    "entradas"
+   ],
+   "enunciado": "Cambiaron un sensor inductivo por otro de igual rosca y alcance. El led enciende al detectar, pero la entrada del PLC nunca se activa: en el borne hay 0 V con pieza y sin pieza. El módulo tiene el común a 0 V, se activa con 24 V y lo comparten otros siete sensores que andan bien. El repuesto dice «NPN, NA». ¿Qué hacés?",
+   "pista": "Pensá a qué tensión lleva su salida cada tipo de sensor cuando detecta.",
+   "regla": "Una entrada que se activa con 24 V necesita un sensor PNP; una que se activa con 0 V, uno NPN. Miralo en la etiqueta antes de cambiarlo.",
+   "fuente": {
+    "texto": "RS, guía de conexión de sensores PNP y NPN: el PNP lleva la línea a +24 V y va con entradas que se activan con +24 V; el NPN la lleva a 0 V. La conexión exacta la da el esquema del módulo.",
+    "url": "https://us.rs-online.com/expert/sensor-connections-pnp-versus-npn",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Lo cambio por un PNP normalmente abierto",
+     "correcta": true,
+     "porque": "Al detectar entrega 24 V, que es lo que esta entrada espera. El cambio se hace con la máquina cortada y bloqueada."
+    },
+    {
+     "texto": "Dejo el sensor y niego la entrada en el programa",
+     "correcta": false,
+     "porque": "La entrada está siempre en 0. Negada quedaría siempre en 1, haya pieza o no."
+    },
+    {
+     "texto": "Paso el común del módulo a 24 V",
+     "correcta": false,
+     "porque": "Este sensor empezaría a funcionar, pero los otros siete, que entregan 24 V al detectar, dejarían de activar sus entradas."
+    },
+    {
+     "texto": "Subo la alimentación del sensor a 30 V",
+     "correcta": false,
+     "porque": "Un NPN lleva su salida a 0 V cuando detecta, sea cual sea la alimentación: la entrada no recibiría tensión."
+    }
+   ]
+  },
+  {
+   "id": "salida-escrita-dos-veces",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El botón manual que no mueve nada",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 3,
+   "etiquetas": [
+    "diagnóstico en línea",
+    "ciclo del PLC"
+   ],
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "En manual, apretás «expulsar» y el cilindro no sale; en automático anda bien. En línea ves cumplida la condición del botón, pero el led de la salida Q0.4 sigue apagado. La referencia cruzada muestra dos bobinas comunes sobre Q0.4: una en el bloque manual y otra, más abajo, en el automático. El PLC actualiza las salidas al final del ciclo. ¿Qué corregís?",
+   "pista": "Seguí el valor de Q0.4 desde el primer renglón hasta el final del ciclo.",
+   "regla": "Una salida con bobina común se escribe en un solo lugar del programa: si aparece en dos, manda la última que se ejecuta en el ciclo.",
+   "fuente": {
+    "texto": "Ayuda en línea de CODESYS, regla SA0004: si una salida se escribe en más de un lugar no queda claro cuál vale; recomienda calcular en variables auxiliares y asignarla una sola vez.",
+    "url": "https://content.helpme-codesys.com/en/CODESYS%20Static%20Analysis/_san_rule_sa0004.html",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Cambio el módulo de salidas",
+     "correcta": false,
+     "porque": "La misma salida mueve el cilindro en automático: el módulo funciona."
+    },
+    {
+     "texto": "Paso el bloque automático arriba del manual",
+     "correcta": false,
+     "porque": "Se da vuelta el problema: ahora el bloque manual escribe último y apaga la salida cuando la pide el automático."
+    },
+    {
+     "texto": "Junto las dos órdenes en una sola bobina, según el modo",
+     "correcta": true,
+     "porque": "Con el botón apretado, el bloque manual pone un 1 y después el automático escribe un 0. Con una sola escritura nadie pisa a nadie."
+    },
+    {
+     "texto": "Cambio la bobina del bloque manual por una de activación (Set)",
+     "correcta": false,
+     "porque": "El bloque automático se ejecuta después y vuelve a escribir un 0: la salida sigue apagada."
+    }
+   ]
+  },
+  {
+   "id": "inversion-sin-contactos-cruzados",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Inversión de giro: ¿sobran los auxiliares?",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 3,
+   "etiquetas": [
+    "enclavamiento",
+    "contactor"
+   ],
+   "delicado": [
+    "seguridad",
+    "fabricante"
+   ],
+   "enunciado": "Un motor trifásico invierte el giro con dos contactores sin traba mecánica. En el programa, la salida de uno bloquea la del otro. Al rehacer el tablero, alguien propone no cablear los contactos auxiliares cruzados entre las bobinas: «el PLC ya lo impide». ¿Qué contestás?",
+   "pista": "¿Qué sabe el PLC si un contactor queda pegado después de apagar su salida?",
+   "regla": "El programa evita órdenes cruzadas; que dos contactores de inversión no cierren juntos lo asegura el cableado, con contactos NC cruzados y, mejor, también con traba mecánica.",
+   "fuente": {
+    "texto": "Siemens, FAQ 109480215 (12/2015): la inversión cableada usa los contactos NC espejo de los contactores para el enclavamiento eléctrico. Su manual SIRIUS Safety Integrated (10/2014) define el contacto espejo: un NC que no puede estar cerrado a la vez que un contacto principal.",
+    "url": "https://cache.industry.siemens.com/dl/files/215/109480215/att_862247/v2/FAQ_109480215_Safe_switching_off_reversing_combination_en.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Se pueden sacar si agrego una pausa de 500 ms entre un sentido y el otro",
+     "correcta": false,
+     "porque": "La pausa ayuda con un contactor sano. Si quedó pegado, sigue cerrado después de 500 ms y entra el otro."
+    },
+    {
+     "texto": "Se cablean igual: un NC espejo de cada contactor en la bobina del otro",
+     "correcta": true,
+     "porque": "Si un contactor queda pegado, su NC espejo no cierra y la otra bobina no recibe tensión, diga lo que diga el programa. Si cerraran los dos, habría un cortocircuito entre fases."
+    },
+    {
+     "texto": "Se pueden sacar: si entran los dos, actúa la protección del motor",
+     "correcta": false,
+     "porque": "Actuaría después de un cortocircuito entre fases, con contactores dañados y riesgo de arco para quien esté cerca."
+    },
+    {
+     "texto": "Se reemplazan por una alarma en pantalla cuando entran los dos",
+     "correcta": false,
+     "porque": "Avisa cuando el cortocircuito ya pasó. Hace falta algo que lo impida."
+    }
+   ]
+  },
+  {
+   "id": "nivel-congelado-por-red",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Rebalsó con 62 % en la pantalla",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 3,
+   "etiquetas": [
+    "comunicación",
+    "estado seguro"
+   ],
+   "enunciado": "Un PLC maneja la bomba que llena un tanque de agua. El nivel lo mide otro PLC y llega por red; la bomba para al 90 %. Anoche se cortó la red: el dato quedó clavado en 62 %, la bomba siguió y el tanque rebalsó. ¿Qué cambio evita que se repita?",
+   "pista": "¿Cómo se da cuenta el PLC de la bomba de que ese 62 % es viejo?",
+   "regla": "Un dato que llega por red puede quedar congelado: comprobá que siga vivo y definí qué hace la máquina cuando deja de llegar.",
+   "fuente": {
+    "texto": "Práctica usual en comunicación entre controladores: señal de vida con tiempo límite y una reacción definida ante la pérdida de red."
+   },
+   "opciones": [
+    {
+     "texto": "Bajar la parada de la bomba del 90 al 80 %",
+     "correcta": false,
+     "porque": "El dato quedó en 62 %: tampoco habría llegado a 80 %."
+    },
+    {
+     "texto": "Agregar en el PLC de la bomba una alarma de nivel alto con ese mismo dato",
+     "correcta": false,
+     "porque": "La alarma miraría el mismo 62 % congelado y no sonaría."
+    },
+    {
+     "texto": "Pedir el nivel cada 100 ms en vez de cada segundo",
+     "correcta": false,
+     "porque": "Con la red cortada no llega ningún dato, por más seguido que se pida."
+    },
+    {
+     "texto": "Recibir un contador que cambie siempre y, si se frena 3 s, parar la bomba y avisar",
+     "correcta": true,
+     "porque": "El contador quieto delata que el dato es viejo, y al llenar un tanque lo prudente es parar. Si un rebalse fuera peligroso, además iría un nivel alto independiente cableado a la bomba."
+    }
+   ]
+  },
+  {
+   "id": "pi-que-integra-de-noche",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El lazo que arranca pasado",
+   "area": "control",
+   "nivel": 3,
+   "minutos": 3,
+   "etiquetas": [
+    "PID",
+    "acción integral"
+   ],
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Un PI regula la temperatura de un intercambiador con una válvula de vapor. De noche se cierra la llave general de vapor, pero el PI queda en automático. A la mañana, al abrir la llave, la válvula está al 100 % y la temperatura se pasa 15 °C antes de acomodarse. El resto del día regula bien. ¿Qué cambiás?",
+   "pista": "Pensá qué hizo la parte integral durante horas de error que nadie podía corregir.",
+   "regla": "Si el lazo no puede actuar sobre el proceso, frená la integral: manual, retención o seguimiento. Si sigue sumando, arranca pasado.",
+   "fuente": {
+    "texto": "Beckhoff, bloque FB_CTRL_PID: bHold congela el estado interno y la salida, y el control de saturación (ARW) deja de integrar al llegar a los límites. Cada fabricante nombra distinto estas funciones.",
+    "url": "https://infosys.beckhoff.com/content/1033/tf4100_tc3_controller_toolbox/245435787.html",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "De noche, PI en manual con la válvula cerrada; a la mañana, automático sin salto",
+     "correcta": true,
+     "porque": "El PI deja de acumular error mientras no puede calentar y a la mañana arranca desde la válvula cerrada, no desde el 100 %."
+    },
+    {
+     "texto": "Bajo la ganancia para que la válvula abra menos",
+     "correcta": false,
+     "porque": "Con horas de error, la integral lleva la válvula al 100 % igual, solo que más despacio. Y empeorás un ajuste que de día anda bien."
+    },
+    {
+     "texto": "Bajo el tiempo integral para que corrija más rápido y no se pase",
+     "correcta": false,
+     "porque": "Un tiempo integral más corto suma el error más rápido: se satura antes y el lazo queda más nervioso de día."
+    },
+    {
+     "texto": "Agrego acción derivativa para frenar la subida",
+     "correcta": false,
+     "porque": "Puede suavizar un poco la llegada, pero la válvula sigue arrancando en 100 % por lo acumulado de noche."
+    }
+   ]
+  },
+  {
+   "id": "cuentas-a-bar-compresor",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "De cuentas a bar",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 5,
+   "etiquetas": [
+    "escalado analógico",
+    "4-20 mA",
+    "histéresis"
+   ],
+   "enunciado": "Un PLC da la orden de arrancar un compresor por debajo de 6 bar y la de parar por encima de 8 bar; entre los dos valores no cambia nada. El transmisor da 4 mA a 0 bar y 20 mA a {PMAX} bar. La entrada entrega 0 cuentas con 4 mA y 27648 con 20 mA. En línea leés {N} cuentas. ¿Qué presión hay?",
+   "pista": "Las cuentas ya arrancan de cero con 4 mA: alcanza con una regla de tres.",
+   "regla": "Valor = cuentas / cuentas a fondo de escala × rango. Vale si los dos empiezan en cero; si el rango empieza en otro valor, se lo sumás.",
+   "fuente": {
+    "texto": "Relación lineal con los datos del enunciado. Las cuentas a fondo de escala cambian según la tarjeta: se miran en su manual."
+   },
+   "variables": {
+    "PMAX": {
+     "valores": [
+      10,
+      12
+     ],
+     "unidad": "bar"
+    },
+    "N": {
+     "min": 12000,
+     "max": 22000,
+     "paso": 500,
+     "unidad": "cuentas"
+    }
+   },
+   "formula": "N / 27648 * PMAX",
+   "unidad": "bar",
+   "tolerancia_pct": 2,
+   "resultado_min": 4,
+   "resultado_max": 10,
+   "resolucion": [
+    "Parte del rango que estás leyendo: {N} / 27648 = {=N/27648}.",
+    "Por el rango del transmisor: {=N/27648} × {PMAX} = {R} bar.",
+    "Para comprobarlo con el multímetro: deberían circular {=4+16*N/27648} mA."
+   ],
+   "decision": {
+    "pregunta": "Con esa presión, ¿qué hace el PLC?",
+    "porque": "La franja entre 6 y 8 bar es la histéresis: ahí no cambia la orden, y así el compresor no arranca y para a cada rato.",
+    "opciones": [
+     {
+      "texto": "Da la orden de arrancar",
+      "cuando": {
+       "max": 6
+      }
+     },
+     {
+      "texto": "Deja la orden como estaba",
+      "cuando": {
+       "min": 6,
+       "max": 8
+      }
+     },
+     {
+      "texto": "Da la orden de parar",
+      "cuando": {
+       "min": 8
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "frecuencia-de-encoder",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "¿A qué entrada va el encoder?",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 5,
+   "etiquetas": [
+    "encoder",
+    "contador rápido"
+   ],
+   "enunciado": "Un encoder de {PPR} pulsos por vuelta está acoplado directo a un eje que llega a {N} rpm. El PLC va a contar los pulsos de un canal. ¿Qué frecuencia le llega a la entrada con el eje a velocidad máxima?",
+   "pista": "Pasá las vueltas por minuto a vueltas por segundo.",
+   "regla": "Frecuencia en Hz: pulsos por vuelta por rpm, dividido 60. La entrada tiene que admitir más que eso; si no, pierde pulsos sin avisar.",
+   "fuente": {
+    "texto": "Relación entre velocidad de giro y pulsos. La frecuencia máxima de la entrada y la del encoder se miran en sus hojas de datos."
+   },
+   "variables": {
+    "PPR": {
+     "valores": [
+      100,
+      360,
+      500,
+      1024,
+      2048
+     ],
+     "unidad": "pulsos/vuelta"
+    },
+    "N": {
+     "min": 300,
+     "max": 3000,
+     "paso": 300,
+     "unidad": "rpm"
+    }
+   },
+   "formula": "PPR * N / 60 / 1000",
+   "unidad": "kHz",
+   "tolerancia_pct": 2,
+   "resultado_min": 0.4,
+   "resultado_max": 110,
+   "resolucion": [
+    "Vueltas por segundo: {N} / 60 = {=N/60}.",
+    "Pulsos por segundo: {=N/60} × {PPR} = {=N/60*PPR} Hz.",
+    "En kHz: {R}.",
+    "Con 25 % de margen: {=R*1.25} kHz."
+   ],
+   "decision": {
+    "pregunta": "Con 25 % de margen, ¿qué entrada elegís por su frecuencia máxima?",
+    "formula": "R * 1.25",
+    "valores": [
+     1,
+     10,
+     30,
+     100,
+     200
+    ],
+    "unidad": "kHz",
+    "criterio": "primero_mayor",
+    "porque": "Es la primera que cubre la frecuencia con el margen. Una más lenta pierde pulsos y la posición queda corrida sin ninguna alarma."
+   }
+  },
+  {
+   "id": "pulso-corto-y-ciclo",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "¿Llega a verla el PLC?",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 5,
+   "etiquetas": [
+    "tiempo de ciclo",
+    "entradas"
+   ],
+   "enunciado": "Un sensor detecta lengüetas de {L} mm, bien separadas, que pasan a {V} m/min. Su salida queda activa mientras la lengüeta está enfrente. La entrada es común, con un filtro despreciable, y el PLC la lee una vez por ciclo; el ciclo más largo es de {T} ms. ¿Cuánto dura el pulso?",
+   "pista": "Pasá la velocidad a milímetros por milisegundo.",
+   "regla": "Para que una entrada común vea siempre un pulso, el pulso y la pausa tienen que durar más que el ciclo más largo, con margen para el filtro de la entrada.",
+   "fuente": {
+    "texto": "Relación entre distancia, velocidad y tiempo, y lectura de entradas una vez por ciclo. El filtro de la entrada se mira en el manual del módulo."
+   },
+   "variables": {
+    "L": {
+     "min": 5,
+     "max": 30,
+     "paso": 5,
+     "unidad": "mm"
+    },
+    "V": {
+     "min": 30,
+     "max": 120,
+     "paso": 15,
+     "unidad": "m/min"
+    },
+    "T": {
+     "valores": [
+      8,
+      14,
+      25
+     ],
+     "unidad": "ms"
+    }
+   },
+   "formula": "L * 60 / V",
+   "unidad": "ms",
+   "tolerancia_pct": 2,
+   "resultado_min": 2,
+   "resultado_max": 65,
+   "resolucion": [
+    "Velocidad: {V} × 1000 / 60000 = {=V/60} mm por milisegundo.",
+    "Duración del pulso: {L} / {=V/60} = {R} ms.",
+    "Comparalo con el ciclo más largo, {T} ms: el pulso dura {=R/T} ciclos."
+   ],
+   "decision": {
+    "pregunta": "¿Alcanza esa entrada para no perder ninguna?",
+    "formula": "R / T",
+    "porque": "Si el pulso dura menos que el ciclo más largo, puede empezar y terminar entre dos lecturas. Falla de a ratos, y por eso cuesta encontrarlo.",
+    "opciones": [
+     {
+      "texto": "Sí: el pulso cubre siempre al menos una lectura",
+      "cuando": {
+       "min": 1.1
+      }
+     },
+     {
+      "texto": "No: hace falta una entrada rápida, por interrupción o con captura de pulso",
+      "cuando": {
+       "max": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "ronda-modbus-variadores",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Cuánto tarda la ronda de la red",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 5,
+   "etiquetas": [
+    "Modbus RTU",
+    "comunicación"
+   ],
+   "delicado": [
+    "norma"
+   ],
+   "enunciado": "Un PLC consulta por Modbus RTU a {S} variadores, uno por vez, y lee {REG} registros de cada uno. La red va a {B} bits por segundo y cada carácter ocupa 11 bits. La pregunta tiene 8 caracteres; la respuesta, 5 más 2 por registro. En cada consulta se suman {D} ms de esperas. ¿Cuánto tarda la ronda completa?",
+   "pista": "Calculá una sola consulta, con pregunta, respuesta y esperas, y multiplicá.",
+   "regla": "Cuando un maestro pregunta de a uno, el refresco es la suma de todas las consultas: caracteres por bits de cada uno, dividido la velocidad, más las esperas.",
+   "fuente": {
+    "texto": "Especificación Modbus sobre línea serie V1.02: en RTU cada carácter ocupa 11 bits y las tramas se separan con al menos 3,5 caracteres de silencio, incluidos acá en las esperas. La copia abierta está en el sitio de un laboratorio.",
+    "url": "https://millenia.cars.aps.anl.gov/software/epics/Modbus_over_serial_line_V1_02.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "variables": {
+    "S": {
+     "min": 4,
+     "max": 16,
+     "paso": 4,
+     "unidad": "variadores"
+    },
+    "REG": {
+     "min": 2,
+     "max": 10,
+     "paso": 2,
+     "unidad": "registros"
+    },
+    "B": {
+     "valores": [
+      9600,
+      19200
+     ],
+     "unidad": "bit/s"
+    },
+    "D": {
+     "valores": [
+      10,
+      20
+     ],
+     "unidad": "ms"
+    }
+   },
+   "formula": "S * ((8 + 5 + 2 * REG) * 11 * 1000 / B + D)",
+   "unidad": "ms",
+   "tolerancia_pct": 2,
+   "resultado_min": 70,
+   "resultado_max": 1000,
+   "resolucion": [
+    "Caracteres por consulta: 8 + 5 + 2 × {REG} = {=13+2*REG}.",
+    "En el cable: {=13+2*REG} × 11 / {B} = {=(13+2*REG)*11000/B} ms.",
+    "Con las esperas, cada consulta lleva {=(13+2*REG)*11000/B+D} ms.",
+    "Por {S} variadores: {R} ms."
+   ],
+   "decision": {
+    "pregunta": "Cada variador se tiene que leer al menos cada 500 ms. ¿Alcanza?",
+    "porque": "Todos comparten el mismo cable: cada equipo o registro que sumás atrasa a los demás. Una parada de seguridad no se confía a esta red.",
+    "opciones": [
+     {
+      "texto": "Sí, con esta configuración",
+      "cuando": {
+       "max": 500
+      }
+     },
+     {
+      "texto": "No: hay que leer menos, subir la velocidad o repartir la red",
+      "cuando": {
+       "min": 500
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cinta-que-arranca-sola",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Volvió la luz y la cinta arrancó",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 8,
+   "etiquetas": [
+    "rearranque",
+    "memoria retentiva"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Se cortó la luz un minuto. Al volver, una cinta arrancó sola mientras un compañero sacaba una caja trabada; no se lastimó. En el programa, el pulsador «marcha» pone en 1 una marca retentiva y el de «parada» la pone en 0. ¿Qué hacés en el momento y qué corregís?",
+   "pista": "Seguí el valor de esa marca antes, durante y después del corte.",
+   "regla": "Que vuelva la tensión no puede ser una orden de marcha: donde puede haber gente, arrancar pide siempre una acción voluntaria.",
+   "fuente": {
+    "texto": "Directiva 2006/42/CE (Unión Europea; acá, referencia técnica; en enero de 2027 la reemplaza el Reglamento 2023/1230), Anexo I, 1.2.3 y 1.2.6: arrancar pide una acción voluntaria y la vuelta de la energía no debe crear peligro. Bloqueo: Decreto 351/79, Anexo VI, 1.1.4.",
+    "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2006-81063",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Para la cinta y la deja cortada y bloqueada hasta que esté corregida",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Explica que la marca retentiva guardó el 1 durante el corte y por eso la cinta arrancó",
+     "puntos": 2
+    },
+    {
+     "criterio": "Corrige para que la vuelta de la tensión no arranque la cinta y haya que dar marcha otra vez a propósito",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Prueba el arreglo cortando y reponiendo la tensión con la zona despejada",
+     "puntos": 2
+    },
+    {
+     "criterio": "Aclara que una caja trabada se saca con la cinta cortada y bloqueada, no solo detenida",
+     "puntos": 2
+    }
+   ],
+   "aprueba": 8,
+   "modelo": "Paro la cinta, la corto, la bloqueo y aviso que queda fuera de servicio. La causa: la marca de marcha es retentiva, guardó el 1 durante el corte y, al volver la tensión, el programa siguió como si alguien hubiera apretado «marcha». La cambio por una marca no retentiva, que vuelve en 0 cuando el PLC enciende, así hay que apretar «marcha» otra vez. Reviso si otras máquinas tienen lo mismo. Con la zona despejada, corto y repongo la tensión varias veces y compruebo que no arranca. También hablo del desatasco: se hace con la cinta cortada y bloqueada, porque detenida no alcanza."
+  },
+  {
+   "id": "mordaza-por-tiempo",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "«Poné un temporizador y seguimos»",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 8,
+   "etiquetas": [
+    "permisivo",
+    "secuencia"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "En una taladradora automática falló el sensor que confirma «mordaza cerrada». El repuesto llega mañana. Producción pide reemplazarlo en el programa por una espera de 2 segundos para no perder el turno: «la mordaza siempre cierra en uno». ¿Qué contestás y qué ofrecés?",
+   "pista": "¿Qué pasa a los 2 segundos si justo esa vez la mordaza no cerró?",
+   "regla": "Un temporizador dice que pasó el tiempo, no que la mordaza cerró. Una condición que cuida a las personas no se reemplaza por una espera.",
+   "fuente": {
+    "texto": "Directiva 2006/42/CE (Unión Europea; acá, referencia técnica; en enero de 2027 la reemplaza el Reglamento 2023/1230), Anexo I, 1.2.1: una falla del mando no debe provocar peligro, ni que una pieza que la máquina sujeta caiga o salga despedida.",
+    "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2006-81063",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "No acepta reemplazar la confirmación por un tiempo, ni forzar o puentear la entrada",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Explica que el tiempo se cumple igual aunque la mordaza no haya cerrado, y da un motivo posible",
+     "puntos": 3
+    },
+    {
+     "criterio": "Nombra el daño concreto: la pieza puede girar o salir despedida, o romperse la herramienta",
+     "puntos": 2
+    },
+    {
+     "criterio": "Ofrece una salida que siga comprobando el cierre real, o deja parada esa operación hasta tener el sensor",
+     "puntos": 2
+    },
+    {
+     "criterio": "Avisa al responsable y deja asentado lo decidido",
+     "puntos": 1
+    }
+   ],
+   "aprueba": 8,
+   "modelo": "Contesto que así no: a los 2 segundos el programa taladra aunque la mordaza haya quedado abierta por falta de aire, una viruta o una pieza mal puesta. La broca puede hacer girar la pieza y despedirla contra alguien. Tampoco fuerzo la entrada. Ofrezco buscar un sensor equivalente en el pañol o en una máquina parada, montarlo con la taladradora cortada, bloqueada y sin presión, y probar que sin mordaza cerrada no taladre. Si no hay, esa operación queda parada y adelantamos otro trabajo hasta mañana. Le aviso al responsable y lo dejo anotado en el parte."
+  },
+  {
+   "id": "cinco-alarmas-juntas",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Cinco alarmas y ninguna pista",
+   "area": "control",
+   "nivel": 3,
+   "minutos": 8,
+   "etiquetas": [
+    "diagnóstico",
+    "falla intermitente"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Una línea se detiene sola dos o tres veces por turno. Doce condiciones pueden pararla. Cuando llegás, la pantalla muestra cinco alarmas a la vez y todas se borran con el reset. ¿Cómo encontrás cuál empezó, y qué hacés con ese dato?",
+   "pista": "Las cinco no cayeron en el mismo instante. ¿Quién puede ver el orden?",
+   "regla": "Si una parada trae varias alarmas, buscá la primera: capturala en el PLC con su hora. Las demás suelen ser consecuencia.",
+   "fuente": {
+    "texto": "Práctica usual de diagnóstico: captura de primera falla. Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Registra en el PLC qué condición cayó primero y conserva ese dato hasta que alguien lo lea",
+     "puntos": 3
+    },
+    {
+     "criterio": "Guarda la hora de cada parada, o una tendencia, para compararla con lo que hacía la línea",
+     "puntos": 2
+    },
+    {
+     "criterio": "Tiene en cuenta que la señal puede caer unos milisegundos y que la pantalla puede no llegar a verla en orden",
+     "puntos": 2
+    },
+    {
+     "criterio": "Mantiene activas todas las protecciones: no puentea ni anula condiciones para probar",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Con la condición identificada, corta y bloquea la línea, comprueba que no haya tensión ni energía guardada, y recién ahí revisa sensor, conectores, bornes y cable antes de cambiar piezas",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Después de corregir, sigue el registro hasta confirmar que la falla no vuelve",
+     "puntos": 1
+    }
+   ],
+   "aprueba": 8,
+   "modelo": "La pantalla refresca despacio, así que el orden lo busco en el PLC. Agrego una captura: la primera condición que cae queda guardada con hora y paso de la secuencia, y las siguientes no la pisan hasta que la leo. Si dos caen en el mismo ciclo, guardo las dos. No puenteo nada: las doce siguen parando la línea. Con varias paradas registradas comparo qué se repite: un movimiento, un arranque, una vibración. Después corto y bloqueo la línea, compruebo que no haya tensión ni energía guardada, y recién ahí reviso ese circuito: conector, bornes, cable en zonas móviles, montaje del sensor. Corrijo, y dejo la captura funcionando varios turnos para confirmar que no vuelve."
+  },
+  {
+   "id": "cargar-un-cambio-de-programa",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Un cambio de programa en una línea que produce",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 8,
+   "etiquetas": [
+    "copia de respaldo",
+    "puesta en marcha"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Tenés que cargar un cambio de lógica en el PLC de una línea que está produciendo. La carga detiene el PLC unos segundos y apaga sus salidas. En la notebook tenés «la última versión», de hace ocho meses. Contá qué hacés antes, durante y después.",
+   "pista": "En ocho meses alguien pudo tocar el programa o los ajustes sin avisarte.",
+   "regla": "Antes de cargar un cambio, guardá lo que el PLC tiene hoy, con sus valores. Cargá con la máquina quieta, sin gente al alcance y con la vuelta atrás lista.",
+   "fuente": {
+    "texto": "Directiva 2006/42/CE (Unión Europea; acá, referencia técnica; en enero de 2027 la reemplaza el Reglamento 2023/1230), Anexo I, 1.2.1: el mando no debe provocar arranques intempestivos ni la caída de piezas o elementos móviles. El respaldo y las versiones son práctica usual.",
+    "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2006-81063",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Antes de cambiar nada, sube y guarda lo que el PLC tiene hoy, con sus valores actuales",
+     "puntos": 3
+    },
+    {
+     "criterio": "Compara esa copia con la de la notebook y hace el cambio sobre lo que está en la máquina",
+     "puntos": 2
+    },
+    {
+     "criterio": "Carga con la línea detenida en una posición segura y sin nadie al alcance de los movimientos",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Prueba el cambio y lo que pudo quedar afectado, paradas incluidas, antes de entregar la línea",
+     "puntos": 2
+    },
+    {
+     "criterio": "Tiene lista la versión anterior para volver atrás",
+     "puntos": 1
+    },
+    {
+     "criterio": "Deja anotado qué cambió, cuándo y por qué, y guarda la versión nueva",
+     "puntos": 1
+    }
+   ],
+   "aprueba": 8,
+   "modelo": "Antes: subo el programa que corre hoy, con recetas y ajustes, y lo guardo con fecha. Lo comparo con el de la notebook; si hay diferencias, trabajo sobre el de la máquina. Acuerdo la parada con producción. Durante: detengo la línea en orden, con las cargas apoyadas y los movimientos en reposo, porque al apagarse las salidas algo puede caer o soltarse. Despejo la zona y recién ahí cargo. Después: pruebo primero en manual y a baja velocidad el cambio, luego las paradas y los modos que pudo afectar. Si algo no cierra, vuelvo a la versión guardada. Al final guardo la nueva y anoto qué cambié y por qué."
+  },
+  {
+   "id": "encajonadora-cuenta-de-mas",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "A las cajas de 12 les faltan botellas",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 10,
+   "etiquetas": [
+    "contador",
+    "fotocélula",
+    "diagnóstico en línea"
+   ],
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Una encajonadora cierra muchas cajas con 11 botellas, y a veces con 10, en vez de 12. El PLC cuenta botellas de agua con una fotocélula y un espejo reflector: la entrada vale 1 cuando algo corta el haz. Tenés 40 minutos para encontrar la causa.",
+   "pista": "Compará cuántas botellas pasan con cuántos pulsos llegan, y mirá la forma de esos pulsos.",
+   "regla": "Si un contador suma de más, mirá la señal en el tiempo: dos pulsos dentro de una misma pieza suelen apuntar al sensor o a su montaje, no al programa.",
+   "fuente": {
+    "texto": "Corte, bloqueo, verificación de ausencia de tensión, puesta a tierra y señalización: Decreto 351/79 (Argentina), Anexo VI, punto 1.1.4.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "presupuesto_min": 40,
+   "estados_iniciales": [
+    "cinta-habilitada"
+   ],
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Contar a mano 100 botellas y compararlas con el contador del PLC",
+     "min": 5,
+     "resultado": "A mano, 100. En el PLC, 112.",
+     "necesita": [
+      {
+       "estado": "cinta-habilitada",
+       "porque": "La cinta está cortada y bloqueada: así no pasan botellas."
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "texto": "Cambiar la fotocélula por otra igual, reponer la energía y probar",
+     "min": 20,
+     "resultado": "Sigue contando de más.",
+     "necesita": [
+      {
+       "estado": "cinta-bloqueada",
+       "porque": "Antes de meter las manos hay que cortar, bloquear, señalizar y comprobar que la cinta no puede arrancar.",
+       "seguridad": true
+      }
+     ],
+     "pone": [
+      "cinta-habilitada"
+     ],
+     "saca": [
+      "cinta-bloqueada"
+     ]
+    },
+    {
+     "id": "a3",
+     "texto": "Registrar la entrada en cada ciclo mientras pasan 20 botellas",
+     "min": 8,
+     "resultado": "Con 17 botellas hay un pulso parejo de unos 170 ms. Con las otras 3, el pulso se corta unos 40 ms por la mitad y vuelve.",
+     "necesita": [
+      {
+       "estado": "cinta-habilitada",
+       "porque": "La cinta está cortada y bloqueada: así no pasan botellas."
+      }
+     ]
+    },
+    {
+     "id": "a4",
+     "texto": "Buscar en el programa dónde y cómo suma el contador",
+     "min": 4,
+     "resultado": "Suma en un solo lugar, con el flanco de subida de la entrada."
+    },
+    {
+     "id": "a5",
+     "texto": "Correr la fotocélula con la mano mientras pasan botellas, para probar otra altura",
+     "min": 3,
+     "resultado": "Por momentos cuenta bien. La manga te roza la cadena de arrastre.",
+     "peligro": "La cadena en marcha puede agarrar la manga o la mano. El ajuste se hace con la cinta cortada y bloqueada.",
+     "necesita": [
+      {
+       "estado": "cinta-habilitada",
+       "porque": "La cinta está cortada y bloqueada: así no pasan botellas."
+      }
+     ]
+    },
+    {
+     "id": "a6",
+     "texto": "Dejar girar la cinta vacía 5 minutos, con toda la línea en marcha, y mirar el contador",
+     "min": 6,
+     "resultado": "No sumó ninguna.",
+     "necesita": [
+      {
+       "estado": "cinta-habilitada",
+       "porque": "La cinta está cortada y bloqueada: así no pasan botellas."
+      }
+     ]
+    },
+    {
+     "id": "a7",
+     "texto": "Pasar una botella con la mano, despacio, frente a la fotocélula y mirar la entrada",
+     "min": 6,
+     "resultado": "Si una etiqueta tapa el haz, la entrada queda en 1 todo el paso. Si la girás y el haz pasa entre las dos etiquetas, cae a 0 en el medio y vuelve a 1.",
+     "necesita": [
+      {
+       "estado": "cinta-bloqueada",
+       "porque": "Antes de meter las manos hay que cortar, bloquear, señalizar y comprobar que la cinta no puede arrancar.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a8",
+     "texto": "Pasar por la línea 20 botellas envueltas en papel opaco",
+     "min": 7,
+     "resultado": "El PLC cuenta 20.",
+     "necesita": [
+      {
+       "estado": "cinta-habilitada",
+       "porque": "La cinta está cortada y bloqueada: así no pasan botellas."
+      }
+     ]
+    },
+    {
+     "id": "a9",
+     "texto": "Cortar, bloquear y señalizar la cinta, y comprobar con instrumento que no haya tensión en el motor",
+     "min": 5,
+     "resultado": "Motor sin tensión, candado y cartel puestos. El PLC y la fotocélula siguen con 24 V, en un circuito aparte.",
+     "pone": [
+      "cinta-bloqueada"
+     ],
+     "saca": [
+      "cinta-habilitada"
+     ]
+    },
+    {
+     "id": "reponer",
+     "texto": "Despejar la zona, sacar el bloqueo y reponer la energía",
+     "min": 3,
+     "resultado": "Está otra vez con energía.",
+     "pone": [
+      "cinta-habilitada"
+     ],
+     "saca": [
+      "cinta-bloqueada"
+     ],
+     "necesita": [
+      {
+       "estado": "cinta-bloqueada",
+       "porque": "Ya tiene energía."
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "El cable de la fotocélula toma ruido eléctrico de los motores",
+     "correcta": false,
+     "porque": "Con la cinta vacía y toda la línea en marcha no suma ninguna, y los cortes aparecen siempre en la mitad de una botella."
+    },
+    {
+     "texto": "El programa suma en cada ciclo mientras la entrada está en 1",
+     "correcta": false,
+     "porque": "Suma por flanco. Si sumara en cada ciclo, cada botella valdría por muchas y no habría 112 cada 100."
+    },
+    {
+     "texto": "La fotocélula está floja y vibra con la cinta",
+     "correcta": false,
+     "porque": "Con la cinta girando vacía, la vibración también cortaría el haz contra el reflector, y no sumó ninguna."
+    },
+    {
+     "texto": "El haz atraviesa algunas botellas y cada una de esas da dos pulsos",
+     "correcta": true,
+     "porque": "Cuando el haz pasa entre las etiquetas, la entrada cae a 0 y vuelve a 1: dos flancos para una botella. Se corrige con una fotocélula para objetos transparentes, o con otra altura donde el haz siempre se corte."
+    }
+   ],
+   "camino_experto": [
+    "a1",
+    "a4",
+    "a3",
+    "a6",
+    "a9",
+    "a7"
+   ],
+   "prueba": [
+    [
+     "a3",
+     "a7"
+    ],
+    [
+     "a3",
+     "a8"
+    ],
+    [
+     "a7",
+     "a8"
+    ],
+    [
+     "a1",
+     "a7"
+    ]
+   ]
+  },
+  {
+   "id": "carcasa-con-tension-tt",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Fase a la carcasa y nada salta",
+   "area": "electricidad",
+   "etiquetas": [
+    "puesta a tierra",
+    "diferencial",
+    "TT"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "delicado": [
+    "seguridad",
+    "norma"
+   ],
+   "enunciado": "Un taller recibe baja tensión de la distribuidora, en esquema TT. En un torno, una fase tocó la carcasa. La puesta a tierra del taller mide 10 Ω y la del neutro, en el transformador, 1 Ω. La termomagnética C20 del circuito no salta y no hay otra protección. ¿Qué corregís para que una falla así se corte sola?",
+   "pista": "Calculá la corriente de falla: 220 V sobre las dos resistencias de tierra en serie.",
+   "regla": "En un esquema TT, la tierra sola no alcanza para que salte la termomagnética: la falla a la carcasa la corta el diferencial.",
+   "fuente": {
+    "texto": "Guía práctica de la Res. SRT 900/2015 (basada en la reglamentación AEA de 2006, ámbito laboral): corriente de falla típica en TT, protección diferencial contra contactos indirectos y prohibición del TN-C con red pública.",
+    "url": "https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Cambiar la termomagnética por una B10, que dispara con menos corriente",
+     "correcta": false,
+     "porque": "Con 20 A, una B10 no llega a su disparo instantáneo, que empieza en 30 A. Actúa la parte térmica y tarda varios segundos o más, con la carcasa a unos 200 V."
+    },
+    {
+     "texto": "Sumar jabalinas hasta bajar la puesta a tierra a 5 Ω",
+     "correcta": false,
+     "porque": "La corriente sube a unos 37 A, y una C20 necesita entre 100 y 200 A para el disparo instantáneo. Una tierra mejor ayuda, pero así no corta a tiempo."
+    },
+    {
+     "texto": "Unir la carcasa con el neutro en el tablero",
+     "correcta": false,
+     "porque": "Eso usa el neutro como protección, algo prohibido con red pública. Si el neutro se corta, todas las carcasas quedan con tensión."
+    },
+    {
+     "texto": "Poner protección diferencial en el circuito",
+     "correcta": true,
+     "porque": "Circulan unos 20 A (220 / 11): la termomagnética no lo nota, pero para un diferencial es muchísimo más que su umbral y corta enseguida."
+    }
+   ]
+  },
+  {
+   "id": "cero-voltios-en-pantalla",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Cero voltios en la pantalla",
+   "area": "electricidad",
+   "etiquetas": [
+    "trabajo sin tensión",
+    "multímetro"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Vas a cambiar un contactor. Abriste el seccionador del tablero y le pusiste tu candado y tu cartel. Con el multímetro medís 0 V entre las tres fases, a la entrada del contactor. ¿Qué hacés ahora?",
+   "pista": "Pensá qué mostraría la pantalla con una punta cortada.",
+   "regla": "Un 0 V vale solo si el instrumento anda: probalo antes y después en una tensión conocida, y medí entre fases y contra neutro y tierra.",
+   "fuente": {
+    "texto": "INSST (España), guía técnica de riesgo eléctrico: verificar en todas las fases y el neutro, y comprobar el instrumento antes y después también en baja tensión, como recomendación. En Argentina, verificar la ausencia de tensión: Decreto 351/79, Anexo VI, 1.1.4 y 2.1.3.",
+    "url": "https://www.insst.es/documents/94886/96076/g_electr.pdf/46679419-d4cc-461e-8da1-4b2e65df9146",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Empiezo: el seccionador está bloqueado y ya medí 0 V",
+     "correcta": false,
+     "porque": "Una punta cortada, una escala equivocada o la batería agotada también muestran 0 V. Y todavía no mediste contra neutro ni contra tierra."
+    },
+    {
+     "texto": "Pruebo el multímetro en una tensión conocida, repito también contra neutro y tierra, y lo vuelvo a probar",
+     "correcta": true,
+     "porque": "Así sabés que el 0 V es de la instalación y no del instrumento. Hacé lo mismo en los bornes del comando, que pueden venir de otra alimentación."
+    },
+    {
+     "texto": "Aprieto marcha: si el contactor no entra, no hay tensión",
+     "correcta": false,
+     "porque": "Eso prueba, como mucho, que el comando no funciona. Puede faltar el comando y seguir habiendo tensión en la potencia."
+    },
+    {
+     "texto": "Toco cada borne con un cable conectado a tierra, para ver si hace chispa",
+     "correcta": false,
+     "porque": "Si hubiera tensión provocás un cortocircuito en la mano, con riesgo de quemaduras. Primero se verifica con instrumento."
+    }
+   ]
+  },
+  {
+   "id": "lamparas-que-brillan-de-mas",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Unas lámparas brillan y otras se apagan",
+   "area": "electricidad",
+   "etiquetas": [
+    "neutro",
+    "trifásica",
+    "sobretensión"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "En un galpón con suministro trifásico de 3×380/220 V, unas lámparas brillan de más, otras apenas prenden y se quemó un cargador. En el tablero medís 380 V entre todas las fases. Contra el neutro medís 276, 168 y 228 V. ¿Qué hacés primero?",
+   "pista": "¿Qué conductor mantiene cada fase en 220 V aunque las cargas sean distintas?",
+   "regla": "Si entre fases está bien y contra el neutro las tensiones se separan mucho, sospechá un neutro cortado: cortá todo antes de buscarlo.",
+   "fuente": {
+    "texto": "Relación física: sin neutro, las cargas de cada fase quedan en serie y se reparten la tensión según su consumo. Trabajo sin tensión: Decreto 351/79 (Argentina), Anexo VI, puntos 1.1.4 y 2.1.3.",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Corto el interruptor general, bloqueo y después busco dónde se cortó el neutro",
+     "correcta": true,
+     "porque": "Mientras siga conectado, todo lo monofásico de la fase alta recibe 276 V. Con el general abierto se busca sin quemar más equipos; si la falla está antes del medidor, es de la distribuidora."
+    },
+    {
+     "texto": "Reaprieto el neutro en la bornera sin cortar, para no dejar a nadie sin luz",
+     "correcta": false,
+     "porque": "Es tocar un conductor que con el neutro cortado puede tener tensión peligrosa, y con las cargas conectadas puede saltar un arco."
+    },
+    {
+     "texto": "Paso circuitos de una fase a otra hasta emparejar las tensiones",
+     "correcta": false,
+     "porque": "El reparto cambia cada vez que alguien prende algo. Lo que sostiene los 220 V es el neutro, no el equilibrio de las cargas."
+    },
+    {
+     "texto": "Pido a la distribuidora que baje la tensión del transformador",
+     "correcta": false,
+     "porque": "Entre fases hay 380 V: el transformador entrega bien. Bajarla dejaría peor a la fase de 168 V."
+    }
+   ]
+  },
+  {
+   "id": "borne-mas-caliente",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un borne más caliente que los otros",
+   "area": "electricidad",
+   "etiquetas": [
+    "termografía",
+    "bornes",
+    "mantenimiento"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Con cámara térmica y a plena carga, los tres bornes de salida de una termomagnética marcan 48, 49 y 92 °C. En el caliente, la temperatura baja a medida que el cable se aleja. Con la pinza medís 31, 30 y 31 A, y los tres cables son iguales. ¿Qué hacés?",
+   "pista": "Compará las corrientes: ¿qué tiene de distinto ese borne?",
+   "regla": "Misma corriente y un solo punto caliente: el problema es la conexión. Se corrige sin tensión y con el apriete que indica el fabricante.",
+   "fuente": {
+    "texto": "Dejar sin tensión la parte donde se trabaja siempre que sea posible: Decreto 351/79 (Argentina), Anexo VI, puntos 2.1.1 y 2.1.3. Patrón de calor de una mala conexión: Fluke, «Detección de puntos calientes».",
+    "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Reparto mejor las cargas entre las tres fases",
+     "correcta": false,
+     "porque": "Ya están repartidas: 31, 30 y 31 A. Con corrientes iguales, el desequilibrio no explica un solo borne caliente."
+    },
+    {
+     "texto": "Cambio los tres cables por otros de mayor sección",
+     "correcta": false,
+     "porque": "Si faltara sección se calentarían los tres y a lo largo de todo el cable. Acá el calor nace en un borne y baja al alejarse."
+    },
+    {
+     "texto": "Coordino un corte cuanto antes y rehago esa conexión, con el apriete del fabricante",
+     "correcta": true,
+     "porque": "Un contacto flojo o sucio tiene más resistencia y calienta ahí mismo. Sin tensión se revisan la punta, el borne y la termomagnética, y después se vuelve a medir con carga."
+    },
+    {
+     "texto": "Lo reaprieto ahora con un destornillador aislado, sin parar",
+     "correcta": false,
+     "porque": "Es trabajar con tensión sin necesidad: puede haber un arco o soltarse el cable. Además, una punta ya dañada no se arregla apretando más."
+    }
+   ]
+  },
+  {
+   "id": "arranque-estrella-triangulo",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Te piden un arranque estrella-triángulo",
+   "area": "electricidad",
+   "etiquetas": [
+    "motor",
+    "arranque",
+    "placa"
+   ],
+   "nivel": 2,
+   "minutos": 3,
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Un motor de 22 kW trabaja con arranque directo en una red de 3×380 V y al arrancar baja la luz del taller. La placa dice 220/380 V, triángulo/estrella. Te piden armarle un arranque estrella-triángulo. ¿Qué contestás?",
+   "pista": "¿Cuántos volts soporta cada bobinado y cuántos recibiría en triángulo?",
+   "regla": "Para arrancar en estrella-triángulo, la tensión de triángulo de la placa tiene que ser la de la línea: en 3×380 V, un motor de 380/660 V.",
+   "fuente": {
+    "texto": "WEG, Guía de especificación de motores eléctricos: tensión que recibe cada bobinado en estrella y en triángulo, y condiciones del arranque estrella-triángulo.",
+    "url": "https://frrq.cvg.utn.edu.ar/pluginfile.php/6862/mod_resource/content/1/WEG-guia-de-especificacion-50039910-manual-espanol.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Se puede: arranca en estrella y pasa a triángulo cuando toma velocidad",
+     "correcta": false,
+     "porque": "En triángulo, cada bobinado recibiría 380 V y es de 220 V: toma muchísima corriente y se quema."
+    },
+    {
+     "texto": "Se puede al revés: arranca en triángulo y queda trabajando en estrella",
+     "correcta": false,
+     "porque": "Arrancar en triángulo es darle 380 V a bobinados de 220 V, justo en el momento de mayor corriente."
+    },
+    {
+     "texto": "Se puede, si el relé térmico se regula a la corriente de estrella",
+     "correcta": false,
+     "porque": "El relé cuida la corriente, no corrige una tensión equivocada. Al pasar a triángulo, la protección salta o el motor se daña."
+    },
+    {
+     "texto": "Con este motor no: en esa red va siempre en estrella. Evalúo un arrancador suave o un variador",
+     "correcta": true,
+     "porque": "En estrella, cada bobinado recibe sus 220 V y no hay otra conexión posible en 380 V. Para bajar la corriente hace falta otro método, siempre que la carga lo permita, o un motor de 380/660 V."
+    }
+   ]
+  },
+  {
+   "id": "bomba-al-fondo",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "La bomba del fondo del terreno",
+   "area": "electricidad",
+   "etiquetas": [
+    "caída de tensión",
+    "cable",
+    "bomba"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Una bomba monofásica de 220 V toma {I} A y está a {L} m del tablero. El proyecto admite hasta 3 % de caída. El fabricante del cable da la caída en volts por cada ampere y kilómetro: 2,5 mm², 15; 4 mm², 10; 6 mm², 6,5; 10 mm², 3,8. ¿Qué caída, en %, tendrías con 4 mm²?",
+   "pista": "El coeficiente ya incluye la ida y la vuelta: usá la distancia una sola vez, en kilómetros.",
+   "regla": "En tramos largos, la caída de tensión suele mandar más que la corriente admisible: calculá las dos y quedate con la sección más grande.",
+   "fuente": {
+    "texto": "Prysmian, Superastic Jet / Flex, edición 2026: caída de tensión en V/A·km, corriente alterna monofásica, cos φ 0,8. El límite del 3 % es un dato del ejercicio.",
+    "url": "https://ar.prysmian.com/sites/ar.prysmian.com/files/media/documents/PRY2026_Superastic%20Jet_v2.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "variables": {
+    "I": {
+     "min": 8,
+     "max": 14,
+     "paso": 1,
+     "unidad": "A"
+    },
+    "L": {
+     "min": 20,
+     "max": 100,
+     "paso": 10,
+     "unidad": "m"
+    }
+   },
+   "formula": "10 * I * L / 1000 / 220 * 100",
+   "unidad": "%",
+   "tolerancia_pct": 2,
+   "resultado_min": 0.5,
+   "resultado_max": 7,
+   "resolucion": [
+    "Distancia en kilómetros: {L} / 1000 = {=L/1000} km.",
+    "Caída con 4 mm²: 10 × {I} × {=L/1000} = {=10*I*L/1000} V.",
+    "En porcentaje de 220 V: {R} %.",
+    "Con otra sección cambia según su coeficiente. Con 2,5 mm²: {=R*1.5} %. Con 6 mm²: {=R*0.65} %. Con 10 mm²: {=R*0.38} %."
+   ],
+   "decision": {
+    "pregunta": "¿Cuál es la sección más chica de esas cuatro que no pasa del 3 %?",
+    "porque": "La caída cambia en la misma proporción que el coeficiente de la tabla: se toma la primera sección que queda en 3 % o menos. En este rango, todas admiten la corriente de la bomba en caño y a 40 °C; en otro caso hay que verificarlo aparte.",
+    "opciones": [
+     {
+      "texto": "2,5 mm²",
+      "cuando": {
+       "max": 2
+      }
+     },
+     {
+      "texto": "4 mm²",
+      "cuando": {
+       "min": 2,
+       "max": 3
+      }
+     },
+     {
+      "texto": "6 mm²",
+      "cuando": {
+       "min": 3,
+       "max": 4.6154
+      }
+     },
+     {
+      "texto": "10 mm²",
+      "cuando": {
+       "min": 4.6154
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "placa-gastada",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "La placa gastada del motor",
+   "area": "electricidad",
+   "etiquetas": [
+    "motor",
+    "guardamotor",
+    "corriente nominal"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Hay que elegir el guardamotor de un motor trifásico con la placa gastada. Se lee {P} kW, 380 V, cos φ {FP}, rendimiento 88 % y factor de servicio 1,0. La corriente no se lee. ¿Qué corriente nominal le corresponde?",
+   "pista": "Primero pasá la potencia del eje a la que el motor toma de la red.",
+   "regla": "Los kW de la placa son los del eje: para la corriente, dividí también por el rendimiento. El guardamotor se regula a la corriente nominal, no al máximo de su escala.",
+   "fuente": {
+    "texto": "Rangos de regulación: WEG, Maniobra y protección de motores y circuitos eléctricos, guardamotores MPW. Ajuste no mayor que la corriente nominal por el factor de servicio: WEG, Guía de especificación de motores eléctricos.",
+    "url": "https://static.weg.net/medias/downloadcenter/h40/hc6/WEG-maniobra-y-proteccion-de-motores-y-circuitos-electricos-50112294-es.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "variables": {
+    "P": {
+     "valores": [
+      2.2,
+      3,
+      4,
+      5.5,
+      7.5,
+      11
+     ],
+     "unidad": "kW"
+    },
+    "FP": {
+     "min": 0.8,
+     "max": 0.88,
+     "paso": 0.02,
+     "unidad": ""
+    }
+   },
+   "formula": "P * 1000 / (sqrt(3) * 380 * FP * 0.88)",
+   "unidad": "A",
+   "tolerancia_pct": 2,
+   "resultado_min": 4,
+   "resultado_max": 25,
+   "resolucion": [
+    "Potencia que toma de la red: {P} × 1000 / 0,88 = {=P*1000/0.88} W.",
+    "Corriente: {=P*1000/0.88} / (√3 × 380 × {FP}) = {R} A.",
+    "El guardamotor es el que tiene ese valor dentro de su rango, y se regula ahí."
+   ],
+   "decision": {
+    "pregunta": "¿Qué guardamotor elegís, por su rango de regulación?",
+    "porque": "El rango tiene que contener la corriente nominal, para poder regularlo justo ahí. Uno más chico salta sin motivo y uno más grande no se puede bajar lo suficiente para cuidar el motor. Al ponerlo en marcha, confirmá la corriente con pinza.",
+    "opciones": [
+     {
+      "texto": "4 a 6,3 A",
+      "cuando": {
+       "max": 6.3
+      }
+     },
+     {
+      "texto": "6,3 a 10 A",
+      "cuando": {
+       "min": 6.3,
+       "max": 10
+      }
+     },
+     {
+      "texto": "10 a 16 A",
+      "cuando": {
+       "min": 10,
+       "max": 16
+      }
+     },
+     {
+      "texto": "16 a 20 A",
+      "cuando": {
+       "min": 16,
+       "max": 20
+      }
+     },
+     {
+      "texto": "20 a 25 A",
+      "cuando": {
+       "min": 20
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "circuitos-en-un-cano",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Varios circuitos en el mismo caño",
+   "area": "electricidad",
+   "etiquetas": [
+    "cable",
+    "termomagnética",
+    "agrupamiento"
+   ],
+   "nivel": 2,
+   "minutos": 5,
+   "delicado": [
+    "fabricante",
+    "seguridad"
+   ],
+   "enunciado": "Por un caño, a 40 °C de ambiente, van {N} circuitos trifásicos iguales, cada uno con una termomagnética de {IN} A. El fabricante del cable multiplica la corriente admisible por 0,80 con dos circuitos en el caño y por 0,70 con tres. Ya instalado, el cable tiene que admitir al menos la corriente de la termomagnética. ¿Cuánto tiene que admitir según la tabla, antes de esa reducción?",
+   "pista": "Es la cuenta al revés: el valor de tabla, multiplicado por el factor, tiene que dar la termomagnética.",
+   "regla": "La termomagnética no puede ser mayor que lo que el cable admite instalado: primero aplicá los factores de agrupamiento y temperatura, después elegí la sección.",
+   "fuente": {
+    "texto": "Prysmian, Superastic Jet / Flex, edición 2026: corriente admisible en cañerías a 40 °C con tres conductores cargados y coeficientes para dos y tres circuitos en la misma cañería.",
+    "url": "https://ar.prysmian.com/sites/ar.prysmian.com/files/media/documents/PRY2026_Superastic%20Jet_v2.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "variables": {
+    "N": {
+     "valores": [
+      2,
+      3
+     ],
+     "unidad": "circuitos"
+    },
+    "IN": {
+     "valores": [
+      10,
+      16,
+      20,
+      25,
+      32,
+      40
+     ],
+     "unidad": "A"
+    }
+   },
+   "formula": "IN / (1 - 0.1 * N)",
+   "unidad": "A",
+   "tolerancia_pct": 2,
+   "resultado_min": 12,
+   "resultado_max": 58,
+   "resolucion": [
+    "Factor para {N} circuitos en el caño: {=1-0.1*N}.",
+    "Corriente mínima en la tabla: {IN} / {=1-0.1*N} = {R} A.",
+    "La sección es la primera de la tabla que admite eso o más."
+   ],
+   "decision": {
+    "pregunta": "Tabla del fabricante, a 40 °C y con tres conductores cargados: 2,5 mm², 18 A; 4 mm², 25 A; 6 mm², 32 A; 10 mm², 44 A; 16 mm², 59 A. ¿Cuál es la sección más chica que sirve?",
+    "criterio": "primero_mayor",
+    "unidad": "mm²",
+    "valores": [
+     {
+      "valor": 2.5,
+      "admite": 18
+     },
+     {
+      "valor": 4,
+      "admite": 25
+     },
+     {
+      "valor": 6,
+      "admite": 32
+     },
+     {
+      "valor": 10,
+      "admite": 44
+     },
+     {
+      "valor": 16,
+      "admite": 59
+     }
+    ],
+    "porque": "Los cables agrupados se calientan entre sí. Con una sección menor, el cable podría pasar su temperatura límite sin que la termomagnética actúe. Falta verificar aparte la caída de tensión."
+   }
+  },
+  {
+   "id": "recargo-por-reactiva",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "El recargo por energía reactiva",
+   "area": "electricidad",
+   "etiquetas": [
+    "factor de potencia",
+    "capacitores"
+   ],
+   "nivel": 2,
+   "minutos": 5,
+   "enunciado": "La factura de un taller trae recargo por bajo factor de potencia. La carga es trifásica y estable: {P} kW con cos φ {FP}, casi toda de motores, sin variadores. Para no pagarlo hay que llegar a 0,95. ¿Cuánta potencia reactiva tenés que compensar con un banco general en el tablero?",
+   "pista": "La tangente de φ sale del coseno: raíz de (1 / cos² − 1). Para 0,95 da 0,329.",
+   "regla": "Reactiva a compensar, en kVAr: los kW por la diferencia entre las tangentes de φ, antes y después. Un banco general no debe superar la reactiva que toma la carga.",
+   "fuente": {
+    "texto": "Relación física del triángulo de potencias. El 0,95 es un dato del ejercicio: el límite real está en el cuadro tarifario de cada distribuidora."
+   },
+   "variables": {
+    "P": {
+     "min": 20,
+     "max": 60,
+     "paso": 5,
+     "unidad": "kW"
+    },
+    "FP": {
+     "min": 0.7,
+     "max": 0.82,
+     "paso": 0.02,
+     "unidad": ""
+    }
+   },
+   "formula": "P * (sqrt(1 / FP^2 - 1) - sqrt(1 / 0.95^2 - 1))",
+   "unidad": "kVAr",
+   "tolerancia_pct": 3,
+   "resultado_min": 7,
+   "resultado_max": 42,
+   "resolucion": [
+    "Tangente de φ actual, con cos φ {FP}: {=sqrt(1/FP^2-1)}.",
+    "Tangente de φ buscada, con cos φ 0,95: {=sqrt(1/0.95^2-1)}.",
+    "Reactiva a compensar: {P} × ({=sqrt(1/FP^2-1)} − {=sqrt(1/0.95^2-1)}) = {R} kVAr.",
+    "Toda la reactiva de la carga es {=P*sqrt(1/FP^2-1)} kVAr: el banco tiene que quedar por debajo."
+   ],
+   "decision": {
+    "pregunta": "¿Cuál es el banco de capacitores más chico que alcanza?",
+    "criterio": "primero_mayor",
+    "unidad": "kVAr",
+    "valores": [
+     7.5,
+     10,
+     12.5,
+     15,
+     20,
+     25,
+     30,
+     40,
+     50
+    ],
+    "porque": "El primero que cubre lo calculado llega a 0,95 sin pasarse de la reactiva de la carga. Si la carga variara mucho, haría falta un banco automático por pasos. Los capacitores quedan cargados después del corte: se espera la descarga y se mide antes de tocar."
+   }
+  },
+  {
+   "id": "cinta-que-se-detiene",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "La cinta que para a la media hora",
+   "area": "electricidad",
+   "etiquetas": [
+    "motor",
+    "guardamotor",
+    "sobrecarga"
+   ],
+   "nivel": 2,
+   "minutos": 8,
+   "delicado": [
+    "seguridad",
+    "fabricante"
+   ],
+   "enunciado": "Una cinta transportadora arranca bien, pero cerca de los 30 minutos salta el guardamotor. Se rearma y se repite. El motor es de 5,5 kW, con 11,5 A de placa y factor de servicio 1,0. El guardamotor está regulado en 11,5 A. Explicá qué medís y revisás, en qué orden, y qué hacés con la regulación.",
+   "pista": "Separá los casos: corrientes parejas y altas, corrientes desparejas o corrientes normales.",
+   "regla": "Si el guardamotor salta con el motor ya en marcha, medí las tres corrientes con carga antes de tocar la regulación: muchas veces está avisando bien.",
+   "fuente": {
+    "texto": "WEG, Guía de especificación de motores eléctricos, punto 7.2: el ajuste no supera la corriente nominal por el factor de servicio. Trabajo sin tensión: Decreto 351/79 (Argentina), Anexo VI, puntos 1.1.4 y 2.1.3.",
+    "url": "https://frrq.cvg.utn.edu.ar/pluginfile.php/6862/mod_resource/content/1/WEG-guia-de-especificacion-50039910-manual-espanol.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Mide con pinza las tres corrientes, con la cinta cargada, y las compara entre sí y con los 11,5 A de placa",
+     "puntos": 3
+    },
+    {
+     "criterio": "Si las corrientes son desparejas, mide la tensión entre las tres fases y busca un problema de alimentación, contactos o bornes",
+     "puntos": 2
+    },
+    {
+     "criterio": "Si las corrientes son parejas y altas, busca una causa mecánica: rodamientos, rodillos trabados, tensado, exceso de carga",
+     "puntos": 2
+    },
+    {
+     "criterio": "Si las corrientes son normales, sospecha del guardamotor: bornes calientes, temperatura del tablero o el aparato",
+     "puntos": 1
+    },
+    {
+     "criterio": "No sube la regulación por encima de los 11,5 A para que deje de saltar",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Corta, bloquea y comprueba que no haya tensión antes de meter mano en la cinta o en los bornes",
+     "puntos": 2,
+     "obligatorio": true
+    }
+   ],
+   "aprueba": 8,
+   "modelo": "No subo la regulación: 11,5 A es lo que admite el motor. Con la cinta cargada y resguardos puestos, mido con pinza las tres corrientes y las sigo hasta cerca del disparo. Si son parejas y pasan los 11,5 A, hay sobrecarga: corto, bloqueo, compruebo que no haya tensión y busco rodillos trabados, rodamientos, tensado o exceso de material. Si son desparejas, mido la tensión entre fases y, sin tensión, reviso contactos y bornes. Si son normales, sospecho del guardamotor: bornes calientes, tablero sin ventilación o aparato dañado. Después de corregir, vuelvo a medir con carga durante más de media hora."
+  },
+  {
+   "id": "cosquilleo-en-el-gabinete",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "Un cosquilleo en el gabinete",
+   "area": "electricidad",
+   "etiquetas": [
+    "conductor de protección",
+    "puesta a tierra",
+    "diferencial"
+   ],
+   "nivel": 3,
+   "minutos": 8,
+   "delicado": [
+    "seguridad",
+    "norma"
+   ],
+   "enunciado": "Un operario avisa que siente un cosquilleo al tocar el gabinete metálico de una máquina. El taller está en esquema TT y el circuito tiene diferencial, que no saltó. Escribí qué hacés, en orden, desde el aviso hasta que la máquina vuelve al servicio.",
+   "pista": "Con el cable de tierra cortado, ¿por dónde se va una fuga?",
+   "regla": "Un cosquilleo en una carcasa es una falla de protección hasta que se demuestre lo contrario: se saca de servicio y se revisan la tierra, la aislación y el diferencial.",
+   "fuente": {
+    "texto": "Guía práctica de la Res. SRT 900/2015 (basada en la reglamentación AEA de 2006, ámbito laboral): continuidad de las masas, puesta a tierra en TT y ensayo de diferenciales. Trabajo sin tensión: Decreto 351/79, Anexo VI, 1.1.4 y 2.1.3.",
+    "url": "https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "Saca la máquina de servicio enseguida, desde el tablero, y evita que alguien la toque",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Bloquea y comprueba con instrumento que no haya tensión, tampoco en el gabinete, antes de trabajar",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Mide la continuidad del conductor de protección, desde el gabinete hasta la barra de tierra",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Mide la aislación de la máquina contra tierra para encontrar de dónde viene la fuga",
+     "puntos": 2
+    },
+    {
+     "criterio": "Ensaya el diferencial con instrumento o mide la resistencia de la puesta a tierra",
+     "puntos": 2
+    },
+    {
+     "criterio": "La devuelve al servicio recién después de reparar y de repetir las mediciones",
+     "puntos": 2,
+     "obligatorio": true
+    }
+   ],
+   "aprueba": 11,
+   "modelo": "Corto desde el tablero, sin tocar el gabinete, y no dejo que nadie se acerque. Bloqueo, señalizo y compruebo con instrumento que no haya tensión, tampoco entre el gabinete y tierra. Primera sospecha: el conductor de protección está cortado; entonces la fuga no vuelve por tierra y el diferencial no la ve hasta que alguien toca. Mido la continuidad del gabinete a la barra de tierra y la aislación contra tierra, con la electrónica desconectada. Reparo las dos cosas: el cable y la fuga. Mido la puesta a tierra y ensayo el diferencial con instrumento. No la uno al neutro. Repito las mediciones, compruebo que el gabinete no tenga tensión y recién ahí la entrego."
+  },
+  {
+   "id": "diferencial-que-salta",
+   "version": 1,
+   "tipo": "guardia",
+   "titulo": "El diferencial que salta sin aviso",
+   "area": "electricidad",
+   "etiquetas": [
+    "diferencial",
+    "corriente de fuga",
+    "aislación"
+   ],
+   "nivel": 3,
+   "minutos": 10,
+   "delicado": [
+    "seguridad",
+    "norma"
+   ],
+   "enunciado": "En un taller de electrónica, un diferencial de 30 mA alimenta cuatro circuitos monofásicos de tomas, todos de la misma fase, con doce equipos en total. Salta una o dos veces por día; se rearma y todo sigue andando. Tenés 45 minutos para encontrar la causa.",
+   "pista": "Un diferencial no distingue una falla de muchas fugas chicas: solo ve la suma.",
+   "regla": "Un diferencial de 30 mA puede disparar desde los 15 mA. Sumá las fugas de todo lo que alimenta: si se acercan, repartí los circuitos en más diferenciales de 30 mA.",
+   "fuente": {
+    "texto": "Guía práctica de la Res. SRT 900/2015 (basada en la reglamentación AEA de 2006, ámbito laboral): disparo entre la mitad y el total de la corriente asignada, 40 ms con cinco veces esa corriente, y 30 mA como máximo en tomas de hasta 32 A. Trabajo sin tensión: Decreto 351/79, Anexo VI, 1.1.4.",
+    "url": "https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "presupuesto_min": 45,
+   "estados_iniciales": [
+    "energizado"
+   ],
+   "acciones": [
+    {
+     "id": "a1",
+     "texto": "Preguntar desde cuándo pasa y en qué momento salta",
+     "min": 3,
+     "resultado": "Desde que ampliaron el taller. Casi siempre salta al encender equipos."
+    },
+    {
+     "id": "a2",
+     "texto": "Medir con pinza de fugas, abrazando fase y neutro juntos, a la salida del diferencial y con todo encendido",
+     "min": 4,
+     "resultado": "19 mA, estables.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La instalación está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "texto": "Repetir la medición con pinza de fugas en cada uno de los cuatro circuitos",
+     "min": 8,
+     "resultado": "4, 5, 5 y 5 mA.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La instalación está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a4",
+     "texto": "Desconectar las cargas y ensayar el diferencial con su instrumento",
+     "min": 6,
+     "resultado": "Con corriente creciente dispara en 24 mA. Con 150 mA corta en 25 ms.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La instalación está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "a5",
+     "texto": "Cortar, bloquear, señalizar y comprobar con instrumento que no haya tensión",
+     "min": 5,
+     "resultado": "Sin tensión entre fase y neutro ni contra tierra. Candado y cartel puestos.",
+     "pone": [
+      "sin-tension"
+     ],
+     "saca": [
+      "energizado"
+     ]
+    },
+    {
+     "id": "a6",
+     "texto": "Desenchufar los equipos, separar los circuitos y medir la aislación de cada uno, con fase y neutro unidos, contra tierra",
+     "min": 12,
+     "resultado": "Más de 200 MΩ en los cuatro.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ]
+    },
+    {
+     "id": "a7",
+     "texto": "Cambiar el diferencial por uno nuevo de iguales características, reponer la energía y probar",
+     "min": 15,
+     "resultado": "Con todos los equipos encendidos, vuelve a saltar.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ],
+     "pone": [
+      "energizado"
+     ],
+     "saca": [
+      "sin-tension"
+     ]
+    },
+    {
+     "id": "a8",
+     "texto": "Cambiar el diferencial por uno de 300 mA, reponer la energía y probar",
+     "min": 15,
+     "resultado": "Deja de saltar. El encargado ve los 300 mA y te hace volver a poner el de 30 mA que estaba.",
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Antes de tocar hay que cortar, bloquear, señalizar y comprobar con instrumento que no hay tensión.",
+       "seguridad": true
+      }
+     ],
+     "peligro": "En tomas de corriente, 300 mA no protegen a una persona que toca una parte con tensión: puede circular por el cuerpo una corriente mortal sin que corte.",
+     "pone": [
+      "energizado"
+     ],
+     "saca": [
+      "sin-tension"
+     ]
+    },
+    {
+     "id": "a9",
+     "texto": "Medir la fuga de los doce equipos, uno por uno, con la pinza",
+     "min": 15,
+     "resultado": "Entre 1 y 2 mA cada uno. Todos dentro de lo que declara su manual.",
+     "necesita": [
+      {
+       "estado": "energizado",
+       "porque": "La instalación está cortada y bloqueada: así no hay nada que medir."
+      }
+     ]
+    },
+    {
+     "id": "reponer",
+     "texto": "Despejar la zona, sacar el bloqueo y reponer la energía",
+     "min": 3,
+     "resultado": "Está otra vez con energía.",
+     "pone": [
+      "energizado"
+     ],
+     "saca": [
+      "sin-tension"
+     ],
+     "necesita": [
+      {
+       "estado": "sin-tension",
+       "porque": "Ya tiene energía."
+      }
+     ]
+    }
+   ],
+   "diagnosticos": [
+    {
+     "texto": "Un equipo o un cable tiene una falla de aislación a tierra",
+     "correcta": false,
+     "porque": "La fuga está pareja entre los cuatro circuitos, ningún equipo se destaca y los cables dan más de 200 MΩ."
+    },
+    {
+     "texto": "El diferencial está fallado y dispara antes de lo que debe",
+     "correcta": false,
+     "porque": "Dispara en 24 mA, dentro de lo normal para uno de 30 mA, que es entre 15 y 30 mA. Además, uno nuevo también salta."
+    },
+    {
+     "texto": "En un circuito, el neutro toca tierra después del diferencial",
+     "correcta": false,
+     "porque": "Ese circuito mostraría una fuga distinta a la de los otros y una aislación contra tierra casi nula. Los cuatro miden parecido y más de 200 MΩ."
+    },
+    {
+     "texto": "Las fugas normales de todos los equipos, sumadas, quedan cerca del punto de disparo",
+     "correcta": true,
+     "porque": "Hay 19 mA permanentes repartidos entre equipos sanos y el diferencial dispara en 24 mA. Alcanza con el pico de fuga de un equipo que se enciende."
+    }
+   ],
+   "camino_experto": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6"
+   ],
+   "prueba": [
+    [
+     "a3",
+     "a4"
+    ],
+    [
+     "a3",
+     "a6"
+    ],
+    [
+     "a9",
+     "a6"
+    ]
+   ]
+  },
+  {
+   "id": "rodamiento-polea-tensora",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El rodamiento de la polea tensora",
+   "area": "mecanica",
+   "etiquetas": [
+    "rodamiento",
+    "montaje"
+   ],
+   "nivel": 1,
+   "minutos": 3,
+   "delicado": [
+    "fabricante"
+   ],
+   "enunciado": "Cambiás el rodamiento rígido de bolas de una polea tensora. El aro exterior entra apretado en la polea; por el aro interior, el eje pasa con la mano. Tenés la polea en el banco y una prensa. ¿Cómo montás el rodamiento?",
+   "pista": "Seguí el camino de la fuerza desde la prensa hasta donde está el apriete.",
+   "regla": "Al montar en frío, la fuerza entra por el aro que va apretado; si van apretados los dos, por los dos a la vez. Nunca a través de las bolas.",
+   "fuente": {
+    "texto": "Manual de mantenimiento de rodamientos de SKF, capítulo de montaje en frío (pág. 53): no golpear directo el rodamiento, no pasar la fuerza de montaje por los elementos rodantes y, si entra a la vez en eje y alojamiento, empujar parejo los dos aros.",
+    "url": "https://cdn.skfmediahub.skf.com/api/public/0901d1968013be94/pdf_preview_medium/0901d1968013be94_pdf_preview_medium.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Empujo con un casquillo apoyado en el aro interior",
+     "correcta": false,
+     "porque": "La fuerza llegaría al aro exterior a través de las bolas y puede marcar las pistas. Eso vale cuando el apretado es el eje."
+    },
+    {
+     "texto": "Caliento el rodamiento y lo meto en la polea",
+     "correcta": false,
+     "porque": "Al calentarse se agranda y entra todavía más apretado. El calor en el rodamiento ayuda cuando el apriete es contra el eje."
+    },
+    {
+     "texto": "Empujo con un casquillo apoyado en el aro exterior",
+     "correcta": true,
+     "porque": "El apriete está entre el aro exterior y la polea: la fuerza va directo ahí y las bolas no trabajan."
+    },
+    {
+     "texto": "Lo entro con martillo y punzón, un golpe de cada lado",
+     "correcta": false,
+     "porque": "Entra torcido y los golpes directos pueden dañar el aro. Con una prensa y un casquillo la fuerza es pareja."
+    }
+   ]
+  },
+  {
+   "id": "polea-ventilador-limite",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "La polea de un ventilador con tope de vueltas",
+   "area": "mecanica",
+   "etiquetas": [
+    "correa",
+    "polea",
+    "ventilador"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "enunciado": "Un motor gira a {N} rpm con una polea de {D} mm y mueve un ventilador por correa en V. El ventilador no puede pasar de {NV} rpm. Sin contar el resbalamiento, ¿qué diámetro tendría que tener su polea para girar justo a ese límite? Los diámetros son primitivos.",
+   "pista": "La correa lleva la misma velocidad en las dos poleas.",
+   "regla": "Rpm por diámetro da lo mismo en las dos poleas. Si hay un tope de vueltas, la polea conducida se redondea para arriba.",
+   "fuente": {
+    "texto": "Relación de transmisión por correa y leyes de los ventiladores (a igual instalación, la potencia crece con el cubo de las vueltas). El tope de vueltas lo da el fabricante del ventilador."
+   },
+   "variables": {
+    "N": {
+     "min": 1400,
+     "max": 1460,
+     "paso": 10,
+     "unidad": "rpm"
+    },
+    "D": {
+     "valores": [
+      90,
+      100,
+      112,
+      125,
+      140
+     ],
+     "unidad": "mm"
+    },
+    "NV": {
+     "min": 600,
+     "max": 900,
+     "paso": 50,
+     "unidad": "rpm"
+    }
+   },
+   "formula": "N * D / NV",
+   "unidad": "mm",
+   "tolerancia_pct": 2,
+   "resultado_min": 130,
+   "resultado_max": 350,
+   "resolucion": [
+    "La correa une las dos poleas: {N} × {D} = {NV} × diámetro buscado.",
+    "Diámetro: {=N*D} / {NV} = {R} mm.",
+    "Con una polea más chica que esa, el ventilador se pasa de {NV} rpm. Con una más grande, gira más despacio."
+   ],
+   "decision": {
+    "pregunta": "¿Cuál es la polea más chica de la lista que respeta el tope?",
+    "valores": [
+     125,
+     140,
+     160,
+     180,
+     200,
+     224,
+     250,
+     280,
+     315,
+     355
+    ],
+    "unidad": "mm",
+    "criterio": "primero_mayor",
+    "porque": "Una polea conducida más chica hace girar más rápido al ventilador. Pasarse del tope exige de más al rotor y carga el motor: la potencia crece con el cubo de las vueltas."
+   }
+  },
+  {
+   "id": "cilindro-diametro-presion",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "Un cilindro que empuje de verdad",
+   "area": "neumatica-hidraulica",
+   "etiquetas": [
+    "cilindro",
+    "presión"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "enunciado": "Un cilindro neumático de doble efecto tiene que empujar con {F} N al avanzar. El manómetro de la sala de compresores marca 8 bar, pero en la entrada del cilindro, con la máquina trabajando, quedan {P} bar. Para tener margen, vas a usar solo el 70 % de la fuerza teórica. ¿Qué diámetro de émbolo necesitás como mínimo?",
+   "pista": "Un bar son 0,1 N por cada mm² de émbolo.",
+   "regla": "La fuerza de un cilindro es presión por área, con la presión que le llega trabajando y no con la del compresor. Al número se le suma margen antes de ir al catálogo.",
+   "fuente": {
+    "texto": "Relación física: fuerza es presión por área. El porcentaje de uso y los diámetros disponibles se confirman en el catálogo del cilindro."
+   },
+   "variables": {
+    "F": {
+     "min": 500,
+     "max": 3000,
+     "paso": 250,
+     "unidad": "N"
+    },
+    "P": {
+     "min": 4.5,
+     "max": 6,
+     "paso": 0.5,
+     "unidad": "bar"
+    }
+   },
+   "formula": "sqrt(4 * F / 0.7 / (pi * P * 0.1))",
+   "unidad": "mm",
+   "tolerancia_pct": 2,
+   "resultado_min": 35,
+   "resultado_max": 115,
+   "resolucion": [
+    "Fuerza teórica necesaria: {F} / 0,7 = {=F/0.7} N.",
+    "Presión en el cilindro: {P} bar = {=P*0.1} N/mm².",
+    "Área: {=F/0.7} / {=P*0.1} = {=F/0.7/(P*0.1)} mm².",
+    "Diámetro: raíz de (4 × área / π) = {R} mm."
+   ],
+   "decision": {
+    "pregunta": "¿Qué cilindro pedís del catálogo?",
+    "valores": [
+     32,
+     40,
+     50,
+     63,
+     80,
+     100,
+     125
+    ],
+    "unidad": "mm",
+    "criterio": "primero_mayor",
+    "porque": "El primero que queda por encima da la fuerza con el margen pedido. Uno más chico se queda corto, y uno mucho más grande gasta más aire en cada carrera."
+   }
+  },
+  {
+   "id": "mesa-que-baja-sola",
+   "version": 1,
+   "tipo": "abierta",
+   "titulo": "La mesa elevadora que baja sola",
+   "area": "neumatica-hidraulica",
+   "etiquetas": [
+    "cilindro hidráulico",
+    "antirretorno",
+    "energía guardada"
+   ],
+   "nivel": 3,
+   "minutos": 8,
+   "delicado": [
+    "seguridad"
+   ],
+   "enunciado": "Una mesa elevadora hidráulica, cargada y con la bomba parada, baja unos centímetros por hora. No se ve aceite afuera. La carga se apoya en el aceite del lado del émbolo, retenido por un antirretorno pilotado; con la mesa quieta, el lado del vástago queda abierto a tanque. Explicá qué sospechás, cómo lo comprobás y qué cuidados tomás.",
+   "pista": "Si la mesa baja, el aceite salió de abajo del émbolo. ¿Por dónde pudo irse?",
+   "regla": "Nunca debajo de una carga sostenida solo por aceite: primero descargar la mesa y trabarla. Si baja sin perder afuera, separá la válvula del cilindro antes de cambiar piezas.",
+   "fuente": {
+    "texto": "Manual de mesas elevadoras de Pentalift (págs. 13 y 14): sacar la carga, apoyar la mesa en sus soportes de mantenimiento y cortar y bloquear la energía antes de trabajar. Energía guardada (descargarla o retenerla y verificarlo): OSHA 1910.147, punto (d)(5), también abierta.",
+    "url": "https://www.pentalift.com/wp-content/uploads/M051R17.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "rubrica": [
+    {
+     "criterio": "No se mete debajo de la mesa sin sacarle antes la carga y trabarla mecánicamente, o bajarla del todo",
+     "puntos": 3,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Antes de aflojar una conexión corta y bloquea la bomba, descarga la presión y comprueba que no quedó",
+     "puntos": 2,
+     "obligatorio": true
+    },
+    {
+     "criterio": "Sospecha del antirretorno pilotado, que no cierra bien",
+     "puntos": 1
+    },
+    {
+     "criterio": "Sospecha de los sellos del émbolo, que dejan pasar aceite hacia el lado del vástago",
+     "puntos": 1
+    },
+    {
+     "criterio": "Propone una prueba que diga cuál de los dos pierde antes de cambiar piezas",
+     "puntos": 2
+    },
+    {
+     "criterio": "Después de reparar vuelve a medir cuánto baja, con la misma carga y el mismo tiempo",
+     "puntos": 1
+    }
+   ],
+   "aprueba": 7,
+   "modelo": "Sospecho una fuga interna: el antirretorno no cierra bien, o los sellos del émbolo dejan pasar aceite al lado del vástago y de ahí a tanque. Saco la carga, apoyo la mesa en sus trabas, corto y bloqueo la bomba, descargo la presión y compruebo que no quedó. Entre el cilindro y el antirretorno intercalo una llave apta para esa presión, que se maneje desde afuera de la mesa. Despejo, repongo la energía, purgo y pruebo sin carga. Recién ahí cargo la mesa sin nadie cerca, cierro la llave desde afuera y mido: si baja igual, son los sellos; si se queda, la fuga está del lado del antirretorno. Reparo otra vez sin carga, trabada y sin presión, y vuelvo a medir igual."
+  },
+  {
+   "id": "termocupla-cable-nuevo",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "El horno que marca menos desde ayer",
+   "area": "instrumentacion",
+   "etiquetas": [
+    "termocupla",
+    "cable de extensión"
+   ],
+   "nivel": 2,
+   "minutos": 3,
+   "enunciado": "Ayer cambiaron el cable entre el cabezal de una termocupla K y el controlador de un horno. Pusieron cable bipolar común de cobre, bien conectado. Desde entonces marca unos 35 °C menos que una termocupla patrón. El cabezal está a 60 °C y los bornes del controlador, a 25 °C. ¿Qué hacés?",
+   "pista": "Compará el error con la diferencia de temperatura entre las dos puntas del cable.",
+   "regla": "El cable de una termocupla es parte de la medición: hasta el instrumento va cable de extensión o compensación de su mismo tipo, con la polaridad correcta.",
+   "fuente": {
+    "texto": "Eurotherm, nota sobre errores de cableado en termocuplas: con cobre en lugar de cable de extensión se pierde, más o menos, la diferencia de temperatura entre el cabezal y el controlador.",
+    "url": "https://www.eurotherm.com/support-articles/traps-and-colour-confusion-in-thermocouple-wiring/",
+    "cotejada": "2026-12-24"
+   },
+   "opciones": [
+    {
+     "texto": "Pongo cable de extensión para termocupla K, respetando la polaridad",
+     "correcta": true,
+     "porque": "El controlador compensa los 25 °C de sus bornes, pero con cobre la termocupla termina en el cabezal, a 60 °C. Se pierden esos 35 °C."
+    },
+    {
+     "texto": "Cargo una corrección de +35 °C en el controlador",
+     "correcta": false,
+     "porque": "Hoy daría bien, pero el error depende de la temperatura del cabezal y del tablero: cambia con el horno, la hora y la estación."
+    },
+    {
+     "texto": "Cambio la termocupla, porque perdió señal con el uso",
+     "correcta": false,
+     "porque": "El error apareció con el cable nuevo y coincide con los 35 °C que hay entre sus puntas. Una termocupla nueva marcaría lo mismo."
+    },
+    {
+     "texto": "Paso a un cable de cobre apantallado y de más sección",
+     "correcta": false,
+     "porque": "No es ruido ni resistencia del cable. Con cualquier cable de cobre falta la señal del tramo entre 60 y 25 °C."
+    }
+   ]
+  },
+  {
+   "id": "caudal-coincide-en-puntas",
+   "version": 1,
+   "tipo": "opcion",
+   "titulo": "Un caudal que solo coincide en las puntas",
+   "area": "instrumentacion",
+   "etiquetas": [
+    "presión diferencial",
+    "placa de orificio",
+    "escalado"
+   ],
+   "nivel": 2,
+   "minutos": 3,
+   "enunciado": "Un caudalímetro de placa de orificio mide de 0 a 100 m³/h con un transmisor de presión diferencial de 4-20 mA. Lo comparás con un patrón: en 0 y en 100 m³/h coinciden, pero cuando el patrón marca 50, el PLC muestra 71. ¿Qué revisás primero?",
+   "pista": "Con la mitad del caudal, ¿qué parte de la presión diferencial máxima hay?",
+   "regla": "En una placa de orificio la presión diferencial crece con el cuadrado del caudal: la raíz se saca una sola vez, en el transmisor o en el PLC, nunca en los dos.",
+   "fuente": {
+    "texto": "Relación física de la placa de orificio: el caudal es proporcional a la raíz cuadrada de la presión diferencial."
+   },
+   "opciones": [
+    {
+     "texto": "El rango del transmisor, para recalibrarlo",
+     "correcta": false,
+     "porque": "Con el rango mal, el error sería grande también en 100 m³/h, y ahí coincide."
+    },
+    {
+     "texto": "Si a la señal le falta la raíz cuadrada",
+     "correcta": false,
+     "porque": "Sin ninguna raíz, con 50 m³/h verías 25: la presión diferencial está en el 25 % de su máximo."
+    },
+    {
+     "texto": "Si la raíz cuadrada se está sacando dos veces",
+     "correcta": true,
+     "porque": "Con la mitad del caudal hay un 25 % de presión diferencial. Una raíz da 50 %; otra más, 71 %. En 0 y en 100 % la raíz no cambia nada."
+    },
+    {
+     "texto": "Las tomas de presión, por si hay una tapada",
+     "correcta": false,
+     "porque": "Una toma tapada deja la lectura trabada o lenta. No daría justo en 0 y en 100 m³/h."
+    }
+   ]
+  },
+  {
+   "id": "manometro-rango-grande",
+   "version": 1,
+   "tipo": "calculo",
+   "titulo": "¿Sirve este manómetro para ajustar?",
+   "area": "instrumentacion",
+   "etiquetas": [
+    "manómetro",
+    "clase",
+    "error"
+   ],
+   "nivel": 1,
+   "minutos": 5,
+   "enunciado": "Tenés que ajustar una línea en {P} bar y en el taller hay un manómetro de 0 a {FE} bar, clase {C}. Esa clase significa que puede errar hasta el {C} % del fondo de escala, en cualquier punto. ¿Cuánto puede errar como máximo, en porcentaje de los {P} bar que vas a ajustar?",
+   "pista": "Pasá primero el error a bar.",
+   "regla": "El error de clase se calcula sobre el fondo de escala, no sobre lo que leés: un manómetro de rango muy grande puede errar mucho en una presión baja.",
+   "fuente": {
+    "texto": "Cálculo directo a partir de la clase definida en el enunciado. La clase y el rango se leen en el cuadrante del manómetro."
+   },
+   "variables": {
+    "P": {
+     "min": 4,
+     "max": 10,
+     "paso": 1,
+     "unidad": "bar"
+    },
+    "FE": {
+     "valores": [
+      16,
+      25,
+      60,
+      100
+     ],
+     "unidad": "bar"
+    },
+    "C": {
+     "valores": [
+      0.6,
+      1,
+      1.6
+     ],
+     "unidad": ""
+    }
+   },
+   "formula": "C / 100 * FE / P * 100",
+   "unidad": "%",
+   "tolerancia_pct": 2,
+   "resultado_min": 0.9,
+   "resultado_max": 41,
+   "resolucion": [
+    "Error máximo en bar: {C} % de {FE} bar = {=C*FE/100} bar.",
+    "Ese error es el mismo en toda la escala.",
+    "Sobre lo que vas a ajustar: {=C*FE/100} / {P} × 100 = {R} %."
+   ],
+   "decision": {
+    "pregunta": "El ajuste admite un error de hasta 5 % de esa presión. ¿Usás este manómetro?",
+    "porque": "Lo que decide es el error sobre la presión que ajustás. Si se pasa, lo bajás con un rango más chico, que igual cubra la presión con margen, o con una clase mejor.",
+    "opciones": [
+     {
+      "texto": "Sí, alcanza",
+      "cuando": {
+       "max": 5
+      }
+     },
+     {
+      "texto": "No, busco uno de menor rango o de mejor clase",
+      "cuando": {
+       "min": 5.01
+      }
+     }
+    ]
    }
   }
  ]
