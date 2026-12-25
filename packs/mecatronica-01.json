@@ -811,7 +811,7 @@
      "donde": "explicacion",
      "tipo": "conexion",
      "alt": "Cuatro casos con la seta sin apretar. Contacto normalmente abierto: con el cable sano la entrada vale 0 y con el cable cortado también, así que no se nota. Contacto normalmente cerrado: con el cable sano vale 1 y con el cable cortado pasa a 0.",
-     "pie": "Los cuatro con la seta sin apretar. Con el NA, un cable cortado se ve igual que uno sano. Con el NC, la entrada cae a 0 y la cinta para.",
+     "pie": "Los cuatro con la seta sin apretar. Con el NA, un cable cortado se ve igual que uno sano. Con el NC, la entrada cae a 0 y se nota. Falta que además corte la maniobra sin pasar por el programa.",
      "circuitos": [
       {
        "nota": "NA, cable sano",
@@ -1324,7 +1324,7 @@
    ],
    "enunciado": "Un PLC da la orden de arrancar un compresor por debajo de 6 bar y la de parar por encima de 8 bar; entre los dos valores no cambia nada. El transmisor da 4 mA a 0 bar y 20 mA a {PMAX} bar. La entrada entrega 0 cuentas con 4 mA y 27648 con 20 mA. En línea leés {N} cuentas. ¿Qué presión hay?",
    "pista": "Las cuentas ya arrancan de cero con 4 mA: alcanza con una regla de tres.",
-   "regla": "Valor = cuentas / cuentas a fondo de escala × rango. Vale si los dos empiezan en cero; si el rango empieza en otro valor, se lo sumás.",
+   "regla": "Valor = mínimo + cuentas / cuentas a fondo de escala × (máximo − mínimo). Vale si las cuentas arrancan en cero con el mínimo.",
    "fuente": {
     "texto": "Relación lineal con los datos del enunciado. Las cuentas a fondo de escala cambian según la tarjeta: se miran en su manual."
    },
@@ -2079,7 +2079,7 @@
     {
      "texto": "Poner protección diferencial en el circuito",
      "correcta": true,
-     "porque": "Circulan unos 20 A (220 / 11): la termomagnética no lo nota, pero para un diferencial es muchísimo más que su umbral y corta enseguida."
+     "porque": "Circulan unos 20 A (220 / 11): la termomagnética no lo nota, pero para un diferencial es muchísimo más que su umbral y corta enseguida. Con esta falla presente, primero se corta, se bloquea y se repara el torno."
     }
    ],
    "dibujos": [
@@ -2087,7 +2087,7 @@
      "donde": "explicacion",
      "tipo": "conexion",
      "alt": "Camino de la falla: la fase de 220 V toca la carcasa, la corriente baja por la tierra del taller de 10 ohm, donde caen 200 V, y vuelve al neutro por la tierra del transformador de 1 ohm, donde caen 20 V.",
-     "pie": "El camino de la falla: 220 V sobre 11 Ω son 20 A. Casi toda la tensión queda en la tierra del taller, o sea, en la carcasa.",
+     "pie": "La fase tocó la carcasa: 220 V sobre 11 Ω son 20 A. Casi toda la tensión queda en la tierra del taller, o sea, en la carcasa.",
      "circuitos": [
       {
        "nota": "Circulan 20 A",
@@ -2096,13 +2096,13 @@
        "elementos": [
         {
          "tipo": "resistencia",
-         "nombre": "Taller",
+         "nombre": "Tierra taller",
          "valor": "10 Ω",
          "cae": "200 V"
         },
         {
          "tipo": "resistencia",
-         "nombre": "Transformador",
+         "nombre": "Tierra neutro",
          "valor": "1 Ω",
          "cae": "20 V"
         }
@@ -2176,7 +2176,7 @@
    ],
    "enunciado": "En un galpón con suministro trifásico de 3×380/220 V, unas lámparas brillan de más, otras apenas prenden y se quemó un cargador. En el tablero medís 380 V entre todas las fases. Contra el neutro medís 276, 168 y 228 V. ¿Qué hacés primero?",
    "pista": "¿Qué conductor mantiene cada fase en 220 V aunque las cargas sean distintas?",
-   "regla": "Si entre fases está bien y contra el neutro las tensiones se separan mucho, sospechá un neutro cortado: cortá todo antes de buscarlo.",
+   "regla": "Si entre fases está bien y contra el neutro las tensiones se separan mucho, sospechá un neutro cortado: cortá, bloqueá y comprobá que no haya tensión, tampoco en el neutro, antes de buscarlo.",
    "fuente": {
     "texto": "Relación física: sin neutro, las cargas de cada fase quedan en serie y se reparten la tensión según su consumo. Trabajo sin tensión: Decreto 351/79 (Argentina), Anexo VI, puntos 1.1.4 y 2.1.3.",
     "url": "https://www.argentina.gob.ar/normativa/recurso/32030/dto351-1979-anexo6/htm",
@@ -2184,9 +2184,9 @@
    },
    "opciones": [
     {
-     "texto": "Corto el interruptor general, bloqueo y después busco dónde se cortó el neutro",
+     "texto": "Corto y bloqueo el general, compruebo que no haya tensión y busco el corte del neutro",
      "correcta": true,
-     "porque": "Mientras siga conectado, todo lo monofásico de la fase alta recibe 276 V. Con el general abierto se busca sin quemar más equipos; si la falla está antes del medidor, es de la distribuidora."
+     "porque": "Mientras siga conectado, todo lo monofásico de la fase alta recibe 276 V. Cortar no alcanza: del lado de la red el neutro puede seguir con tensión, así que se comprueba en las fases y también en el neutro, contra tierra. Lo que está antes del general no se toca: si la falla viene de ahí, se avisa a la distribuidora."
     },
     {
      "texto": "Reaprieto el neutro en la bornera sin cortar, para no dejar a nadie sin luz",

@@ -14,7 +14,7 @@ El avance queda solo en ese teléfono: guardá una copia de vez en cuando desde 
 ## Sumar ejercicios
 Desde la app, en Progreso → «Sumar ejercicios», con dos chats de cualquier IA: uno los escribe y otro, sin ver las respuestas, los resuelve. Entran solo los que coinciden. Los textos para pegar están en [docs/para-gemini-crear.md](docs/para-gemini-crear.md) y [docs/para-gemini-resolver.md](docs/para-gemini-resolver.md).
 
-Para corregir o ampliar los que vienen con la app: [docs/crear-ejercicios.md](docs/crear-ejercicios.md).
+Para corregir o ampliar los que vienen con la app: [docs/crear-ejercicios.md](docs/crear-ejercicios.md). Los dibujos técnicos, en [docs/dibujos.md](docs/dibujos.md).
 
 ## Trabajar en el código
 No hay nada que instalar aparte de [Node](https://nodejs.org) 22 o más nuevo. Las pruebas en navegador usan Chrome.

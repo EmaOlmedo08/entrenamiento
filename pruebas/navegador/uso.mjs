@@ -76,7 +76,7 @@ const PARTES = {
   async sumar(u) {
     const base = JSON.parse(fs.readFileSync(path.join(raiz, "packs/mecatronica-01.json"), "utf8"));
     const [a, b, r] = base.ejercicios.filter((e) => e.tipo === "opcion").slice(0, 3).map((e, i) => ({ ...e, id: `nuevo-${i + 1}` })); r.opciones = r.opciones.map((o) => ({ ...o, correcta: true }));
-    const pack = { formato: 1, pack: { id: "prueba-01", version: 1, titulo: "Pack de prueba" }, areas: base.areas, ejercicios: [a, b, r] }, buena = (e) => e.opciones.findIndex((o) => o.correcta) + 1;
+    const pack = { formato: base.formato, pack: { id: "prueba-01", version: 1, titulo: "Pack de prueba" }, areas: base.areas, ejercicios: [a, b, r] }, buena = (e) => e.opciones.findIndex((o) => o.correcta) + 1;
     const t = await u.abrir(), copiado = () => t.ver("window.copiado"); await t.ver("navigator.clipboard.writeText=async(x)=>{window.copiado=x},1");
     await t.tocar("Progreso"); await t.tocar("Sumar ejercicios"); await u.mirar(t, "inicio"); await t.tocar("Copiar el pedido"); assert.match(await copiado(), /Contestá \*\*solo con un JSON\*\*/);
     await t.escribir("textarea", "hola"); await t.tocar("Leer los ejercicios"); assert.match(await t.texto(), /Eso no se puede leer/); await u.mirar(t, "no-se-lee");

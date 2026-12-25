@@ -1,14 +1,14 @@
 {
  "arranque-estrella-triangulo": {
   "version": 1,
-  "huella": "583e8bd7e867fde5",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "af9414fa76f39f76",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "aviso-por-horas-de-marcha": {
   "version": 1,
-  "huella": "499d50464658e952",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "bb50bc32fc58874a",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "bomba-al-fondo": {
@@ -25,8 +25,8 @@
  },
  "carcasa-con-tension-tt": {
   "version": 1,
-  "huella": "aea1a4b886bfcf46",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "b9f86ba702f5ab13",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "cargar-un-cambio-de-programa": {
@@ -97,8 +97,8 @@
  },
  "cuentas-a-bar-compresor": {
   "version": 1,
-  "huella": "b4557d729f1b5277",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "83b21cde5454484c",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "diferencial-que-salta": {
@@ -127,14 +127,14 @@
  },
  "inversion-sin-contactos-cruzados": {
   "version": 1,
-  "huella": "ad35d8b172beede1",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "09191c190794343a",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "lamparas-que-brillan-de-mas": {
   "version": 1,
-  "huella": "2289949d71914316",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "3339e689f775032b",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "manometro-rango-grande": {
@@ -163,8 +163,8 @@
  },
  "nivel-tanque-negativo": {
   "version": 1,
-  "huella": "ed07b751e80b57a6",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "2bb2ecc22d6f2ca3",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "par-salida-reductor": {
@@ -211,8 +211,8 @@
  },
  "repuesto-npn-en-entrada-pnp": {
   "version": 1,
-  "huella": "c48d6dacb6f71f03",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "14a044d55e49a268",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "rodamiento-polea-tensora": {
@@ -235,14 +235,14 @@
  },
  "salida-escrita-dos-veces": {
   "version": 1,
-  "huella": "01411da66baa40f3",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "2f256c28c785a114",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "seta-con-contacto-abierto": {
   "version": 1,
-  "huella": "73e9abe49d5ef9fd",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "huella": "e2425594899366c7",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
   "dia": "2026-12-24"
  },
  "termocupla-cable-nuevo": {

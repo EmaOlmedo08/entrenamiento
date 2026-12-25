@@ -33,7 +33,7 @@ if (modo === "forma") {
     const m = [...forma(e.id).map((x) => `forma: ${x}`), ...comparar(e, res[e.id]), ...(b ? compararRevision(rev[e.id]) : [])];
     console.log(m.length ? `MAL  ${e.id}: ${m.join("; ")}` : `bien ${e.id}`);
     fallas += !!m.length;
-    if (modo === "aprobar" && !m.length) reg[e.id] = { version: e.version, huella: await huella(e), reviso: quien || "sin nombre", dia: new Date().toISOString().slice(0, 10) };
+    if (modo === "aprobar" && !m.length) reg[e.id] = { version: e.version, huella: await huella(e), reviso: quien || "sin nombre", dia: new Date().toLocaleDateString("sv") };
   }
   if (modo === "aprobar") guardar(arch, Object.fromEntries(Object.entries(reg).sort()));
   console.log(`${todos.length} comparados, ${todos.filter((e) => comparar(e, res[e.id]).length).length} con diferencias en la respuesta.`);

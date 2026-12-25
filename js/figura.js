@@ -28,12 +28,12 @@ function escalera(f) {
 
 /* La misma medida en varias unidades, una regla debajo de la otra. */
 function escala(f, v = {}) {
-  const val = (x) => (typeof x === "string" ? v[x] : x), x0 = 74, x1 = 312, m = f.marca, donde = (r, n) => (val(n) - val(r.de)) / (val(r.a) - val(r.de)), x = x0 + (x1 - x0) * donde(f.reglas[m.en], m.valor), baja = f.leida ? 7 : 0, sep = f.leida ? 52 : 40, al = 52 + sep * (f.reglas.length - 1) + baja;
+  const val = (x) => (typeof x === "string" ? v[x] : x), lv = f.leida?.valor, lr = f.leida && f.reglas[f.leida.en], menos = lr && lv < val(lr.de), mas = lr && lv > val(lr.a), x0 = menos ? 112 : 74, x1 = mas ? 256 : 312, m = f.marca, donde = (r, n) => (val(n) - val(r.de)) / (val(r.a) - val(r.de)), x = x0 + (x1 - x0) * donde(f.reglas[m.en], m.valor), baja = f.leida ? 7 : 0, sep = f.leida ? 52 : 40, al = 52 + sep * (f.reglas.length - 1) + baja;
   const caja = (cx, y, t, c) => [R(cx - 27, y - 13, 54, 26, c), T(cx, y + 6, t, "rot " + { dato: "tinta", pide: "pide", falla: "tinta" }[c])];
   return marco(al, f.alt, L(`M${x} 14V${al - 14 - baja}`, "marca"), f.reglas.map((q, i) => {
     const y = 26 + i * sep, t = i === m.en ? coma(val(m.valor)) : i === m.pide ? "?" : i === m.da?.en ? coma(m.da.valor) : null;
     return [T(0, y + 5, q.unidad, "rot", "start"), L(`M${x0} ${y}H${x1}M${x0} ${y - 6}V${y + 6}M${x1} ${y - 6}V${y + 6}`, "g"), T(x0, y + 21 + baja, coma(val(q.de)), "suave"), T(x1 + 6, y + 21 + baja, coma(val(q.a)), "suave", "end"),
-      f.leida?.en === i && caja(Math.max(62, Math.min(300, x0 + (x1 - x0) * donde(q, f.leida.valor))), y, coma(f.leida.valor), "falla"), t !== null && caja(x, y, t, i === m.pide ? "pide" : "dato")];
+      f.leida?.en === i && [(menos || mas) && L(menos ? `M60 ${y}H${x0}` : `M${x1} ${y}H300`, "punteada"), caja(menos ? 62 : mas ? 300 : x0 + (x1 - x0) * donde(q, lv), y, coma(lv), "falla")], t !== null && caja(x, y, t, i === m.pide ? "pide" : "dato")];
   }));
 }
 
@@ -64,7 +64,7 @@ function sensor(f) {
     // Adentro hay un solo contacto: en el PNP une la salida con +24 V; en el NPN, con 0 V. El otro hilo solo alimenta.
     const [p1, p2] = p ? [90, 110] : [146, 166], hilo = on ? "si" : "g";
     return [T(x + 76, 14, tipo, "rot"), T(x + 2, 38, "+24 V", "suave", "start"), L(`M${x + 2} 46H${x + 150}`, si), T(x + 2, 227, "0 V", "suave", "start"), L(`M${x + 2} 208H${x + 150}`, si), R(x + 6, 68, 52, 120, "caja", 6),
-      L(`M${a} 46V68M${a} 188V208`), p ? L(`M${a} 46V${p1}M${a} ${p2}V${y}`, hilo) : L(`M${a} ${y}V${p1}M${a} ${p2}V208`, hilo), L(`M${a} ${p2}L${a + 6} ${p1 - 2}`, hilo), punto(p1), punto(p2),
+      L(`M${a} 46V68M${a} 188V208`), p ? L(`M${a} 46V${p1}M${a} ${p2}V${y}`, hilo) : L(`M${a} ${y}V${p1}M${a} ${p2}V208`, hilo), L(`M${a} ${p2}L${a + 3} ${p1 - 3}`, hilo), punto(p1), punto(p2),
       f.comun === 0 ? [L(`M${a} ${y}H${b}V140`, hilo), L(`M${b} 178V208`, si)] : [L(`M${a} ${y}H${b}V122`, hilo), L(`M${b} 84V46`, si)], s("circle", { cx: b, cy: y, r: 4, class: "borne " + vivo }), T(b + (f.comun === 0 ? 2 : 0), y + (f.comun === 0 ? -11 : 24), p ? "24 V" : "0 V", "rot " + si),
       R(b - 24, f.comun === 0 ? 140 : 84, 48, 38, "caja" + (on ? " prende" : ""), 6), T(b, f.comun === 0 ? 164 : 108, on ? "1" : "0", "rot " + (on ? "si" : "mal"))];
   };
@@ -75,9 +75,11 @@ function sensor(f) {
 const lugarNeutro = ({ linea: U, fases: [a, b] }) => { const x = (a * a - b * b + U * U) / (2 * U); return [x, Math.sqrt(a * a - x * x)]; };
 function neutro(f) {
   const U = f.linea, k = 214 / U, X = (x) => 57 + x * k, Y = (y) => 212 - y * k, A = [0, 0], B = [U, 0], C = [U / 2, (U * Math.sqrt(3)) / 2], [a, b, c] = f.fases, O = lugarNeutro(f), G = [U / 2, C[1] / 3], pt = (q) => `${X(q[0])} ${Y(q[1])}`, sano = U / Math.sqrt(3);
-  const rot = (x, y, t) => [R(x - 25, y - 15, 50, 20, "tapa", 4), T(x, y, `${t} V`, "rot " + (t > sano * 1.1 ? "mal" : t < sano * 0.9 ? "aviso" : "si"))];
-  return marco(250, f.alt, L(`M${pt(A)}L${pt(B)}L${pt(C)}Z`, "suavel"), [A, B, C].map((q) => L(`M${pt(q)}L${pt(G)}`, "punteada")), [A, B, C].map((q) => L(`M${pt(q)}L${pt(O)}`, "g")),
-    s("circle", { cx: X(G[0]), cy: Y(G[1]), r: 5, class: "hueco2" }), s("circle", { cx: X(O[0]), cy: Y(O[1]), r: 6, class: "punto" }), rot((X(0) + X(O[0])) / 2 - 6, (Y(0) + Y(O[1])) / 2 + 2, a), rot(X(O[0]) + 6, Y(0) - 15, b), rot(X(O[0]) - 43, (Y(C[1]) + Y(O[1])) / 2 + 28, c),
+  const color = (t) => (t > sano * 1.1 ? "mal" : t < sano * 0.9 ? "aviso" : "si");
+  // El valor va sobre su línea, corrido hacia el lado contrario a la punteada, y del mismo color.
+  const rot = (q, t, en, corre) => { const x = X(q[0] + (O[0] - q[0]) * en), y = Y(q[1] + (O[1] - q[1]) * en), nx = Y(O[1]) - Y(q[1]), ny = X(q[0]) - X(O[0]), n = Math.hypot(nx, ny), g = nx * (X(G[0]) - x) + ny * (Y(G[1]) - y) > 0 ? -1 : 1, x2 = x + (g * corre * nx) / n, y2 = y + (g * corre * ny) / n; return [R(x2 - 23, y2 - 9, 46, 18, "tapa", 4), T(x2, y2 + 6, `${t} V`, "rot " + color(t))]; };
+  return marco(250, f.alt, L(`M${pt(A)}L${pt(B)}L${pt(C)}Z`, "suavel"), [A, B, C].map((q) => L(`M${pt(q)}L${pt(G)}`, "punteada")), [A, B, C].map((q, i) => L(`M${pt(q)}L${pt(O)}`, "g " + color(f.fases[i]))),
+    s("circle", { cx: X(G[0]), cy: Y(G[1]), r: 5, class: "hueco2" }), s("circle", { cx: X(O[0]), cy: Y(O[1]), r: 6, class: "punto" }), rot(A, a, 0.55, 13), rot(B, b, 0.5, 5), rot(C, c, 0.66, 3),
     T(X(0) - 8, Y(0) + 6, "L1", "rot", "end"), T(X(U) + 8, Y(0) + 6, "L2", "rot", "start"), T(X(U / 2), Y(C[1]) - 6, "L3", "rot"), T(X(U / 2), Y(0) + 26, `Los tres lados: ${U} V`, "suave"));
 }
 
