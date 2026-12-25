@@ -33,7 +33,7 @@ test("todo ejercicio publicado tiene una revisión que coincide con su contenido
 test("lo que se manda a resolver no delata nada", () => {
   for (const e of [...pack.ejercicios, ...malos.ejercicios]) {
     const b = JSON.stringify(aCiegas(e));
-    for (const k of ["correcta", "porque", "peligro", "regla", "pista", "resolucion", "rubrica", "modelo", "camino_experto", "prueba", "formula", "criterio", "seguridad", "cuando", "admite", "delicado", "necesita", "resultado_m"]) assert.ok(!b.includes(`"${k}`), `${e.id} muestra ${k}`);
+    for (const k of ["correcta", "porque", "peligro", 'regla"', "pista", "resolucion", "rubrica", "modelo", "camino_experto", "prueba", "formula", "criterio", "seguridad", "cuando", "admite", "delicado", "necesita", "resultado_m"]) assert.ok(!b.includes(`"${k}`), `${e.id} muestra ${k}`);
   }
 });
 test("comparar detecta una fórmula distinta, aunque coincida en un punto", () => {
@@ -135,4 +135,18 @@ test("lo primero para repasar: arriba lo que se dio por seguro y no era", () => 
   const cat = ["a", "b", "c", "d"].map((key) => ({ key })), x = (key, bien, confianza) => ({ key, dia: "2026-01-01", bien, confianza });
   assert.deepEqual(P.paraRepasar(cat, [x("a", true, "dudo"), x("b", false, "dudo"), x("c", false, "seguro")], "2026-01-02").map((c) => c.key), ["c", "b", "a"]);
   assert.deepEqual(P.paraRepasar(cat, [x("a", true, "seguro")], "2026-01-02"), []);
+});
+test("dibujos: un dato imposible, un campo ajeno o código no llegan a la pantalla", () => {
+  const con = (id, f) => { const e = structuredClone(EJ[id]); f(e.dibujos[0], e); return revisar(e, pack.areas.map((a) => a.id)).errores.length; };
+  for (const id of Object.keys(EJ).filter((k) => EJ[k].dibujos)) {
+    assert.equal(con(id, () => {}), 0, id);
+    assert.ok(con(id, (d) => { d.tipo = "constructor"; }) && con(id, (d) => { d.html = "<b>"; }) && con(id, (d) => { delete d.alt; }) && con(id, (d) => { d.donde = "regla"; }), id);
+    for (const k of Object.keys(EJ[id].dibujos[0]).filter((x) => !["tipo", "donde", "alt", "pie", "valores", "leida"].includes(x))) assert.ok(con(id, (d) => { delete d[k]; }) && con(id, (d) => { d[k] = "x"; }), `${id} sin ${k}`);
+  }
+  assert.ok(con("lamparas-que-brillan-de-mas", (d) => { d.fases = [220, 220, 300]; }), "tensiones que no pueden darse juntas");
+  assert.ok(con("cuentas-a-bar-compresor", (d) => { d.marca.valor = "OTRA"; }), "variable que no existe");
+  assert.ok(con("salida-escrita-dos-veces", (d) => { d.peldanos[0].contactos[0].nombre = "Un nombre larguísimo"; }));
+  const viejo = structuredClone(pack); viejo.formato = 1; assert.ok(revisarPack(viejo).ejercicios["salida-escrita-dos-veces"].errores.length, "dibujos en formato 1");
+  for (const e of viejo.ejercicios) delete e.dibujos; assert.ok(Object.values(revisarPack(viejo).ejercicios).every((x) => !x.errores.length), "un pack de formato 1 sigue entrando");
+  const ciego = JSON.stringify(aCiegas(EJ["repuesto-npn-en-entrada-pnp"])); assert.ok(!ciego.includes("dibujos"), "el dibujo de la explicación no se le da a quien resuelve"); assert.ok(aCiegas(EJ["salida-escrita-dos-veces"]).dibujos.length === 1);
 });

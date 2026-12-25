@@ -2,8 +2,9 @@
 // Este control solo cuida la forma: que un ejercicio sea verdad lo decide otra IA que lo resuelve sin ver la respuesta.
 import { calcular, valoresDe } from "./formula.js";
 import { valorExacto, decisionCorrecta, evaluarGuardia, evaluarAbierta, puede, gastado, suma } from "./practica.js";
+import { revisarFiguras } from "./figura.js";
 
-export const FORMATO = 1;
+export const FORMATO = 2; // el 2 suma los dibujos; los packs de formato 1 siguen entrando
 export const TIPOS = { opcion: "Opción múltiple", calculo: "Cálculo", abierta: "Pregunta abierta", guardia: "Modo Guardia" };
 export const DELICADO = ["seguridad", "norma", "fabricante"];
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -12,7 +13,7 @@ const CAMPOS = {
   opcion: ["opciones"], calculo: ["variables", "formula", "unidad", "tolerancia_pct", "resultado_min", "resultado_max", "resolucion"],
   abierta: ["rubrica", "modelo", "aprueba"], guardia: ["presupuesto_min", "acciones", "diagnosticos", "camino_experto", "prueba"],
 };
-const OPCIONALES = ["pista", "etiquetas", "delicado", "decision", "estados_iniciales"];
+const OPCIONALES = ["pista", "etiquetas", "delicado", "decision", "estados_iniciales", "dibujos"];
 const palabras = (s) => String(s).trim().split(/\s+/).length;
 const texto = (s, max = 1500) => typeof s === "string" && s.trim() !== "" && s.length <= max;
 
@@ -116,6 +117,7 @@ export function revisar(e, areas) {
   if (palabras(e.enunciado) > 80) mal("el enunciado pasa de 80 palabras");
   if (typeof e.fuente !== "object" || !texto(e.fuente.texto, 500)) mal("fuente necesita texto");
   else if (e.fuente.url !== undefined && !/^https:\/\/[^\s"'<>]+$/.test(e.fuente.url)) mal("la dirección de la fuente tiene que empezar con https://");
+  if (e.dibujos !== undefined) revisarFiguras(e).forEach(mal);
   const del = e.delicado || [];
   if (!Array.isArray(del) || del.some((x) => !DELICADO.includes(x))) mal(`delicado solo admite: ${DELICADO.join(", ")}`);
   else if (del.length && !(e.fuente.url && /^\d{4}-\d\d-\d\d$/.test(e.fuente.cotejada || ""))) mal("toca seguridad, norma o fabricante: la fuente necesita url y la fecha en que se cotejó");
@@ -152,7 +154,7 @@ export function revisar(e, areas) {
 export function revisarPack(p) {
   const errores = [], ejercicios = {};
   if (!p || typeof p !== "object" || Array.isArray(p)) return { errores: ["no es un pack"], ejercicios };
-  if (p.formato !== FORMATO) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : `falta "formato": ${FORMATO}`], ejercicios };
+  if (![1, FORMATO].includes(p.formato)) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : 'falta "formato": 1'], ejercicios };
   if (!ID.test(p.pack?.id || "")) errores.push("pack.id va en minúsculas, con números y guiones");
   if (!Number.isInteger(p.pack?.version) || p.pack.version < 1) errores.push("pack.version es un entero desde 1");
   if (!texto(p.pack?.titulo, 80)) errores.push("falta pack.titulo");
@@ -164,7 +166,7 @@ export function revisarPack(p) {
   p.ejercicios.forEach((e, i) => {
     const id = typeof e?.id === "string" ? e.id : `número ${i + 1}`;
     if (Object.hasOwn(ejercicios, id)) errores.push(`el id ${id} está repetido`);
-    ejercicios[id] = revisar(e, areas);
+    ejercicios[id] = revisar(e, areas); if (e?.dibujos && p.formato < 2) ejercicios[id].errores.push('un pack con dibujos lleva "formato": 2');
   });
   return { errores, ejercicios };
 }

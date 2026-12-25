@@ -6,6 +6,7 @@ import { combinar } from "./pack.js";
 /** Lo que ve quien resuelve: nada que delate la respuesta (ni pista, regla, resolución, rúbrica, peligros o prueba). */
 export function aCiegas(e) {
   const b = { id: e.id, tipo: e.tipo, titulo: e.titulo, enunciado: e.enunciado };
+  const dib = (e.dibujos || []).filter((f) => f.donde === "enunciado"); if (dib.length) b.dibujos = dib;
   if (e.tipo === "opcion") b.opciones = e.opciones.map((o, i) => `${i + 1}. ${o.texto}`);
   if (e.tipo === "calculo") {
     b.variables = Object.fromEntries(Object.entries(e.variables).map(([k, d]) => [k, d.valores ? { valores: d.valores, unidad: d.unidad } : { desde: d.min, hasta: d.max, unidad: d.unidad }]));

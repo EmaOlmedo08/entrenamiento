@@ -1,6 +1,6 @@
 # Crear o corregir ejercicios
 
-El formato completo, con ejemplos, está en [para-gemini-crear.md](para-gemini-crear.md). Acá, los pasos para sumarlos al pack que viene con la app.
+El formato completo, con ejemplos, está en [para-gemini-crear.md](para-gemini-crear.md). Los dibujos, en [dibujos.md](dibujos.md). Acá, los pasos para sumarlos al pack que viene con la app.
 
 1. **Escribir.** En `packs/mecatronica-01.json`. Si corregís uno publicado, no cambies su `id`; si cambia la respuesta, subile `version`.
 2. **Forma.** `node herramientas/control.mjs forma packs/mecatronica-01.json`. Esto solo cuida que el pack abra y esté completo: no dice si el ejercicio es verdad. En una prueba con 8 errores puestos a propósito, no vio ninguno.

@@ -1,5 +1,5 @@
 {
- "formato": 1,
+ "formato": 2,
  "pack": {
   "id": "mecatronica-01",
   "version": 1,
@@ -90,6 +90,38 @@
      "texto": "Cambio la tarjeta de entradas analógicas",
      "correcta": false,
      "porque": "El multímetro mide lo mismo que interpreta el PLC: la tarjeta está leyendo bien una señal que ya viene mal."
+    }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "escala",
+     "alt": "Dos reglas alineadas: nivel de 0 a 5 m y corriente de 4 a 20 mA. A los 2 m de la mirilla les corresponden 10,4 mA. Lo medido, 3,6 mA, queda afuera de la escala, por debajo de 4.",
+     "pie": "Con 2 m tendrían que circular 10,4 mA. Los 3,6 mA medidos quedan fuera de la escala: no son un nivel, son un aviso.",
+     "reglas": [
+      {
+       "unidad": "m",
+       "de": 0,
+       "a": 5
+      },
+      {
+       "unidad": "mA",
+       "de": 4,
+       "a": 20
+      }
+     ],
+     "marca": {
+      "en": 0,
+      "valor": 2,
+      "da": {
+       "en": 1,
+       "valor": 10.4
+      }
+     },
+     "leida": {
+      "en": 1,
+      "valor": 3.6
+     }
     }
    ]
   },
@@ -773,6 +805,86 @@
      "correcta": true,
      "porque": "Con el contacto cerrado en reposo, apretar la seta o cortarse un cable producen lo mismo: la cinta para. Y se cablea para que corte la maniobra sin depender del programa. Un corto entre cables no se descubre así: para eso se usan dos canales y un relé de seguridad."
     }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "conexion",
+     "alt": "Cuatro casos con la seta sin apretar. Contacto normalmente abierto: con el cable sano la entrada vale 0 y con el cable cortado también, así que no se nota. Contacto normalmente cerrado: con el cable sano vale 1 y con el cable cortado pasa a 0.",
+     "pie": "Los cuatro con la seta sin apretar. Con el NA, un cable cortado se ve igual que uno sano. Con el NC, la entrada cae a 0 y la cinta para.",
+     "circuitos": [
+      {
+       "nota": "NA, cable sano",
+       "desde": "+24 V",
+       "hasta": "0 V",
+       "elementos": [
+        {
+         "tipo": "na",
+         "cerrado": false
+        }
+       ],
+       "carga": {
+        "nombre": "Entrada",
+        "si": "1",
+        "no": "0"
+       }
+      },
+      {
+       "nota": "NA, cable cortado",
+       "desde": "+24 V",
+       "hasta": "0 V",
+       "elementos": [
+        {
+         "tipo": "na",
+         "cerrado": false
+        },
+        {
+         "tipo": "corte"
+        }
+       ],
+       "carga": {
+        "nombre": "Entrada",
+        "si": "1",
+        "no": "0"
+       }
+      },
+      {
+       "nota": "NC, cable sano",
+       "desde": "+24 V",
+       "hasta": "0 V",
+       "elementos": [
+        {
+         "tipo": "nc",
+         "cerrado": true
+        }
+       ],
+       "carga": {
+        "nombre": "Entrada",
+        "si": "1",
+        "no": "0"
+       }
+      },
+      {
+       "nota": "NC, cable cortado",
+       "desde": "+24 V",
+       "hasta": "0 V",
+       "elementos": [
+        {
+         "tipo": "nc",
+         "cerrado": true
+        },
+        {
+         "tipo": "corte"
+        }
+       ],
+       "carga": {
+        "nombre": "Entrada",
+        "si": "1",
+        "no": "0"
+       }
+      }
+     ]
+    }
    ]
   },
   {
@@ -820,6 +932,31 @@
      "correcta": false,
      "porque": "Contaría horas de reloj y no de marcha. Además, un TON común pierde la cuenta si el PLC se queda sin tensión."
     }
+   ],
+   "dibujos": [
+    {
+     "donde": "enunciado",
+     "tipo": "escalera",
+     "alt": "Programa en contactos, con el motor trabajando: contacto Marcha cumplido, temporizador TON de 500 h sin cumplir, bobina Aviso apagada.",
+     "pie": "En línea, con el motor trabajando.",
+     "peldanos": [
+      {
+       "contactos": [
+        {
+         "tipo": "na",
+         "nombre": "Marcha",
+         "vale": true
+        }
+       ],
+       "bloque": {
+        "nombre": "TON",
+        "texto": "500 h",
+        "cumplido": false
+       },
+       "bobina": "Aviso"
+      }
+     ]
+    }
    ]
   },
   {
@@ -863,6 +1000,15 @@
      "texto": "Subo la alimentación del sensor a 30 V",
      "correcta": false,
      "porque": "Un NPN lleva su salida a 0 V cuando detecta, sea cual sea la alimentación: la entrada no recibiría tensión."
+    }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "sensor",
+     "alt": "Con pieza delante. PNP: une la salida con +24 V, la corriente pasa por la entrada y vuelve por 0 V; la entrada vale 1. NPN: une la salida con 0 V; la entrada queda entre 0 V y 0 V y vale 0.",
+     "pie": "Con pieza delante. El cuadro grande es el sensor; el chico, la entrada, con su común a 0 V. La entrada se activa solo si en su borne hay 24 V.",
+     "comun": 0
     }
    ]
   },
@@ -910,6 +1056,79 @@
      "correcta": false,
      "porque": "El bloque automático se ejecuta después y vuelve a escribir un 0: la salida sigue apagada."
     }
+   ],
+   "dibujos": [
+    {
+     "donde": "enunciado",
+     "tipo": "escalera",
+     "alt": "Programa en contactos visto en línea, en manual y con expulsar apretado. Arriba, bloque manual: contactos Manual y Expulsar cumplidos, bobina Q0.4. Más abajo, bloque automático: contacto Automático sin cumplir, bobina Q0.4.",
+     "pie": "En línea, en manual y con el botón apretado.",
+     "peldanos": [
+      {
+       "nota": "Bloque manual",
+       "contactos": [
+        {
+         "tipo": "na",
+         "nombre": "Manual",
+         "vale": true
+        },
+        {
+         "tipo": "na",
+         "nombre": "Expulsar",
+         "vale": true
+        }
+       ],
+       "bobina": "Q0.4"
+      },
+      {
+       "nota": "Más abajo, bloque automático",
+       "contactos": [
+        {
+         "tipo": "na",
+         "nombre": "Automático",
+         "vale": false
+        }
+       ],
+       "bobina": "Q0.4"
+      }
+     ]
+    },
+    {
+     "donde": "explicacion",
+     "tipo": "escalera",
+     "alt": "El mismo programa: la bobina de arriba escribe 1, la de abajo escribe 0 y queda 0.",
+     "pie": "La de abajo se ejecuta última y escribe 0. Eso es lo que llega a la salida al final del ciclo.",
+     "peldanos": [
+      {
+       "nota": "Bloque manual",
+       "contactos": [
+        {
+         "tipo": "na",
+         "nombre": "Manual",
+         "vale": true
+        },
+        {
+         "tipo": "na",
+         "nombre": "Expulsar",
+         "vale": true
+        }
+       ],
+       "bobina": "Q0.4"
+      },
+      {
+       "nota": "Más abajo, bloque automático",
+       "contactos": [
+        {
+         "tipo": "na",
+         "nombre": "Automático",
+         "vale": false
+        }
+       ],
+       "bobina": "Q0.4"
+      }
+     ],
+     "valores": true
+    }
    ]
   },
   {
@@ -956,6 +1175,50 @@
      "texto": "Se reemplazan por una alarma en pantalla cuando entran los dos",
      "correcta": false,
      "porque": "Avisa cuando el cortocircuito ya pasó. Hace falta algo que lo impida."
+    }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "conexion",
+     "alt": "La orden del PLC llega a la bobina de KM2 pasando por el NC espejo de KM1. Con KM1 suelto, el NC está cerrado y KM2 entra. Con KM1 pegado, el NC queda abierto y KM2 no entra aunque el PLC dé la orden.",
+     "pie": "En los dos casos el PLC da la orden a KM2. El NC espejo de KM1 la corta si KM1 quedó pegado.",
+     "circuitos": [
+      {
+       "nota": "KM1 suelto",
+       "desde": "PLC",
+       "hasta": "común",
+       "elementos": [
+        {
+         "tipo": "nc",
+         "nombre": "KM1",
+         "cerrado": true
+        }
+       ],
+       "carga": {
+        "nombre": "Bobina KM2",
+        "si": "entra",
+        "no": "no"
+       }
+      },
+      {
+       "nota": "KM1 pegado",
+       "desde": "PLC",
+       "hasta": "común",
+       "elementos": [
+        {
+         "tipo": "nc",
+         "nombre": "KM1",
+         "cerrado": false
+        }
+       ],
+       "carga": {
+        "nombre": "Bobina KM2",
+        "si": "entra",
+        "no": "no"
+       }
+      }
+     ]
     }
    ]
   },
@@ -1114,7 +1377,36 @@
       }
      }
     ]
-   }
+   },
+   "dibujos": [
+    {
+     "donde": "enunciado",
+     "tipo": "escala",
+     "alt": "Tres reglas alineadas: presión en bar, corriente en mA y cuentas del PLC. Una línea marca las cuentas leídas y pregunta la presión.",
+     "reglas": [
+      {
+       "unidad": "bar",
+       "de": 0,
+       "a": "PMAX"
+      },
+      {
+       "unidad": "mA",
+       "de": 4,
+       "a": 20
+      },
+      {
+       "unidad": "cuentas",
+       "de": 0,
+       "a": 27648
+      }
+     ],
+     "marca": {
+      "en": 2,
+      "valor": "N",
+      "pide": 0
+     }
+    }
+   ]
   },
   {
    "id": "frecuencia-de-encoder",
@@ -1789,6 +2081,35 @@
      "correcta": true,
      "porque": "Circulan unos 20 A (220 / 11): la termomagnética no lo nota, pero para un diferencial es muchísimo más que su umbral y corta enseguida."
     }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "conexion",
+     "alt": "Camino de la falla: la fase de 220 V toca la carcasa, la corriente baja por la tierra del taller de 10 ohm, donde caen 200 V, y vuelve al neutro por la tierra del transformador de 1 ohm, donde caen 20 V.",
+     "pie": "El camino de la falla: 220 V sobre 11 Ω son 20 A. Casi toda la tensión queda en la tierra del taller, o sea, en la carcasa.",
+     "circuitos": [
+      {
+       "nota": "Circulan 20 A",
+       "desde": "Carcasa",
+       "hasta": "Neutro",
+       "elementos": [
+        {
+         "tipo": "resistencia",
+         "nombre": "Taller",
+         "valor": "10 Ω",
+         "cae": "200 V"
+        },
+        {
+         "tipo": "resistencia",
+         "nombre": "Transformador",
+         "valor": "1 Ω",
+         "cae": "20 V"
+        }
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -1881,6 +2202,20 @@
      "texto": "Pido a la distribuidora que baje la tensión del transformador",
      "correcta": false,
      "porque": "Entre fases hay 380 V: el transformador entrega bien. Bajarla dejaría peor a la fase de 168 V."
+    }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "neutro",
+     "linea": 380,
+     "fases": [
+      276,
+      168,
+      228
+     ],
+     "alt": "Triángulo de 380 V entre fases, a escala. El neutro debería estar en el centro, a 220 V de cada fase. Las medidas de 276, 168 y 228 V lo ubican corrido hacia L2.",
+     "pie": "A escala, con tus tres medidas. El círculo vacío es donde tiene que estar el neutro: a 220 V de cada fase. El lleno, donde quedó."
     }
    ]
   },
@@ -1975,6 +2310,16 @@
      "texto": "Con este motor no: en esa red va siempre en estrella. Evalúo un arrancador suave o un variador",
      "correcta": true,
      "porque": "En estrella, cada bobinado recibe sus 220 V y no hay otra conexión posible en 380 V. Para bajar la corriente hace falta otro método, siempre que la carga lo permita, o un motor de 380/660 V."
+    }
+   ],
+   "dibujos": [
+    {
+     "donde": "explicacion",
+     "tipo": "bobinados",
+     "linea": 380,
+     "bobinado": 220,
+     "alt": "En una red de 380 V, en estrella cada bobinado recibe unos 220 V; en triángulo recibe 380 V. Los bobinados de este motor son de 220 V.",
+     "pie": "En tu red de 380 V, con bobinados de 220 V."
     }
    ]
   },
