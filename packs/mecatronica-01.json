@@ -1737,7 +1737,7 @@
     }
    ],
    "aprueba": 8,
-   "modelo": "Paro la cinta, la corto, la bloqueo y aviso que queda fuera de servicio. La causa: la marca de marcha es retentiva, guardó el 1 durante el corte y, al volver la tensión, el programa siguió como si alguien hubiera apretado «marcha». La cambio por una no retentiva, que vuelve en 0 cuando el PLC enciende. Si el PLC tiene respaldo y no se apaga, también la borro cuando falta la fuerza. Así hay que apretar «marcha» otra vez. Reviso si otras máquinas tienen lo mismo. Con la zona despejada la pongo en marcha, corto y repongo la tensión, y compruebo que no arranca. Lo repito varias veces, siempre desde la cinta en marcha. También hablo del desatasco: se hace con la cinta cortada y bloqueada, porque detenida no alcanza."
+   "modelo": "Paro la cinta, la corto, la bloqueo y aviso que queda fuera de servicio. La causa: la marca de marcha es retentiva, guardó el 1 durante el corte y, al volver la tensión, el programa siguió como si alguien hubiera apretado «marcha». La cambio por una no retentiva, que vuelve en 0 cuando el PLC enciende. Si el PLC tiene respaldo y no se apaga, también la borro cuando falta la fuerza. Así hay que apretar «marcha» otra vez. Reviso si otras máquinas tienen lo mismo. Con la zona despejada la pongo en marcha, corto y repongo la tensión con la térmica de su tablero, y compruebo que no arranca. Un seccionador no se abre en marcha, salvo que sea de corte en carga. Lo repito varias veces, siempre desde la cinta en marcha. También hablo del desatasco: se hace con la cinta cortada y bloqueada, porque detenida no alcanza."
   },
   {
    "id": "mordaza-por-tiempo",
@@ -1940,7 +1940,7 @@
     },
     {
      "id": "a2",
-     "texto": "Cambiar la fotocélula por otra igual, reponer la energía y probar",
+     "texto": "Cortar también los 24 V, cambiar la fotocélula por otra igual, despejar, reponer la energía y probar",
      "min": 20,
      "resultado": "Sigue contando de más.",
      "necesita": [
@@ -3304,7 +3304,7 @@
     {
      "texto": "Pongo cable de extensión K, con su polaridad",
      "correcta": true,
-     "porque": "El controlador compensa los 25 °C de sus bornes, pero con cobre la termocupla termina en el cabezal, a 60 °C. Se pierden esos 35 °C, y desde ayer el horno calienta de más."
+     "porque": "El controlador compensa los 25 °C de sus bornes, pero con cobre la termocupla termina en el cabezal, a 60 °C. Se pierden esos 35 °C, y desde ayer el horno calienta de más. Antes de cambiarlo cortá, bloqueá y comprobá horno y tablero."
     },
     {
      "texto": "Cargo una corrección de +35 °C en el controlador",

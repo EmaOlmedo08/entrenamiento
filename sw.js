@@ -1,5 +1,5 @@
 // Copia sin conexión. VERSION y ARCHIVOS los escribe herramientas/sellar.mjs: no se editan a mano.
-const VERSION = "31d349e807";
+const VERSION = "e3b5a25cb1";
 const ARCHIVOS = ["./","index.html","estilo.css","manifest.webmanifest","docs/para-gemini-crear.md","docs/para-gemini-resolver.md","js/app.js","js/base.js","js/control.js","js/datos.js","js/figura.js","js/formula.js","js/pack.js","js/practica.js","js/practicar.js","js/sumar.js","packs/mecatronica-01.json","iconos/icono-192.png","iconos/icono-512.png","iconos/icono-lleno-512.png","letras/OFL.txt","letras/barlow-400.woff","letras/barlow-600.woff"];
 const PREFIJO = "entrenamiento-", CACHE = PREFIJO + VERSION;
 

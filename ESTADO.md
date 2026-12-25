@@ -13,7 +13,7 @@
 ## Qué no se probó
 - Un celular real: instalarla, el teclado, compartir la copia a Drive y que el sistema no borre los datos.
 - Si la dificultad y el largo son los justos. Eso lo dice el uso.
-- Que los mire una persona con años de planta. Hasta ahora los revisaron solo IA. En las últimas vueltas, cada lectura nueva todavía encontró algo para corregir, casi siempre un paso de seguridad que faltaba decir: puede quedar alguno.
+- Que los mire una persona con años de planta. Hasta ahora los revisaron solo IA. La última lectura al pie de la letra de los 72, con seis lectores nuevos, no encontró ningún error; aun así se completaron tres pasos de seguridad que un caso hermano decía y el otro no. Las anteriores sí habían encontrado pasos de seguridad sin decir: puede quedar alguno.
 
 ## Qué sigue
 1. Publicarla, instalarla y hacer una sesión en modo avión.
