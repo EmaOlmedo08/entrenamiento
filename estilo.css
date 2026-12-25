@@ -173,7 +173,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--suave);text-
 .barraarea{display:flex;gap:3px;height:16px}
 .barraarea i{flex:1;max-width:17px;border-radius:2px;border:1px solid var(--trazo)}
 i.firme{background:var(--bien);border-color:var(--bien)!important}
-i.duda{background:linear-gradient(90deg,var(--bien) 50%,transparent 50%);border-color:var(--bien)!important}
+i.bien{background:linear-gradient(90deg,var(--bien) 50%,transparent 50%);border-color:var(--bien)!important}
 i.repasar{background:repeating-linear-gradient(135deg,var(--mal) 0 3px,transparent 3px 7px);border-color:var(--mal)!important}
 .leyenda{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14.5px;color:var(--suave);margin-top:6px}
 .leyenda li{display:flex;align-items:center;gap:8px}
@@ -190,3 +190,30 @@ dialog h2{margin:0 0 6px} dialog textarea{min-height:96px;margin:12px 0}
   .pulsador button{width:138px;height:138px;border-width:9px;font-size:25px}
   .teclas button{height:40px} .enunciado{font-size:17px}
 }
+
+
+/* Figuras: un solo trazo para todas. Verde es «cumplido» o «con tensión», igual que en línea. */
+.figura{margin:14px 0 4px;background:#17211f;border-radius:8px;padding:12px 12px 10px}
+.figura svg{display:block;width:100%;height:auto;overflow:visible}
+.figura figcaption{font-size:14.5px;line-height:1.4;color:var(--suave);margin-top:8px}
+.figura .l{fill:none;stroke:var(--trazo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.figura .l.g{stroke:var(--texto);stroke-width:2.6} .figura .l.si{stroke:var(--bien);stroke-width:3.4}
+.figura text{font:15px var(--rotulo);fill:var(--texto)} .figura .rot{font-size:16.5px;font-weight:600} .figura .suave{fill:var(--suave)}
+.figura text.si{fill:var(--bien)} .figura text.mal{fill:var(--mal)} .figura text.aviso{fill:var(--aviso)} .figura text.tinta{fill:#1b2623} .figura text.pide{fill:var(--aviso);font-size:19px}
+.figura .marca{stroke:var(--aviso);stroke-dasharray:4 5} .figura .corte,.figura .punteada{stroke:var(--borde);stroke-dasharray:3 6} .figura .suavel{stroke:var(--trazo)}
+.figura rect.dato{fill:var(--aviso)} .figura rect.pide{fill:#17211f;stroke:var(--aviso);stroke-width:2} .figura .caja{fill:var(--panel);stroke:var(--trazo);stroke-width:2} .figura .caja.prende{stroke:var(--bien)}
+.figura .hueco{fill:var(--panel)} .figura .borne{fill:#17211f;stroke:var(--texto);stroke-width:2} .figura .borne.si{stroke:var(--bien)} .figura .tapa{fill:#17211f} .figura .hueco2{fill:#17211f;stroke:var(--suave);stroke-width:2} .figura .punto{fill:var(--mal)}
+.lcd{display:inline-block;background:#c9d2bd;color:#1a2420;border-radius:4px;padding:1px 10px 2px;font:600 21px/1.35 var(--rotulo);font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0006 inset}
+.lcd small{font-size:14px;margin-left:3px} .bitacora li span.lcd{display:inline-block;color:#1a2420;font-size:21px;line-height:1.35;margin-top:4px} .tras{display:block;font-weight:400;margin-top:4px}
+.listo{display:flex;align-items:center;gap:12px;margin-top:2px} .hoy .listo h1{margin:0}
+.piloto{flex:none;width:26px;height:26px;border-radius:50%;border:4px solid #9ba39c;background:radial-gradient(circle at 40% 35%,#d9ffe4,var(--bien) 45%,#3f9c62);box-shadow:0 0 14px #97dbab99}
+.alpie{margin-top:auto;padding-top:20px} dl.datos div{justify-content:space-between} .chapa{padding-right:24px}
+.figura .nudo{fill:var(--texto)} .figura .nudo.si{fill:var(--bien)}
+.figura .tapa2{fill:var(--panel)}
+.queson{margin:8px 0 0!important;line-height:1.35} .averiguado{display:block;margin-bottom:-6px}
+.grupo{margin-top:10px} .grupo>summary{justify-content:space-between;text-decoration:none;font:600 20px/1.2 var(--rotulo);color:var(--texto);border-bottom:1px solid var(--borde);min-height:50px;list-style:none}
+.grupo>summary::-webkit-details-marker{display:none} .grupo>summary>.suave{font-weight:400} .grupo>summary>.suave::after{content:" ▾"} .grupo[open]>summary>.suave::after{content:" ▴"} .grupo>.lista{margin-top:12px}
+.chapa details{margin-top:4px;margin-bottom:-12px} .chapa summary{color:var(--tinta2);text-decoration-color:var(--tinta2)} .chapa details[open]{margin-bottom:0} .chapa details .fuente{margin-top:0}
+.primero{margin-top:18px} .primero h2{margin:0 0 2px}
+.primero .res li>span{flex:1;text-align:left;font-family:inherit} .res li>span:first-child{min-width:0} .tres>.boton,.dos>.boton{min-width:0;padding-inline:4px}
+@media(max-width:330px){.boton{font-size:18px} .res li>span:last-child{flex:0 1 auto;max-width:42%} .primero .res li>span:last-child{max-width:none} dl.datos div{flex-wrap:wrap;column-gap:14px;row-gap:0} dl.datos dd{margin-left:auto} .area .fila span:last-child{font-size:15px}}

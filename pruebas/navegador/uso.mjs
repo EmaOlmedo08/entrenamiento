@@ -1,13 +1,13 @@
 // La app usada como en el celular: 360 px, con el dedo, y sin conexión con el servidor apagado de verdad.
-//   node pruebas/navegador/uso.mjs [carpeta para las fotos] [partes separadas por coma]
+//   node pruebas/navegador/uso.mjs [carpeta para las fotos] [partes separadas por coma]   (ANCHO=288 para otra medida)
 import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync } from "node:child_process";
 import { chrome, servidor, raiz, espera } from "./chrome.mjs";
-const [fotos, cuales] = process.argv.slice(2), MIN = 60000, DIA = 1440 * MIN;
+const [fotos, cuales] = process.argv.slice(2), ancho = Number(process.env.ANCHO || 360), MIN = 60000, DIA = 1440 * MIN;
 
 /** Una parte: su propia copia de la app, su servidor y su Chrome, para que ninguna dependa de otra. */
 async function parte(nombre, hacer) {
   const copia = fs.mkdtempSync(path.join(os.tmpdir(), "app-copia-")); fs.cpSync(raiz, copia, { recursive: true, filter: (f) => !/[\\/](\.git|salida|node_modules)([\\/]|$)/.test(f) });
-  let s = await servidor(copia), n = 0; const c = await chrome({ fotos }), vistos = new Set(), hechos = [];
+  let s = await servidor(copia), n = 0; const c = await chrome({ fotos, ancho }), vistos = new Set(), hechos = [];
   const u = {
     copia, c, vistos, paso: (t) => hechos.push(t), get s() { return s; }, async volverAServir() { s = await servidor(copia, s.puerto); },
     abrir: () => c.pestana(s.url), datos: (t) => t.ver("JSON.parse(localStorage.getItem('entrenamiento:datos')||'null')"),
@@ -19,7 +19,7 @@ async function parte(nombre, hacer) {
       if (e.tipo === "opcion") { const i = e.opciones.findIndex((o) => !!o.correcta === bien); await t.tocar("css:.op", d.sesion.cur.orden.indexOf(i)); }
       if (e.tipo === "calculo") {
         const v = await t.ver(`import("./js/practica.js").then(p=>p.valorExacto(${JSON.stringify(e)},${JSON.stringify(d.sesion.cur.vars)}))`);
-        for (const x of (v * (bien ? 1 : 2)).toFixed(4)) await t.tocar(x === "." ? "Coma" : x);
+        await t.tocar("Hacer la cuenta"); for (const x of (v * (bien ? 1 : 2)).toFixed(4)) await t.tocar(x === "." ? "Coma" : x);
         await foto("cuenta");
         if (e.decision) { await t.tocar("Decidir con ese número"); const ok = await t.ver(`import("./js/practica.js").then(p=>p.decisionCorrecta(${JSON.stringify(e)},${JSON.stringify(d.sesion.cur.vars)}))`); await t.tocar("css:.op", ok); await foto("decision"); }
       }
@@ -60,7 +60,7 @@ const PARTES = {
     const t = await u.sinServidor(await u.abrir()); await u.listaHecha(t);
     await t.tocar("Manual"); await u.mirar(t, "manual"); await t.tocar("Editar"); await t.escribir("dialog textarea:nth-of-type(2)", "Lo vi en la práctica"); await u.mirar(t, "manual-editar"); await t.tocar("Guardar");
     await t.tocar("Agregar una regla tuya"); await t.escribir("dialog textarea", "Rotular antes de desarmar"); await t.tocar("Guardar"); await t.escribir("input[type=search]", "rotular"); assert.match(await t.texto(), /1 regla encontrada/); u.paso("manual: buscar, anotar y regla propia");
-    await t.tocar("Progreso"); await u.mirar(t, "progreso"); await t.tocar("Guardar copia"); let f; for (let i = 0; i < 120 && !f; i++) { await espera(500); f = fs.existsSync(u.c.bajadas) && fs.readdirSync(u.c.bajadas).find((x) => /^entrenamiento-.*\.json$/.test(x)); } // la primera bajada de un Chrome nuevo puede tardar medio minuto
+    await t.tocar("Progreso"); await u.mirar(t, "progreso"); await t.tocar("Armar un resumen"); await u.mirar(t, "resumen"); assert.match(await t.texto(), /Practiqué 1.día: 1.sesión/); await t.ver("document.querySelector('dialog').close()"); u.paso("resumen para mandar"); await t.tocar("Guardar copia"); let f; for (let i = 0; i < 120 && !f; i++) { await espera(500); f = fs.existsSync(u.c.bajadas) && fs.readdirSync(u.c.bajadas).find((x) => /^entrenamiento-.*\.json$/.test(x)); } // la primera bajada de un Chrome nuevo puede tardar medio minuto
     assert(f, "no se bajó la copia"); const antes = await u.datos(t);
     await t.tocar("Borrar todo mi avance"); await t.tocar("Borrar"); assert.equal((await u.datos(t)).intentos.length, 0);
     await t.archivo(path.join(u.c.bajadas, f)); await t.hasta("document.body.innerText.includes('Listo: se sumaron')"); const vuelta = await u.datos(t);

@@ -1,6 +1,6 @@
 // Copia sin conexión. VERSION y ARCHIVOS los escribe herramientas/sellar.mjs: no se editan a mano.
-const VERSION = "68ed976eed";
-const ARCHIVOS = ["./","index.html","estilo.css","manifest.webmanifest","docs/para-gemini-crear.md","docs/para-gemini-resolver.md","js/app.js","js/base.js","js/control.js","js/datos.js","js/formula.js","js/pack.js","js/practica.js","js/practicar.js","js/sumar.js","packs/mecatronica-01.json","iconos/icono-192.png","iconos/icono-512.png","iconos/icono-lleno-512.png"];
+const VERSION = "1d618ae121";
+const ARCHIVOS = ["./","index.html","estilo.css","manifest.webmanifest","docs/para-gemini-crear.md","docs/para-gemini-resolver.md","js/app.js","js/base.js","js/control.js","js/datos.js","js/figura.js","js/formula.js","js/pack.js","js/practica.js","js/practicar.js","js/sumar.js","packs/mecatronica-01.json","iconos/icono-192.png","iconos/icono-512.png","iconos/icono-lleno-512.png"];
 const PREFIJO = "entrenamiento-", CACHE = PREFIJO + VERSION;
 
 self.addEventListener("install", (ev) => ev.waitUntil(

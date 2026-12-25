@@ -108,7 +108,9 @@ export function estados(intentos) {
     if (!x.bien) caja = 0;
     else if (!a) caja = firme ? 1 : 0;
     else caja = firme ? Math.min(a.caja + 1, PLAZOS.length - 1) : a.caja;
-    r[x.key] = { caja, dia: x.dia, vence: sumarDias(x.dia, PLAZOS[caja]), urgente: !x.bien && x.confianza === "seguro", nivel: !x.bien ? "repasar" : firme ? "firme" : "duda", veces: (a?.veces || 0) + 1 };
+    // «Firme» es haber acertado seguro en dos días distintos desde el último error: una sola vez puede ser memoria fresca.
+    const dias = !x.bien ? [] : firme ? [...new Set([...(a?.dias || []), x.dia])] : a?.dias || [];
+    r[x.key] = { caja, dias, dia: x.dia, vence: sumarDias(x.dia, PLAZOS[caja]), urgente: !x.bien && x.confianza === "seguro", nivel: !x.bien ? "repasar" : firme && dias.length > 1 ? "firme" : "bien", veces: (a?.veces || 0) + 1 };
   }
   return r;
 }
@@ -166,6 +168,30 @@ export function armarSesion({ catalogo, intentos, dia, rotacion = {}, evitar = [
     if (min + c.e.minutos <= MINUTOS.objetivo && !esta(c.key)) poner(c, true);
   }
   return { dia, areas, items, minutos: min };
+}
+
+/** Lo que más conviene repasar: primero lo que se dio por seguro y no era, después lo que falló y lo más atrasado. */
+export function paraRepasar(catalogo, intentos, dia, tope = 3) {
+  const est = estados(intentos);
+  return catalogo.filter((c) => est[c.key] && (est[c.key].nivel === "repasar" || est[c.key].vence <= dia))
+    .sort((a, b) => est[b.key].urgente - est[a.key].urgente || (est[b.key].nivel === "repasar") - (est[a.key].nivel === "repasar") || diasEntre(est[b.key].vence, est[a.key].vence))
+    .slice(0, tope).map((c) => ({ ...c, porque: est[c.key].urgente ? "Lo diste por seguro y no era" : est[c.key].nivel === "repasar" ? "La última vez no salió" : "Ya le toca volver" }));
+}
+
+/* ---------- Resumen para mandar ---------- */
+const fecha = (dia) => `${Number(dia.slice(8))}/${Number(dia.slice(5, 7))}`, plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+/** Texto corto para WhatsApp: cuánto practicó, cómo le fue y qué marcó. No lleva respuestas ni notas del manual. */
+export function resumen({ sesiones, intentos, marcas, nombre, area }) {
+  const l = intentos.filter((x) => !x.extra), bien = (x) => x.filter((y) => y.bien).length; if (!l.length) return "";
+  const dias = [...new Set(l.map((x) => x.dia))].sort(), min = suma(sesiones.map((s) => s.min)), seg = l.filter((x) => x.confianza === "seguro"), por = new Map();
+  for (const x of l) { const a = area(x.key); if (a) por.set(a, [...(por.get(a) || []), x]); }
+  const como = [["facil", "fácil"], ["justa", "justa"], ["dificil", "difícil"]].map(([k, t]) => [sesiones.filter((s) => s.parecio === k).length, t]).filter(([n]) => n);
+  return [`Mi entrenamiento${dias.length > 1 ? `, del ${fecha(dias[0])} al ${fecha(dias.at(-1))}` : `, ${fecha(dias[0])}`}`,
+    `Practiqué ${plural(dias.length, "día", "días")}: ${plural(sesiones.length, "sesión terminada", "sesiones terminadas")}${sesiones.length ? `, de unos ${Math.max(1, Math.round(min / sesiones.length))} min` : ""}.`,
+    `Bien: ${bien(l)} de ${l.length}. Cuando dije «seguro»: ${bien(seg)} de ${seg.length}.`,
+    como.length && `Me resultaron: ${como.map(([n, t]) => `${n} ${t}${n > 1 ? (t === "justa" ? "s" : "es") : ""}`).join(", ")}.`,
+    "", "Por área:", ...[...por].map(([a, x]) => `- ${a}: ${bien(x)} de ${x.length}`),
+    ...(marcas.length ? ["", "Marqué que algo está mal en:", ...marcas.map((m) => `- ${nombre(m.key)}${m.texto ? `: ${m.texto}` : ""}`)] : [])].filter((x) => x !== 0 && x !== false).join("\n");
 }
 
 /* ---------- Racha ---------- */

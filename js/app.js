@@ -1,6 +1,6 @@
 // Arranque, sesión del día y las pantallas Hoy, Manual y Progreso.
 import { Datos, copia, juntar, vacio } from "./datos.js";
-import { armarSesion, completar, diaDe, diaSemana, diasEntre, estados, racha, sumarDias } from "./practica.js";
+import { armarSesion, completar, diaDe, diaSemana, diasEntre, estados, paraRepasar, racha, resumen, sumarDias } from "./practica.js";
 import { TIPOS, leerJSON } from "./pack.js";
 import { h, boton, cuantos, sinTilde, abrirHoja, cerrarHoja, copiarTexto, bajarArchivo } from "./base.js";
 import { abrir, verEjercicio, fuente } from "./practicar.js";
@@ -52,19 +52,28 @@ function verHoy() {
   const de = (f) => items.filter((x) => f(x, catalogo.get(x.key).e)).length, guardias = de((_, e) => e.tipo === "guardia"), repaso = de((x, e) => e.tipo !== "guardia" && x.repaso), nuevo = items.length - guardias - repaso;
   const min = items.reduce((n, x) => n + catalogo.get(x.key).e.minutos, 0), fila = (a, b) => h("div", {}, h("dt", {}, a), h("dd", {}, b)), r = racha(diasHechos(), dia);
   const ult = d().ultimaCopia ? diaDe(new Date(d().ultimaCopia)) : d().desde, sinCopia = d().intentos.length && ult ? diasEntre(ult, dia) : 0;
+  const fechaLarga = h("p", { class: "suave" }, `${DIAS[diaSemana(dia)]} ${Number(dia.slice(8))} de ${MESES[Number(dia.slice(5, 7)) - 1]}`);
+  const cuenta = h("div", { class: "racha chico suave" }, h("span", {}, r.dias ? `${cuantos(r.dias, "día seguido", "días seguidos")}${r.comodines ? `, podés faltar ${r.comodines}` : ""}` : d().intentos.length ? "Hoy arranca de nuevo la cuenta" : "Hoy arranca la cuenta de días"),
+    h("span", { class: "dias", role: "img", "aria-label": "Los últimos siete días" }, [6, 5, 4, 3, 2, 1, 0].map((n) => { const m = r.marca[sumarDias(dia, -n)]; return h("i", { class: n ? { hecho: "", comodin: "comodin" }[m] ?? "nada" : m === "hecho" ? "hoy-si" : "hoy-no" }); })));
+  const avisos = [nuevaVersion && h("div", { class: "aviso" }, h("span", {}, "Hay una versión nueva de la app."), boton("Actualizar", actualizar, "enlace")),
+    sinCopia >= 7 && h("div", { class: "aviso" }, h("span", {}, d().ultimaCopia ? `Hace ${sinCopia} días que no guardás una copia.` : "Todavía no guardaste ninguna copia de tu avance."), boton("Hacerla ahora", hacerCopia, "enlace"))];
+  if (hecho && !s) return { main: h("div", { class: "hoy" }, fechaLarga, h("div", { class: "listo" }, h("i", { class: "piloto", "aria-hidden": "true" }), h("h1", {}, "Por hoy cumpliste")), avisos, loDeHoy(dia), cuenta, items.length > 0 && h("div", { class: "alpie" }, boton("Hacer otra sesión", empezar, "boton sec"))) };
   return { main: h("div", { class: "hoy" },
-    h("p", { class: "suave" }, `${DIAS[diaSemana(dia)]} ${Number(dia.slice(8))} de ${MESES[Number(dia.slice(5, 7)) - 1]}`),
-    h("h1", {}, s ? "Quedaste a mitad de camino" : hecho ? "Por hoy cumpliste" : "La sesión de hoy"),
-    hecho && !s && h("p", { class: "suave", style: "margin:-8px 0 14px" }, "Si te quedaron ganas, hay otra lista."),
+    fechaLarga, h("h1", {}, s ? "Quedaste a mitad de camino" : "La sesión de hoy"),
     items.length ? h("div", { class: "chapa" }, h("dl", { class: "datos" },
       p.areas.length > 0 && fila(p.areas.length > 1 ? "Áreas del día" : "Área del día", p.areas.map(area).join(" / ")),
       repaso > 0 && fila("Repaso", cuantos(repaso, "ejercicio", "ejercicios")), nuevo > 0 && fila("Nuevo", cuantos(nuevo, "ejercicio", "ejercicios")), guardias > 0 && fila("Modo Guardia", cuantos(guardias, "caso", "casos")),
       fila("Lleva", `unos ${Math.max(5, Math.round(min / 5) * 5)} min`))) : h("p", {}, "No hay ejercicios para practicar. Sumá un pack desde Progreso."),
-    h("div", { class: "racha chico suave" }, h("span", {}, r.dias ? `${cuantos(r.dias, "día seguido", "días seguidos")}${r.comodines ? `, podés faltar ${r.comodines}` : ""}` : d().intentos.length ? "Hoy arranca de nuevo la cuenta" : "Hoy arranca la cuenta de días"),
-      h("span", { class: "dias", role: "img", "aria-label": "Los últimos siete días" }, [6, 5, 4, 3, 2, 1, 0].map((n) => { const m = r.marca[sumarDias(dia, -n)]; return h("i", { class: n ? { hecho: "", comodin: "comodin" }[m] ?? "nada" : m === "hecho" ? "hoy-si" : "hoy-no" }); }))),
-    nuevaVersion && h("div", { class: "aviso" }, h("span", {}, "Hay una versión nueva de la app."), boton("Actualizar", actualizar, "enlace")),
-    sinCopia >= 7 && h("div", { class: "aviso" }, h("span", {}, d().ultimaCopia ? `Hace ${sinCopia} días que no guardás una copia.` : "Todavía no guardaste ninguna copia de tu avance."), boton("Hacerla ahora", hacerCopia, "enlace")),
+    cuenta, avisos,
     items.length > 0 && h("div", { class: "pulsador" }, boton(s ? "Seguir" : "Empezar", empezar, ""))) };
+}
+/** Al terminar: una regla para llevarse y qué viene mañana. */
+function loDeHoy(dia) {
+  const reglas = Object.entries(d().manual).filter(([k, m]) => m.dia === dia && catalogo.has(k)).sort((a, b) => b[1].t - a[1].t).map(([k, m]) => ({ texto: m.texto || catalogo.get(k).e.regla, area: area(catalogo.get(k).e.area) }));
+  const m = armarSesion({ catalogo: practicables(), intentos: d().intentos, dia: sumarDias(dia, 1), rotacion }), rep = m.items.filter((x) => x.repaso).length, otras = reglas.length - 1;
+  return [reglas.length > 0 && [h("h2", { style: "margin-top:18px" }, "Lo que te llevás"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, reglas[0].area)), h("p", { class: "regla" }, reglas[0].texto)),
+      otras > 0 && h("div", { class: "enlaces" }, boton(otras === 1 ? "Ver la otra regla de hoy" : `Ver las otras ${otras} reglas de hoy`, () => ir("manual"), "enlace"))],
+    m.items.length > 0 && [h("h2", {}, "Mañana"), h("p", {}, `${m.areas.map(area).join(" y ") || "Repaso"}${rep ? `, con ${cuantos(rep, "ejercicio", "ejercicios")} para repasar` : ""}.`)]];
 }
 function empezar() {
   if (!d().sesion) {
@@ -127,15 +136,19 @@ function marcar(key) {
 }
 
 /* ---------- Manual ---------- */
+const abiertas = new Map(); // qué áreas dejó abiertas o cerradas
 function verManual() {
-  const lista = h("div", { class: "lista" }), cuenta = h("p", { class: "suave chico", "aria-live": "polite", style: "margin-top:10px" });
+  const lista = h("div"), cuenta = h("p", { class: "suave chico", "aria-live": "polite", style: "margin-top:10px" });
   const reglas = [...Object.entries(d().manual).filter(([k]) => catalogo.has(k)).map(([key, m]) => { const { e } = catalogo.get(key); return { key, t: m.t, titulo: e.titulo, rotulo: area(e.area), texto: m.texto || e.regla, original: e.regla, nota: m.nota, fuente: e.fuente, etiquetas: e.etiquetas }; }),
-    ...d().propias.filter((p) => !p.borrada).map((p) => ({ propia: p, t: p.t, rotulo: "Tuya", texto: p.texto, titulo: "" }))].sort((a, b) => b.t - a.t);
-  const chapa = (r) => h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, r.rotulo), boton("Editar", () => editarRegla(r), "enlace oscuro")), h("p", { class: "regla" }, r.texto), r.nota && h("p", { class: "nota" }, r.nota), r.fuente && fuente(r.fuente));
+    ...d().propias.filter((p) => !p.borrada).map((p) => ({ propia: p, t: p.t, rotulo: "Tuyas", texto: p.texto, titulo: "" }))].sort((a, b) => b.t - a.t);
+  const chapa = (r) => h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, r.titulo || "Tuya"), boton("Editar", () => editarRegla(r), "enlace oscuro")), h("p", { class: "regla" }, r.texto), r.nota && h("p", { class: "nota" }, r.nota), r.fuente && h("details", {}, h("summary", {}, "De dónde sale"), fuente(r.fuente)));
+  const grupo = (rot, l, abierto) => h("details", { class: "grupo", open: abierto, on: { toggle: (ev) => { if (!busca.trim()) abiertas.set(rot, ev.target.open); } } }, h("summary", {}, h("span", {}, rot), h("span", { class: "suave" }, `${l.length}`)), h("div", { class: "lista" }, l.map(chapa)));
   const filtrar = () => {
     const q = sinTilde(busca).split(/\s+/).filter(Boolean), l = reglas.filter((r) => { const t = sinTilde([r.texto, r.titulo, r.rotulo, r.nota, r.fuente?.texto, ...(r.etiquetas || [])].filter(Boolean).join(" ")); return q.every((p) => t.includes(p)); });
     cuenta.textContent = !reglas.length ? "Cada ejercicio que hagas suma su regla acá." : q.length ? (l.length ? cuantos(l.length, "regla encontrada", "reglas encontradas") : `Ninguna regla dice «${busca.trim()}». Probá con otra palabra.`) : cuantos(reglas.length, "regla", "reglas");
-    lista.replaceChildren(...l.map(chapa));
+    // Van por área, con la más reciente arriba. Con pocas reglas se ven todas; buscando, también.
+    const por = new Map(); for (const r of l) por.set(r.rotulo, [...(por.get(r.rotulo) || []), r]);
+    lista.replaceChildren(...[...por].map(([rot, x], i) => grupo(rot, x, q.length > 0 || (abiertas.get(rot) ?? (i === 0 || reglas.length <= 6)))));
   };
   const b = h("input", { type: "search", "aria-label": "Buscar en el manual", placeholder: "Buscar: motor, 4-20, caudal", on: { input: () => { busca = b.value; filtrar(); } } }); b.value = busca; filtrar();
   return { main: [h("h1", { style: "margin-bottom:14px" }, "Tu manual"), b, h("div", { class: "enlaces" }, cuenta, boton("Agregar una regla tuya", () => editarRegla({ propia: null, texto: "" }), "enlace")), lista] };
@@ -155,22 +168,30 @@ function editarRegla(r) {
 
 /* ---------- Progreso ---------- */
 function verProgreso() {
-  const est = estados(d().intentos), orden = { firme: 0, duda: 1, repasar: 2 }, reales = d().intentos.filter((x) => !x.extra), seg = reales.filter((x) => x.confianza === "seguro");
-  const marcas = Object.keys(d().marcas).filter(marcada), cat = [...catalogo.values()], archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } });
+  const est = estados(d().intentos), orden = { firme: 0, bien: 1, repasar: 2 }, reales = d().intentos.filter((x) => !x.extra), seg = reales.filter((x) => x.confianza === "seguro");
+  const marcas = Object.keys(d().marcas).filter(marcada), primero = paraRepasar(practicables(), d().intentos, hoy()), cat = [...catalogo.values()], archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } });
   return { main: [h("h1", {}, "Tu progreso"), h("p", { class: "suave", style: "margin-top:6px" }, `${cuantos(d().sesiones.length, "sesión", "sesiones")}, ${cuantos(reales.length, "ejercicio", "ejercicios")}.`),
     aviso && h("p", { class: "aviso", role: "status" }, aviso),
-    h("div", {}, [...areas].map(([id, nombre]) => {
+    primero.length > 0 && h("div", { class: "primero" }, h("h2", {}, "Lo primero para repasar"), h("ul", { class: "res" }, primero.map((c) => h("li", {}, h("span", {}, c.e.titulo, h("span", { class: "chico suave", style: "display:block" }, `${area(c.e.area)}. ${c.porque}`))))), h("p", { class: "chico suave", style: "margin-top:10px" }, "Te van a ir saliendo en las próximas sesiones.")),
+    h("h2", {}, "Por área"), h("div", {}, [...areas].map(([id, nombre]) => {
       const l = cat.filter((c) => c.e.area === id).map((c) => est[c.key]?.nivel || "").sort((x, y) => (orden[x] ?? 3) - (orden[y] ?? 3));
       return l.length > 0 && h("div", { class: "area" }, h("div", { class: "fila" }, h("span", {}, nombre), h("span", {}, `firmes: ${l.filter((x) => x === "firme").length} de ${l.length}`)), h("div", { class: "barraarea", "aria-hidden": "true" }, l.map((x) => h("i", { class: x }))));
     })),
-    h("ul", { class: "leyenda" }, [["firme", "Firme"], ["duda", "Bien, con duda"], ["repasar", "A repasar"], ["", "Sin ver"]].map(([k, t]) => h("li", {}, h("i", { class: k }), t))),
+    h("ul", { class: "leyenda" }, [["firme", "Firme"], ["bien", "Bien, falta confirmarlo"], ["repasar", "A repasar"], ["", "Sin ver"]].map(([k, t]) => h("li", {}, h("i", { class: k }), t))),
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Cuando decís «seguro»"), h("p", {}, seg.length ? `Acertaste ${seg.filter((x) => x.bien).length} de ${seg.length}.` : "Todavía no respondiste ninguna con «seguro».")),
+    reales.length > 0 && h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Contar cómo venís"), h("p", { class: "chico suave", style: "margin-bottom:12px" }, "Un texto corto para mandar por WhatsApp. Lo ves antes de compartirlo."), boton("Armar un resumen", () => verResumen(marcas), "boton sec")),
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Copia de seguridad"), h("p", { class: "chico suave", style: "margin-bottom:12px" }, d().ultimaCopia ? `La última es del ${diaDe(new Date(d().ultimaCopia)).split("-").reverse().join("/")}.` : "Tu avance vive solo en este teléfono. Guardá una copia por semana, por ejemplo en Drive.", protegido === false ? " El teléfono podría borrarlo si se queda sin espacio." : ""),
       h("div", { class: "dos" }, boton("Guardar copia", hacerCopia, "boton sec"), boton("Traer copia", () => archivo.click(), "boton sec")), archivo, puedeCompartir() && h("div", { class: "enlaces" }, boton("Compartir la copia", () => hacerCopia(true), "enlace"))),
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Contenido"), h("ul", { class: "res" }, [...base, ...d().packs].map((p) => h("li", {}, h("span", {}, p.pack.titulo), h("span", { class: "suave" }, `${p.ejercicios.length}`)))),
       marcas.length > 0 && [h("p", { style: "margin-top:14px" }, `Marcaste ${cuantos(marcas.length, "ejercicio", "ejercicios")} para revisar.`), h("div", { class: "enlaces" }, boton("Ver las marcas", () => verMarcas(marcas), "enlace"))],
       boton("Sumar ejercicios", () => ir("sumar"), "boton sec", { style: "margin-top:14px" })),
     h("div", { class: "aparte" }, boton("Borrar todo mi avance", borrarTodo, "enlace"))] };
+}
+function verResumen(marcas) {
+  const t = resumen({ sesiones: d().sesiones, intentos: d().intentos, marcas: marcas.map((key) => ({ key, texto: d().marcas[key].texto })), nombre: (k) => catalogo.get(k)?.e.titulo || k, area: (k) => catalogo.has(k) && area(catalogo.get(k).e.area) });
+  const copiar = async (ev) => { ev.target.textContent = (await copiarTexto(t)) ? "Copiado" : "No se pudo"; };
+  abrirHoja("Tu resumen", h("p", { class: "cita" }, t), h("p", { class: "chico suave", style: "margin-top:10px" }, "No lleva tus respuestas ni las notas de tu manual."),
+    h("div", { class: "dos", style: "margin-top:12px" }, navigator.share ? [boton("Copiar", copiar, "boton sec"), boton("Compartir", () => navigator.share({ text: t }).catch(() => {}))] : [boton("Cerrar", cerrarHoja, "boton sec"), boton("Copiar", copiar)]));
 }
 function verMarcas(l) {
   const t = l.map((k) => `${k} (versión ${d().marcas[k].version}): ${catalogo.get(k).e.titulo}\n  ${d().marcas[k].texto || "sin comentario"}`).join("\n");

@@ -95,6 +95,12 @@ test("repaso: 1, 3, 7, 16 y 35 días, y un error vuelve al principio", () => {
   l.push(it("k", "2026-04-07", false)); assert.deepEqual([P.estados(l).k.vence, P.estados(l).k.urgente], ["2026-04-08", true]);
   l.push(it("k", "2026-04-07", true, "seguro", { extra: true })); assert.equal(P.estados(l).k.caja, 0, "repetir el mismo día no cuenta");
   assert.equal(P.estados([it("k", "2026-01-01", true, "dudo")]).k.vence, "2026-01-02", "acertar con duda vuelve al otro día");
+  const nivel = (...l) => P.estados(l).k.nivel;
+  assert.equal(nivel(it("k", "2026-01-01", true)), "bien", "un solo acierto todavía no es firme");
+  assert.equal(nivel(it("k", "2026-01-01", true), it("k", "2026-01-01", true)), "bien", "dos el mismo día tampoco");
+  assert.equal(nivel(it("k", "2026-01-01", true), it("k", "2026-01-04", true)), "firme");
+  assert.equal(nivel(it("k", "2026-01-01", true), it("k", "2026-01-04", false), it("k", "2026-01-05", true)), "bien", "un error vuelve a empezar");
+  assert.equal(nivel(it("k", "2026-01-01", true), it("k", "2026-01-04", true), it("k", "2026-01-11", true, "dudo")), "bien");
 });
 test("racha: los comodines cubren días y se vuelven a ganar", () => {
   assert.deepEqual([P.racha([], "2026-01-01").dias, P.racha([], "2026-01-01").comodines], [0, 2]);
@@ -118,4 +124,15 @@ test("sesión: tres semanas seguidas, hasta 30 minutos, con caso el fin de seman
   }
   if (process.env.VER) console.log(linea.join("\n"));
   assert.ok(casos >= Math.min(4, pack.ejercicios.filter((e) => e.tipo === "guardia").length)); assert.equal(vistos.size, pack.ejercicios.length, "se ve todo el contenido");
+});
+test("el resumen para mandar cuenta lo que pasó y nada más", () => {
+  const x = (key, dia, bien, confianza = "seguro") => ({ key, dia, bien, confianza, texto: "mi respuesta privada" });
+  const t = P.resumen({ sesiones: [{ min: 20, parecio: "justa" }, { min: 24, parecio: "dificil" }], intentos: [x("a", "2026-12-25", true), x("b", "2026-12-26", false), { ...x("a", "2026-12-26", true), extra: true }], marcas: [{ key: "b", texto: "falta un dato" }], nombre: (k) => `Ejercicio ${k}`, area: () => "PLC" });
+  assert.match(t, /del 25\/12 al 26\/12\nPractiqué 2 días: 2 sesiones terminadas, de unos 22 min\.\nBien: 1 de 2\. Cuando dije «seguro»: 1 de 2\.\nMe resultaron: 1 justa, 1 difícil\./);
+  assert.match(t, /- PLC: 1 de 2[\s\S]*- Ejercicio b: falta un dato$/); assert.ok(!t.includes("privada")); assert.equal(P.resumen({ sesiones: [], intentos: [] }), "");
+});
+test("lo primero para repasar: arriba lo que se dio por seguro y no era", () => {
+  const cat = ["a", "b", "c", "d"].map((key) => ({ key })), x = (key, bien, confianza) => ({ key, dia: "2026-01-01", bien, confianza });
+  assert.deepEqual(P.paraRepasar(cat, [x("a", true, "dudo"), x("b", false, "dudo"), x("c", false, "seguro")], "2026-01-02").map((c) => c.key), ["c", "b", "a"]);
+  assert.deepEqual(P.paraRepasar(cat, [x("a", true, "seguro")], "2026-01-02"), []);
 });

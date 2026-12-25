@@ -2,7 +2,8 @@
 import { calcular, leerCuenta } from "./formula.js";
 import { PARTES, TIPOS } from "./pack.js";
 import { suma, sortear, valorExacto, numeroBien, decisionCorrecta, textoDecision, evaluarAbierta, evaluarGuardia, accionDe, gastado, puede, repetible, estados, diasEntre } from "./practica.js";
-import { h, boton, num, corto, cuantos, mezclar } from "./base.js";
+import { figuras } from "./figura.js";
+import { h, boton, num, corto, cuantos, mezclar, abrirHoja, cerrarHoja } from "./base.js";
 
 /** Arranca un ejercicio. Todo lo que devuelve se puede guardar como JSON, así se retoma donde quedó. */
 export function abrir(item, e, antes) {
@@ -30,7 +31,9 @@ export function verEjercicio(ctx) {
 }
 
 const encabezado = ({ c, e, area }) => [h("div", { class: "tipo" }, h("span", {}, `${TIPOS[e.tipo]}, ${c.repaso ? "repaso" : "nuevo"}`), h("span", {}, area(e.area)))];
-const enunciado = ({ c, e }) => h("p", { class: "enunciado" }, c.vars ? rellenar(e.enunciado, c.vars, e) : e.enunciado);
+const enunciado = ({ c, e }) => [h("p", { class: "enunciado" }, c.vars ? rellenar(e.enunciado, c.vars, e) : e.enunciado), figuras(e, "enunciado", c.vars)];
+// Una medición con número se lee como en el instrumento; lo demás, como nota.
+const lectura = (t) => { const m = /^(\d[\d,.]*) ?(V|A|mA|Ω|bar|°C)\b\.?\s*(.*)$/u.exec(t); return m ? [h("span", { class: "lcd" }, m[1], h("small", {}, m[2])), m[3] && h("span", { class: "tras" }, m[3])] : t; };
 const enlaceMal = (ctx) => boton(ctx.marcada ? "Marcado para revisar" : "Esto está mal", ctx.marcar, "enlace");
 function ayudas(ctx, noSale) {
   const { c, e } = ctx;
@@ -42,7 +45,8 @@ function ayudas(ctx, noSale) {
 /* Contestar y decir qué tan seguro estás es un solo toque. */
 function confianza(ctx, listo, antes, alResponder) {
   const b = (t, v) => boton(t, () => { ctx.c.confianza = v; alResponder(); }, "boton", { disabled: !listo });
-  return h("div", { class: "confianza" }, h("p", { "aria-live": "polite" }, listo ? "¿Cómo lo respondés?" : antes), h("div", { class: "dos" }, b("Dudo", "dudo"), b("Seguro", "seguro")));
+  return h("div", { class: "confianza" }, h("p", { "aria-live": "polite" }, listo ? "¿Cómo lo respondés?" : antes), h("div", { class: "dos" }, b("Dudo", "dudo"), b("Seguro", "seguro")),
+    ctx.intentos.length < 3 && h("p", { class: "queson" }, "Contestá con sinceridad: lo que acertás con duda vuelve antes, y lo que fallás seguro vuelve primero."));
 }
 const grupo = (ctx, orden, texto, campo) => h("div", { class: "opciones", role: "radiogroup", "aria-label": "Opciones" }, orden.map((i) =>
   h("button", { type: "button", class: "op", role: "radio", "aria-checked": String(ctx.c[campo] === i), on: { click: () => { ctx.c[campo] = i; ctx.pintar(true); } } }, h("span", { class: "marca" }), h("span", {}, texto(i)))));
@@ -79,7 +83,7 @@ function verCalculo(ctx) {
   const teclas = h("div", { class: "teclas" }, T.map((t) => h("button", { type: "button", class: /[\d,]/.test(t) ? "" : "f", "aria-label": { borrar: "Borrar", C: "Borrar todo", "÷": "Dividido", "×": "Por", "−": "Menos", "+": "Más", "√": "Raíz cuadrada", ",": "Coma" }[t],
     on: { pointerdown: (ev) => ev.preventDefault(), click: () => tecla(t) } }, t === "borrar" ? "←" : t)));
   poner();
-  return { main: [encabezado(ctx), enunciado(ctx), ayudas(ctx, () => { c.valor = null; c.confianza = "dudo"; ctx.resolver({ bien: false }); })], footer: [h("div", { class: "visor" }, campo, sal), teclas, pie] };
+  return { main: [encabezado(ctx), enunciado(ctx), ayudas(ctx, () => { c.valor = null; c.confianza = "dudo"; ctx.resolver({ bien: false }); })], footer: [h("div", { class: "visor" }, campo, sal), c.teclado || c.cuenta ? [teclas, pie] : boton("Hacer la cuenta", () => { c.teclado = true; ctx.pintar(true); }, "boton sec", { style: "margin-top:10px" })] };
 }
 const listaDecision = (e) => e.decision.valores || e.decision.opciones;
 function verDecidir(ctx) {
@@ -113,9 +117,10 @@ const unicas = (l) => [...new Set(l)];
 const tira = (ctx, ids, escala) => h("div", { class: "tira", "aria-hidden": "true" }, ids.map((id) => { const a = accionDe(ctx.e, id); return h("i", { class: a.peligro ? "pel" : ctx.c.fase === "resultado" && !ctx.e.camino_experto.includes(id) ? "extra" : "", style: `width:${(a.min / escala) * 100}%` }); }));
 function reloj(ctx) {
   const { c, e } = ctx, quedan = e.presupuesto_min - gastado(e, c.hechas);
-  return [h("div", { class: "reloj" + (quedan <= 10 ? " poco" : "") }, h("span", { "aria-live": "polite" }, quedan ? "Quedan " : "", h("b", {}, quedan ? `${quedan} min` : "Sin tiempo")), h("span", {}, `de ${e.presupuesto_min}`)), tira(ctx, c.hechas, e.presupuesto_min)];
+  return [h("div", { class: "reloj" + (quedan <= 10 ? " poco" : "") }, h("span", { "aria-live": "polite" }, quedan ? "Quedan " : "", h("b", {}, quedan ? `${quedan} min` : "Sin tiempo")), h("span", {}, `de ${e.presupuesto_min}`)), tira(ctx, c.hechas, e.presupuesto_min),
+    c.hechas.length > 0 && c.fase !== "resultado" && boton(`Ver lo que averiguaste (${c.hechas.length})`, () => abrirHoja("Lo que averiguaste", bitacora(ctx), boton("Cerrar", cerrarHoja, "boton sec", { style: "margin-top:16px" })), "enlace averiguado")];
 }
-const bitacora = ({ c, e }) => h("ol", { class: "bitacora" }, c.hechas.map((id) => h("li", {}, h("span", {}, accionDe(e, id).texto), h("strong", {}, accionDe(e, id).resultado))));
+const bitacora = ({ c, e }) => h("ol", { class: "bitacora" }, c.hechas.map((id) => h("li", {}, h("span", {}, accionDe(e, id).texto), h("strong", {}, lectura(accionDe(e, id).resultado)))));
 function verGuardia(ctx) {
   const { c, e } = ctx;
   const hacer = (a) => {
@@ -133,7 +138,7 @@ function verGuardia(ctx) {
         const dentro = [h("span", { class: "l1" }, h("span", { class: "t" }, a.texto), h("span", { class: "min" }, `${a.min} min`)),
           sinTiempo && h("span", { class: "h chico" }, "No entra en el tiempo que queda"),
           freno && h("span", { class: freno.seguridad ? "peligro aparece" : "lectura aparece", role: "status" }, freno.seguridad && h("b", {}, "Pará: así no"), freno.porque),
-          ya && h("span", { class: "lectura" + (a.peligro ? " pel" : "") + (c.hechas.at(-1) === a.id ? " aparece" : "") }, a.resultado),
+          ya && h("span", { class: "lectura" + (a.peligro ? " pel" : "") + (c.hechas.at(-1) === a.id ? " aparece" : "") }, lectura(a.resultado)),
           ya && a.peligro && h("span", { class: "peligro" }, h("b", {}, "Paso peligroso"), a.peligro)];
         return ya ? h("div", { class: "acc hecha" }, dentro) : h("button", { type: "button", class: "acc" + (sinTiempo ? " no" : ""), disabled: sinTiempo, on: { click: () => hacer(a) } }, dentro);
       }))],
@@ -142,8 +147,8 @@ function verGuardia(ctx) {
 function verDiagnosticar(ctx) {
   const { c, e } = ctx;
   return { header: reloj(ctx),
-    main: [h("h1", {}, "¿Cuál es la falla?"), h("h2", {}, "Lo que averiguaste"), bitacora(ctx), h("h2", {}, "Tu diagnóstico"), grupo(ctx, c.orden, (i) => e.diagnosticos[i].texto, "elegido"),
-      h("div", { class: "enlaces" }, boton("Volver a medir", () => { c.fase = "responder"; ctx.pintar(); }, "enlace"))],
+    main: [h("h1", {}, "¿Cuál es la falla?"), h("p", { class: "suave", style: "margin:6px 0 14px" }, "Elegí la que explica todo lo que mediste."), grupo(ctx, c.orden, (i) => e.diagnosticos[i].texto, "elegido"),
+      h("div", { class: "enlaces" }, boton("Volver a medir", () => { c.fase = "responder"; ctx.pintar(); }, "enlace")), h("h2", {}, "Lo que averiguaste"), bitacora(ctx)],
     footer: confianza(ctx, c.elegido !== null, "Elegí un diagnóstico", () => { const r = evaluarGuardia(e, c); ctx.resolver({ bien: r.bien, acerto: r.acerto }); }) };
 }
 
@@ -207,6 +212,6 @@ function verResultado(ctx) {
       h("ol", { class: "experto" }, exp.map((id, i) => { const a = accionDe(e, id), ya = c.hechas.includes(id); return h("li", {}, h("span", { class: "n" }, `${i + 1}`), h("span", {}, a.texto), h("span", { class: "h " + (ya ? "t-bien" : "t-medio") }, ya ? "Lo hiciste" : "Te faltó"), h("span", { class: "r" }, a.resultado)); })),
       extra.length > 0 && [h("h2", {}, `Fuera de ese camino: ${suma(extra.map((id) => accionDe(e, id).min))} min`), h("ul", { class: "bitacora" }, extra.map((id) => h("li", {}, h("strong", {}, accionDe(e, id).texto), h("span", {}, `${accionDe(e, id).min} min. ${accionDe(e, id).resultado}`))))]);
   }
-  return { main: [veredicto(ctx), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), h("div", { class: "enlaces" }, enlaceMal(ctx))],
+  return { main: [veredicto(ctx), figuras(e, "explicacion", c.vars), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), h("div", { class: "enlaces" }, enlaceMal(ctx))],
     footer: boton(ctx.ultimo ? "Terminar la sesión" : "Siguiente", ctx.siguiente) };
 }
