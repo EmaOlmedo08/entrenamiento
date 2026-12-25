@@ -115,6 +115,21 @@ export function estados(intentos) {
   return r;
 }
 
+/* ---------- Casos hermanos ---------- */
+/**
+ * Los hermanos llevan la misma regla a otra situación, y el repaso se cuenta por familia (c.fam). De cada una sale un caso:
+ * si el último salió mal, vuelve ese mismo para corregirlo; si salió bien, el menos visto. Primero siempre el original.
+ */
+export function elegirCasos(catalogo, intentos) {
+  const veces = {}, ultimo = {}, malo = {}, de = Object.fromEntries(catalogo.map((c) => [c.key, c.fam])), r = new Map();
+  intentos.forEach((x, i) => { if (x.extra || !de[x.key]) return; veces[x.key] = (veces[x.key] || 0) + 1; ultimo[x.key] = i + 1; malo[de[x.key]] = x.bien ? null : x.key; });
+  for (const c of catalogo) {
+    const a = r.get(c.fam), v = (z) => veces[z.key] || 0, u = (z) => ultimo[z.key] || 0;
+    if (!a || c.key === malo[c.fam] || (a.key !== malo[c.fam] && (v(c) < v(a) || (v(c) === v(a) && u(c) < u(a))))) r.set(c.fam, c);
+  }
+  return [...r.values()];
+}
+
 /* ---------- Sesión ---------- */
 export const MINUTOS = { objetivo: 25, maximo: 30, repaso: 12 };
 /**

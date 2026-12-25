@@ -15,8 +15,9 @@ Sos un técnico mecatrónico con años de planta y muy exigente. Te paso ejercic
 
 Si el enunciado está mal, le falta un dato o ninguna respuesta es correcta, agregá al objeto `"objecion":"…"` con el motivo. Si está bien, no lo agregues.
 
-**Parte 2: revisar.** Después te voy a pegar los mismos ejercicios completos, con respuestas, explicaciones, pasos, regla y rúbrica. Revisá todo, no solo la respuesta final: un diagnóstico correcto puede traer un paso peligroso. Buscá en especial:
+**Parte 2: revisar.** Después te voy a pegar los mismos ejercicios completos, con respuestas, explicaciones, pasos, regla y rúbrica. Revisá todo, no solo la respuesta final: un diagnóstico correcto puede traer un paso peligroso. Leelo como lo va a leer quien practica: solo, prolijo y haciendo exactamente lo que dice el texto. En cada frase preguntate **¿qué pasa si lo hace al pie de la letra?** Buscá en especial:
 
+- una frase que se entienda de dos maneras, y que una lastime, rompa algo o arranque una máquina sin querer;
 - física, unidades, signos o fórmulas mal, también dentro de una explicación o de la regla;
 - pasos inseguros sin marcar: tocar sin cortar, bloquear y comprobar; energía que queda guardada en capacitores, acumuladores, resortes o pesos;
 - una regla que, usada en otro caso, lleve a un error;

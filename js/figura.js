@@ -39,22 +39,30 @@ function escala(f, v = {}) {
 
 /* Circuitos en serie, uno por renglón: verde hasta donde llega la tensión. */
 function conexion(f) {
-  const alto = 96, g = [];
+  const g = []; let arriba = 0;
   f.circuitos.forEach((q, i) => {
-    const y = 60 + i * alto, fin = q.carga ? 216 : 316, paso = (fin - 52) / q.elementos.length; let si = true, x = 4;
+    const doble = q.elementos.some((k) => k.paralelo), y = 60 + arriba, fin = q.carga ? 216 : 316, paso = (fin - 52) / q.elementos.length; let si = true, x = 4;
     g.push(T(4, y - 40, q.nota, "nota", "start"), T(4, y - 9, q.desde, "suave", "start"));
     q.elementos.forEach((k, j) => {
       const cx = 52 + paso * (j + 0.5), c0 = si ? "si" : "", ancho = k.tipo === "resistencia" ? 27 : 15; g.push(L(`M${x} ${y}H${cx - ancho}`, c0)); x = cx + ancho;
       if (k.tipo === "resistencia") g.push(R(cx - 27, y - 13, 54, 26, "caja prende", 2), T(cx, y + 6, k.valor, "rot"), k.cae && T(cx, y + 31, k.cae, "rot mal"));
       else if (k.tipo === "corte") { g.push(L(`M${cx - 8} ${y - 8}L${cx + 8} ${y + 8}M${cx + 8} ${y - 8}L${cx - 8} ${y + 8}`, "g mal"), T(cx, y + 31, "cortado", "mal")); si = false; }
-      else { si = si && !!k.cerrado; g.push(L(k.cerrado ? `M${cx - 15} ${y}L${cx + 17} ${y - 4}` : `M${cx - 15} ${y}L${cx + 12} ${y - 15}`, "g " + (si ? "si" : "")), s("circle", { cx: cx - 15, cy: y, r: 3.6, class: "nudo " + c0 }), s("circle", { cx: cx + 15, cy: y, r: 3.6, class: "nudo " + (si ? "si" : "") }), T(cx, y + 31, `${k.tipo.toUpperCase()}, ${k.cerrado ? "cerrado" : "abierto"}`, "suave")); }
+      else {
+        const llega = si, dos = k.paralelo && [k, k.paralelo]; si = llega && (dos || [k]).some((z) => z.cerrado);
+        const contacto = (z, yy) => { const p = llega && z.cerrado ? "si" : ""; g.push(L(z.cerrado ? `M${cx - 15} ${yy}L${cx + 17} ${yy - 4}` : `M${cx - 15} ${yy}L${cx + 12} ${yy - 15}`, "g " + p), s("circle", { cx: cx - 15, cy: yy, r: 3.6, class: "nudo " + c0 }), s("circle", { cx: cx + 15, cy: yy, r: 3.6, class: "nudo " + (si ? "si" : "") })); };
+        contacto(k, y);
+        // El segundo contacto va debajo, en paralelo: alcanza con que cierre uno de los dos.
+        if (dos) { g.push(L(`M${cx - 36} ${y}V${y + 46}H${cx - 15}`, c0), L(`M${cx + 15} ${y + 46}H${cx + 36}V${y}`, si ? "si" : ""), T(cx, y + 26, k.paralelo.nombre, "rot")); contacto(k.paralelo, y + 46); }
+        const est = (z) => `${z.tipo.toUpperCase()}, ${z.cerrado ? "cerrado" : "abierto"}`;
+        if (!dos) g.push(T(cx, y + 31, est(k), "suave")); else if (est(k) === est(k.paralelo)) g.push(T(cx, y + 77, est(k) + "s", "suave"));
+      }
       if (k.nombre) g.push(T(cx, y - 20, k.nombre, "rot"));
     });
     const c = si ? "si" : ""; g.push(L(`M${x} ${y}H${q.carga ? 222 : 324}`, c));
     if (q.carga) g.push(R(222, y - 16, 60, 32, "caja" + (si ? " prende" : "")), T(252, y + 6, si ? q.carga.si : q.carga.no, "rot " + (si ? "si" : "mal")), T(252, y - 23, q.carga.nombre, "rot"), L(`M282 ${y}H324`, c));
-    g.push(T(324, y + 31, q.hasta, "suave", "end"));
+    g.push(T(324, y + 31, q.hasta, "suave", "end")); arriba += doble ? 142 : 96;
   });
-  return marco(f.circuitos.length * alto + 4, f.alt, g);
+  return marco(arriba + 4, f.alt, g);
 }
 
 /* Sensores de tres hilos y entrada del PLC, mientras detectan. comun: a qué va el otro lado de la entrada, 0 o 24. */
@@ -93,12 +101,43 @@ function bobinados(f) {
   return marco(210, f.alt, uno(0, "Estrella", f.linea / Math.sqrt(3), true), L("M164 8V202", "corte"), uno(176, "Triángulo", f.linea, false));
 }
 
-const TIPO = { escalera, escala, conexion, sensor, neutro, bobinados };
+/* Corte de un rodamiento, su eje y su caja. Con medidas: separado, como en el plano. Con casos: por dónde pasa la fuerza al empujar cada aro. */
+const bola = (cx, cy, r, c) => s("circle", { cx, cy, r, class: "caja " + c });
+function montaje(f) {
+  if (f.medidas) {
+    const m = f.medidas, cota = (x0, x1, y, t, arriba) => [L(`M${x0} ${y}H${x1}M${x0} ${y - 5}V${y + 5}M${x1} ${y - 5}V${y + 5}`), T(164, arriba ? y - 8 : y + 20, t, "rot")];
+    const aro = (x) => R(x, 76, 24, 40, "metal", 3);
+    return marco(302, f.alt, cota(72, 256, 26, `Aro exterior ${m.aro}`, true), cota(124, 204, 62, `Agujero ${m.agujero}`, true), aro(72), aro(100), aro(204), aro(232), bola(98, 96, 9, "prende2"), bola(230, 96, 9, "prende2"),
+      L("M164 70V226", "corte"), L("M20 152H72V204H92V226H20ZM308 152H256V204H236V226H308Z", "pieza"), L("M124 140H204V226H124Z", "pieza"), T(46, 184, "Caja", "suave"), T(282, 184, "Caja", "suave"), T(148, 178, "Eje", "suave"),
+      cota(124, 204, 240, `Eje ${m.eje}`), cota(72, 256, 276, `Alojamiento ${m.caja}`));
+  }
+  const uno = (x, q) => {
+    const ap = (k) => q.aprieta.includes(k), em = (k) => q.empuja.includes(k), cruza = ["interior", "exterior"].some((k) => ap(k) && !em(k)), y = 96;
+    const flecha = (cx, c) => L(`M${cx} 46V74M${cx - 6} 66L${cx} 75L${cx + 6} 66`, "g " + c);
+    return [T(x + 76, 18, q.nota, "nota"), L(`M${x + 4} 34V214`, "corte"), L(`M${x + 4} 84H${x + 36}V210H${x + 4}`, "pieza"), L(`M${x + 104} 112H${x + 148}V210H${x + 92}V176H${x + 104}Z`, "pieza"), T(x + 20, 200, "Eje", "suave"), T(x + 122, 200, "Caja", "suave"),
+      R(x + 37, y, 20, 48, "metal", 3), R(x + 83, y, 20, 48, "metal", 3), bola(x + 70, y + 24, 12, cruza ? "falla2" : "prende2"),
+      em("interior") && flecha(x + 47, ap("interior") ? "si" : ""), em("exterior") && flecha(x + 93, ap("exterior") ? "si" : ""), R(em("interior") ? x + 37 : x + 83, 77, em("interior") && em("exterior") ? 66 : 20, 15, "util", 2),
+      ap("interior") && L(`M${x + 36} ${y + 2}V${y + 46}`, "aprieta"), ap("exterior") && L(`M${x + 104} ${y + 18}V${y + 46}`, "aprieta"), cruza && L(em("exterior") ? `M${x + 92} ${y + 24}H${x + 48}` : `M${x + 48} ${y + 24}H${x + 92}`, "g mal"),
+      T(x + 76, 236, cruza ? "pasa por las bolas" : "cada aro, su fuerza", "rot " + (cruza ? "mal" : "si"))];
+  };
+  return marco(246, f.alt, uno(0, f.casos[0]), L("M164 8V238", "corte"), uno(176, f.casos[1]));
+}
+
+/* Cilindro de simple efecto con bomba de mano. llave: null, "abierta" o "cerrada". vuelve: marca por dónde vuelve el aceite. */
+function hidraulico(f) {
+  const v = f.vuelve ? "mal" : "", c = f.llave === "cerrada" ? "mal" : "si";
+  return marco(252, f.alt, R(16, 12, 88, 26, "caja", 4), T(60, 31, f.carga, "rot"), L("M60 38V104", "g"), R(29, 105, 62, 66, "aceite", 0), L("M28 60V172H92V88M92 76V60M28 60H54M66 60H92M30 104H90", "g"), L("M96 82H106"), T(110, 80, "Orificio,", "suave", "start"), T(110, 97, "seco", "suave", "start"),
+    L("M60 172V196H166V46H300"), f.llave && [R(152, 126, 28, 28, "tapa", 0), L("M155 128L177 152H155L177 128Z", "g " + c), T(148, 137, "Llave", "rot " + c, "end"), T(148, 155, f.llave, "rot " + c, "end")],
+    s("circle", { cx: 206, cy: 46, r: 4, class: "nudo" }), L("M206 46V78M206 104V132M206 160V222", v), L("M195 86L206 104L217 86", "g"), s("circle", { cx: 206, cy: 84, r: 6, class: "borne" }), s("circle", { cx: 206, cy: 146, r: 14, class: "borne" }), L("M199 143L206 133L213 143", "g"),
+    L("M300 46V104M300 128V222", v), L("M289 104H311L289 128H311Z", "g"), T(218, 76, "Antirretorno", "suave", "start"), T(226, 151, "Bomba", "suave", "start"), T(282, 121, "Descarga", "suave", "end"), L("M184 204V240H322V204", "g"), L("M186 214H320", "suavel"), T(253, 233, "Depósito", "suave"));
+}
+
+const TIPO = { escalera, escala, conexion, sensor, neutro, bobinados, montaje, hidraulico };
 /** Las figuras de un ejercicio para un lugar: "enunciado" o "explicacion". */
 export const figuras = (e, donde, vars) => (e.dibujos || []).filter((f) => f.donde === donde).map((f) => { const g = TIPO[f.tipo](f, vars); if (f.pie) { const c = document.createElement("figcaption"); c.textContent = nb(f.pie); g.append(c); } return g; });
 
 /* ---------- Control de forma: un dibujo mal cargado no llega a la pantalla ---------- */
-const CAMPOS = { escalera: ["peldanos", "valores"], escala: ["reglas", "marca", "leida"], conexion: ["circuitos"], sensor: ["comun"], neutro: ["linea", "fases"], bobinados: ["linea", "bobinado"] };
+const CAMPOS = { escalera: ["peldanos", "valores"], escala: ["reglas", "marca", "leida"], conexion: ["circuitos"], sensor: ["comun"], neutro: ["linea", "fases"], bobinados: ["linea", "bobinado"], montaje: ["medidas", "casos"], hidraulico: ["carga", "llave", "vuelve"] };
 const txt = (x, max) => typeof x === "string" && x.trim() !== "" && x.length <= max, lista = (x, a, b) => Array.isArray(x) && x.length >= a && x.length <= b, dentro = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
 const solo = (o, ...c) => o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).every((k) => c.includes(k));
 const REVISA = {
@@ -107,10 +146,12 @@ const REVISA = {
     const v = (x) => Number.isFinite(x) || (typeof x === "string" && Object.hasOwn(e.variables || {}, x)), m = f.marca, puesto = (i) => Number.isInteger(i) && i >= 0 && i < f.reglas.length;
     return lista(f.reglas, 2, 4) && f.reglas.every((r) => solo(r, "unidad", "de", "a") && txt(r.unidad, 8) && v(r.de) && v(r.a) && r.de !== r.a) && solo(m, "en", "valor", "pide", "da") && puesto(m.en) && v(m.valor) && (m.pide === undefined || (puesto(m.pide) && m.pide !== m.en)) && (m.da === undefined || (solo(m.da, "en", "valor") && puesto(m.da.en) && Number.isFinite(m.da.valor))) && (f.leida === undefined || (solo(f.leida, "en", "valor") && puesto(f.leida.en) && Number.isFinite(f.leida.valor)));
   },
-  conexion: (f) => lista(f.circuitos, 1, 4) && f.circuitos.every((q) => solo(q, "nota", "desde", "hasta", "elementos", "carga") && txt(q.nota, 42) && txt(q.desde, 8) && txt(q.hasta, 8) && lista(q.elementos, 1, 3) && q.elementos.every((k) => solo(k, "tipo", "nombre", "cerrado", "valor", "cae") && ["na", "nc", "corte", "resistencia"].includes(k.tipo) && (k.nombre === undefined || txt(k.nombre, 14)) && (k.tipo === "resistencia" ? txt(k.valor, 6) : k.tipo === "corte" || typeof k.cerrado === "boolean")) && (q.carga === undefined || (solo(q.carga, "nombre", "si", "no") && txt(q.carga.nombre, 10) && txt(q.carga.si, 6) && txt(q.carga.no, 6)))),
+  conexion: (f) => lista(f.circuitos, 1, 4) && f.circuitos.every((q) => solo(q, "nota", "desde", "hasta", "elementos", "carga") && txt(q.nota, 42) && txt(q.desde, 8) && txt(q.hasta, 8) && lista(q.elementos, 1, 3) && q.elementos.every((k) => solo(k, "tipo", "nombre", "cerrado", "valor", "cae", "paralelo") && (k.paralelo === undefined || (["na", "nc"].includes(k.tipo) && txt(k.nombre, 12) && solo(k.paralelo, "tipo", "nombre", "cerrado") && ["na", "nc"].includes(k.paralelo.tipo) && txt(k.paralelo.nombre, 12) && typeof k.paralelo.cerrado === "boolean")) && ["na", "nc", "corte", "resistencia"].includes(k.tipo) && (k.nombre === undefined || txt(k.nombre, 14)) && (k.tipo === "resistencia" ? txt(k.valor, 6) : k.tipo === "corte" || typeof k.cerrado === "boolean")) && (q.carga === undefined || (solo(q.carga, "nombre", "si", "no") && txt(q.carga.nombre, 10) && txt(q.carga.si, 6) && txt(q.carga.no, 6)))),
   sensor: (f) => f.comun === 0 || f.comun === 24,
   neutro: (f) => dentro(f.linea, 100, 1000) && lista(f.fases, 3, 3) && f.fases.every((x) => dentro(x, 1, f.linea)),
   bobinados: (f) => dentro(f.linea, 100, 1000) && dentro(f.bobinado, 100, 1000),
+  montaje: (f) => (f.medidas ? !f.casos && solo(f.medidas, "aro", "agujero", "eje", "caja") && Object.values(f.medidas).length === 4 && Object.values(f.medidas).every((x) => txt(x, 9)) : lista(f.casos, 2, 2) && f.casos.every((q) => solo(q, "nota", "aprieta", "empuja") && txt(q.nota, 22) && [q.aprieta, q.empuja].every((l) => lista(l, 1, 2) && l.every((k) => ["interior", "exterior"].includes(k))))),
+  hidraulico: (f) => txt(f.carga, 9) && [undefined, "abierta", "cerrada"].includes(f.llave) && [undefined, true, false].includes(f.vuelve),
 };
 /** Qué está mal en los dibujos de un ejercicio. Lista vacía: se pueden mostrar. */
 export function revisarFiguras(e) {

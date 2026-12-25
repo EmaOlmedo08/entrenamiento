@@ -4,7 +4,7 @@ import { calcular, valoresDe } from "./formula.js";
 import { valorExacto, decisionCorrecta, evaluarGuardia, evaluarAbierta, puede, gastado, suma } from "./practica.js";
 import { revisarFiguras } from "./figura.js";
 
-export const FORMATO = 2; // el 2 suma los dibujos; los packs de formato 1 siguen entrando
+export const FORMATO = 3; // el 2 suma los dibujos y el 3, los casos hermanos; los packs anteriores siguen entrando
 export const TIPOS = { opcion: "Opción múltiple", calculo: "Cálculo", abierta: "Pregunta abierta", guardia: "Modo Guardia" };
 export const DELICADO = ["seguridad", "norma", "fabricante"];
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -13,7 +13,7 @@ const CAMPOS = {
   opcion: ["opciones"], calculo: ["variables", "formula", "unidad", "tolerancia_pct", "resultado_min", "resultado_max", "resolucion"],
   abierta: ["rubrica", "modelo", "aprueba"], guardia: ["presupuesto_min", "acciones", "diagnosticos", "camino_experto", "prueba"],
 };
-const OPCIONALES = ["pista", "etiquetas", "delicado", "decision", "estados_iniciales", "dibujos"];
+const OPCIONALES = ["familia", "pista", "etiquetas", "delicado", "decision", "estados_iniciales", "dibujos"];
 const palabras = (s) => String(s).trim().split(/\s+/).length;
 const texto = (s, max = 1500) => typeof s === "string" && s.trim() !== "" && s.length <= max;
 
@@ -154,7 +154,7 @@ export function revisar(e, areas) {
 export function revisarPack(p) {
   const errores = [], ejercicios = {};
   if (!p || typeof p !== "object" || Array.isArray(p)) return { errores: ["no es un pack"], ejercicios };
-  if (![1, FORMATO].includes(p.formato)) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : 'falta "formato": 1'], ejercicios };
+  if (![1, 2, FORMATO].includes(p.formato)) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : 'falta "formato": 1'], ejercicios };
   if (!ID.test(p.pack?.id || "")) errores.push("pack.id va en minúsculas, con números y guiones");
   if (!Number.isInteger(p.pack?.version) || p.pack.version < 1) errores.push("pack.version es un entero desde 1");
   if (!texto(p.pack?.titulo, 80)) errores.push("falta pack.titulo");
@@ -168,6 +168,15 @@ export function revisarPack(p) {
     if (Object.hasOwn(ejercicios, id)) errores.push(`el id ${id} está repetido`);
     ejercicios[id] = revisar(e, areas); if (e?.dibujos && p.formato < 2) ejercicios[id].errores.push('un pack con dibujos lleva "formato": 2');
   });
+  // Un hermano solo tiene sentido al lado de su original: comparten el tema, el área y la regla, palabra por palabra.
+  for (const e of p.ejercicios.filter((x) => x?.familia !== undefined)) {
+    const mal = (x) => ejercicios[e.id]?.errores.push(x), o = p.ejercicios.find((x) => x?.id === e.familia);
+    if (p.formato < 3) mal('un pack con casos hermanos lleva "formato": 3');
+    if (!o || o === e) mal(`es hermano de «${e.familia}», que no está en este pack`);
+    else if (o.familia !== undefined) mal(`«${e.familia}» también es un hermano: la familia es el id del original`);
+    else if (o.regla !== e.regla || o.area !== e.area) mal("un hermano lleva la misma regla y la misma área que su original");
+    else if (ejercicios[o.id].errores.length) mal(`su original, «${e.familia}», no pasó el control`);
+  }
   return { errores, ejercicios };
 }
 

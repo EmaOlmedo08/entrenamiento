@@ -213,6 +213,7 @@ dialog h2{margin:0 0 6px} dialog textarea{min-height:96px;margin:12px 0}
 .alpie{margin-top:auto;padding-top:20px} dl.datos div{justify-content:space-between} .chapa{padding-right:24px}
 .figura .nudo{fill:var(--texto)} .figura .nudo.si{fill:var(--bien)}
 .figura .tapa2{fill:var(--panel)}
+.figura .l.pieza{fill:var(--panel2);stroke:var(--trazo)} .figura .metal{fill:#8fa39a;stroke:var(--texto);stroke-width:1.6} .figura .util{fill:var(--aviso)} .figura .l.aprieta{stroke:var(--aviso);stroke-width:5;stroke-linecap:butt} .figura .caja.prende2{stroke:var(--texto)} .figura .caja.falla2{fill:var(--malfondo);stroke:var(--mal);stroke-width:3} .figura .aceite{fill:#b0823a}
 .queson{margin:8px 0 0!important;line-height:1.35} .averiguado{display:block;margin-bottom:-6px}
 .grupo{margin-top:10px} .grupo>summary{justify-content:space-between;text-decoration:none;font:600 20px/1.2 var(--rotulo);color:var(--texto);border-bottom:1px solid var(--borde);min-height:50px;list-style:none}
 .grupo>summary::-webkit-details-marker{display:none} .grupo>summary>.suave{font-weight:400} .grupo>summary>.suave::after{content:" ▾"} .grupo[open]>summary>.suave::after{content:" ▴"} .grupo>.lista{margin-top:12px}

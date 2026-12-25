@@ -37,7 +37,10 @@ export function balance(b) {
     const p = [...comparar(e, b.respuestas[e.id]), ...(b.revision ? compararRevision(b.revision[e.id]) : [])];
     (p.length && b.revision ? mal : bien).push(p.length && b.revision ? { e, porque: p } : e);
   }
-  return { bien, mal, falta };
+  // Un hermano no entra sin su original: o pasó ahora, o ya estaba.
+  const huerfano = (e) => e.familia && mal.some((m) => m.e.id === e.familia);
+  mal.push(...bien.filter(huerfano).map((e) => ({ e, porque: [`su original, «${e.familia}», no pasó el control`] })));
+  return { bien: bien.filter((e) => !huerfano(e)), mal, falta };
 }
 /** Suma los aprobados al pack que ya estaba, si estaba. */
 export function unir(viejo, nuevo, aprobados) {

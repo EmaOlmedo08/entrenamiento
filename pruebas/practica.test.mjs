@@ -113,7 +113,7 @@ test("el día cambia a las 3 de la mañana", () => {
 });
 
 test("sesión: tres semanas seguidas, hasta 30 minutos, con caso el fin de semana y sin dejar nada afuera", () => {
-  const catalogo = pack.ejercicios.map((e) => ({ key: e.id, e })), intentos = []; let dia = "2026-12-28", casos = 0; const vistos = new Set(), linea = [];
+  const catalogo = pack.ejercicios.filter((e) => !e.familia).map((e) => ({ key: e.id, e })), intentos = []; let dia = "2026-12-28", casos = 0; const vistos = new Set(), linea = [];
   for (let n = 0; n < 21; n++, dia = P.sumarDias(dia, 1)) {
     const s = P.armarSesion({ catalogo, intentos, dia, rotacion: pack.rotacion });
     assert.ok(s.items.length, `${dia} vacío`); assert.equal(new Set(s.items.map((x) => x.key)).size, s.items.length);
@@ -123,7 +123,7 @@ test("sesión: tres semanas seguidas, hasta 30 minutos, con caso el fin de seman
     s.items.forEach((x, i) => { vistos.add(x.key); intentos.push(it(x.key, dia, (n + i) % 4 !== 0, i % 3 ? "seguro" : "dudo")); });
   }
   if (process.env.VER) console.log(linea.join("\n"));
-  assert.ok(casos >= Math.min(4, pack.ejercicios.filter((e) => e.tipo === "guardia").length)); assert.equal(vistos.size, pack.ejercicios.length, "se ve todo el contenido");
+  assert.ok(casos >= Math.min(4, pack.ejercicios.filter((e) => e.tipo === "guardia").length)); assert.equal(vistos.size, catalogo.length, "se ven todos los temas");
 });
 test("el resumen para mandar cuenta lo que pasó y nada más", () => {
   const x = (key, dia, bien, confianza = "seguro") => ({ key, dia, bien, confianza, texto: "mi respuesta privada" });
@@ -136,17 +136,29 @@ test("lo primero para repasar: arriba lo que se dio por seguro y no era", () => 
   assert.deepEqual(P.paraRepasar(cat, [x("a", true, "dudo"), x("b", false, "dudo"), x("c", false, "seguro")], "2026-01-02").map((c) => c.key), ["c", "b", "a"]);
   assert.deepEqual(P.paraRepasar(cat, [x("a", true, "seguro")], "2026-01-02"), []);
 });
+test("casos hermanos: lo que salió mal vuelve igual y lo que salió bien, en otra situación", () => {
+  const cat = [["a", "a"], ["a2", "a"], ["b", "b"]].map(([key, fam]) => ({ key, fam })), x = (key, bien, extra) => ({ key, bien, extra }), casos = (l) => P.elegirCasos(cat, l).map((c) => c.key).sort().join();
+  assert.equal(casos([]), "a,b", "primero, siempre el original"); assert.equal(casos([x("a", true)]), "a2,b"); assert.equal(casos([x("a", false)]), "a,b", "lo fallado vuelve igual");
+  assert.equal(casos([x("a", true), x("a2", false)]), "a2,b"); assert.equal(casos([x("a", true), x("a2", true)]), "a,b", "después se alternan"); assert.equal(casos([x("a", true), x("a2", true), x("a", true)]), "a2,b");
+  assert.equal(casos([x("a", false), x("a", true, true)]), "a,b", "repetirlo en el momento no cuenta");
+  assert.deepEqual(P.elegirCasos(cat.filter((c) => c.key !== "a"), []).map((c) => c.key), ["a2", "b"], "si marcó el original como mal hecho, queda el hermano");
+});
+test("casos hermanos: sin su original, con otra regla o en un pack viejo, no entran", () => {
+  const con = (f) => { const p = structuredClone(pack), h = { ...structuredClone(EJ["cilindro-a-tirones"]), id: "un-hermano", familia: "cilindro-a-tirones" }; p.formato = 3; p.ejercicios.push(h); f(h, p); return revisarPack(p).ejercicios["un-hermano"].errores.length; };
+  assert.equal(con(() => {}), 0); assert.ok(con((h) => { h.familia = "no-existe"; })); assert.ok(con((h) => { h.familia = h.id; })); assert.ok(con((h) => { h.regla += " Siempre."; })); assert.ok(con((h) => { h.area = "control"; })); assert.ok(con((h, p) => { p.formato = 2; }));
+  assert.ok(con((h, p) => { p.ejercicios.push({ ...h, id: "otro" }); h.familia = "otro"; }), "hermano de un hermano"); assert.ok(con((h, p) => { delete p.ejercicios.find((e) => e.id === h.familia).opciones; }), "original roto");
+});
 test("dibujos: un dato imposible, un campo ajeno o código no llegan a la pantalla", () => {
   const con = (id, f) => { const e = structuredClone(EJ[id]); f(e.dibujos[0], e); return revisar(e, pack.areas.map((a) => a.id)).errores.length; };
   for (const id of Object.keys(EJ).filter((k) => EJ[k].dibujos)) {
     assert.equal(con(id, () => {}), 0, id);
     assert.ok(con(id, (d) => { d.tipo = "constructor"; }) && con(id, (d) => { d.html = "<b>"; }) && con(id, (d) => { delete d.alt; }) && con(id, (d) => { d.donde = "regla"; }), id);
-    for (const k of Object.keys(EJ[id].dibujos[0]).filter((x) => !["tipo", "donde", "alt", "pie", "valores", "leida"].includes(x))) assert.ok(con(id, (d) => { delete d[k]; }) && con(id, (d) => { d[k] = "x"; }), `${id} sin ${k}`);
+    for (const k of Object.keys(EJ[id].dibujos[0]).filter((x) => !["tipo", "donde", "alt", "pie", "valores", "leida", "carga", "llave", "vuelve"].includes(x))) assert.ok(con(id, (d) => { delete d[k]; }) && con(id, (d) => { d[k] = "x"; }), `${id} sin ${k}`);
   }
   assert.ok(con("lamparas-que-brillan-de-mas", (d) => { d.fases = [220, 220, 300]; }), "tensiones que no pueden darse juntas");
   assert.ok(con("cuentas-a-bar-compresor", (d) => { d.marca.valor = "OTRA"; }), "variable que no existe");
   assert.ok(con("salida-escrita-dos-veces", (d) => { d.peldanos[0].contactos[0].nombre = "Un nombre larguísimo"; }));
   const viejo = structuredClone(pack); viejo.formato = 1; assert.ok(revisarPack(viejo).ejercicios["salida-escrita-dos-veces"].errores.length, "dibujos en formato 1");
-  for (const e of viejo.ejercicios) delete e.dibujos; assert.ok(Object.values(revisarPack(viejo).ejercicios).every((x) => !x.errores.length), "un pack de formato 1 sigue entrando");
+  viejo.ejercicios = viejo.ejercicios.filter((e) => !e.familia); for (const e of viejo.ejercicios) delete e.dibujos; assert.ok(Object.values(revisarPack(viejo).ejercicios).every((x) => !x.errores.length), "un pack de formato 1 sigue entrando");
   const ciego = JSON.stringify(aCiegas(EJ["repuesto-npn-en-entrada-pnp"])); assert.ok(!ciego.includes("dibujos"), "el dibujo de la explicación no se le da a quien resuelve"); assert.ok(aCiegas(EJ["salida-escrita-dos-veces"]).dibujos.length === 1);
 });

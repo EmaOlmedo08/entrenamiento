@@ -155,7 +155,7 @@ function verDiagnosticar(ctx) {
 /* ---------- Resultado ---------- */
 function veredicto(ctx) {
   const { c, e } = ctx, seg = c.confianza === "seguro", t = e.tipo;
-  const est = estados(ctx.intentos)[c.key], faltan = est ? diasEntre(ctx.dia, est.vence) : 1;
+  const est = ctx.estado(), faltan = est ? diasEntre(ctx.dia, est.vence) : 1;
   const cuando = c.bien ? `Vuelve en ${cuantos(faltan, "día", "días")}` : seg ? "Vuelve mañana, primero en la lista" : "Vuelve mañana";
   let clase = c.bien ? "bien" : "mal", tit, txt;
   if (t === "guardia" && !c.bien) {

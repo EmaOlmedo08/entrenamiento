@@ -2,7 +2,7 @@
 
 App para practicar 20 a 30 minutos por día y no perder criterio técnico en mecatrónica. Se usa en el celular y anda sin internet.
 
-Trae 43 ejercicios de cuatro tipos: opción múltiple, cálculo con números que cambian, preguntas abiertas con rúbrica y casos de falla con tiempo limitado («Modo Guardia», los fines de semana). Lo que sale mal vuelve a los pocos días. Cada ejercicio deja una regla corta en «Tu manual».
+Trae 72 ejercicios sobre 45 temas, de cuatro tipos: opción múltiple, cálculo con números que cambian, preguntas abiertas con rúbrica y casos de falla con tiempo limitado («Modo Guardia», los fines de semana). Lo que sale mal vuelve a los pocos días. Cada ejercicio deja una regla corta en «Tu manual».
 
 ## Usarla en el celular
 1. Abrí la dirección de la app en Chrome.

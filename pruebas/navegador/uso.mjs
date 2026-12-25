@@ -73,6 +73,15 @@ const PARTES = {
     t = await u.abrir(); await t.hasta("document.body.innerText.includes('Hay una versión nueva')", 15000); await u.mirar(t, "aviso"); await t.tocar("Actualizar"); await t.hasta("fetch('estilo.css').then(r=>r.text()).then(x=>x.includes('versión nueva'))"); await espera(500);
     assert.deepEqual((await u.datos(t)).intentos, antes.intentos); assert(!(await t.texto()).includes("versión nueva")); u.paso("llega una versión nueva y el avance sigue");
   },
+  // Con el avance de una versión anterior, que solo conoce los originales: lo que salió vuelve en otro caso; lo que falló, igual.
+  async hermanos(u) {
+    const ej = JSON.parse(fs.readFileSync(path.join(raiz, "packs/mecatronica-01.json"), "utf8")).ejercicios, k = (id) => `mecatronica-01/${id}`, temas = ej.filter((e) => !e.familia).length;
+    const [a, b] = ej.filter((e) => e.tipo === "opcion" && e.familia).map((h) => ({ h, o: ej.find((e) => e.id === h.familia) })); let t = await u.sinServidor(await u.abrir());
+    await t.ver(`import("./js/practica.js").then(p=>{const d=JSON.parse(localStorage["entrenamiento:datos"]),dia=p.sumarDias(p.diaDe(),-3);for(const [k,bien] of ${JSON.stringify([[k(a.o.id), true], [k(b.o.id), false]])}){d.intentos.push({t:Date.now()-2592e5,dia,key:k,version:1,tipo:"opcion",bien,confianza:"dudo",seg:60});d.manual[k]={t:1,dia}}localStorage.setItem("entrenamiento:datos",JSON.stringify(d));Storage.prototype.setItem=()=>{}})`);
+    await t.cerrar(); t = await u.abrir(); await t.tocar("Empezar"); const it = (await u.datos(t)).sesion.items.map((x) => x.key); assert(it.includes(k(a.h.id)) && !it.includes(k(a.o.id)), "lo que salió no volvió en otro caso"); assert(it.includes(k(b.o.id)) && !it.includes(k(b.h.id)), "lo que falló no volvió igual");
+    await u.sesion(t); await t.tocar("Listo por hoy"); const d = await u.datos(t); assert(!d.manual[k(a.h.id)] && d.manual[k(a.o.id)], "una regla por tema"); await t.tocar("Progreso"); await u.mirar(t, "progreso");
+    const n = [...(await t.texto()).matchAll(/firmes: \d+ de (\d+)/g)].reduce((s, m) => s + Number(m[1]), 0); assert.equal(n, temas); u.paso(`casos hermanos con avance de antes y sin conexión: lo fallado vuelve igual, lo acertado cambia, y siguen siendo ${n} temas`);
+  },
   // Un pack de otra IA: uno sano, uno con la respuesta discutida y uno con la forma rota.
   async sumar(u) {
     const base = JSON.parse(fs.readFileSync(path.join(raiz, "packs/mecatronica-01.json"), "utf8"));
