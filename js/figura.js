@@ -63,7 +63,7 @@ function sensor(f) {
     const p = tipo === "PNP", a = x + 32, b = x + 118, y = 128, on = p === (f.comun === 0), si = on ? "si" : "", vivo = p ? "si" : "", punto = (py) => s("circle", { cx: a, cy: py, r: 3.6, class: "nudo " + si });
     // Adentro hay un solo contacto: en el PNP une la salida con +24 V; en el NPN, con 0 V. El otro hilo solo alimenta.
     const [p1, p2] = p ? [90, 110] : [146, 166], hilo = on ? "si" : "g";
-    return [T(x + 76, 14, tipo, "rot"), T(x + 2, 38, "+24 V", "suave", "start"), L(`M${x + 2} 46H${x + 150}`, si), T(x + 2, 227, "0 V", "suave", "start"), L(`M${x + 2} 208H${x + 150}`, si), R(x + 6, 68, 52, 120, "caja", 6),
+    return [T(x + 76, 17, tipo, "rot"), T(x + 2, 38, "+24 V", "suave", "start"), L(`M${x + 2} 46H${x + 150}`, si), T(x + 2, 227, "0 V", "suave", "start"), L(`M${x + 2} 208H${x + 150}`, si), R(x + 6, 68, 52, 120, "caja", 6),
       L(`M${a} 46V68M${a} 188V208`), p ? L(`M${a} 46V${p1}M${a} ${p2}V${y}`, hilo) : L(`M${a} ${y}V${p1}M${a} ${p2}V208`, hilo), L(`M${a} ${p2}L${a + 3} ${p1 - 3}`, hilo), punto(p1), punto(p2),
       f.comun === 0 ? [L(`M${a} ${y}H${b}V140`, hilo), L(`M${b} 178V208`, si)] : [L(`M${a} ${y}H${b}V122`, hilo), L(`M${b} 84V46`, si)], s("circle", { cx: b, cy: y, r: 4, class: "borne " + vivo }), T(b + (f.comun === 0 ? 2 : 0), y + (f.comun === 0 ? -11 : 24), p ? "24 V" : "0 V", "rot " + si),
       R(b - 24, f.comun === 0 ? 140 : 84, 48, 38, "caja" + (on ? " prende" : ""), 6), T(b, f.comun === 0 ? 164 : 108, on ? "1" : "0", "rot " + (on ? "si" : "mal"))];
@@ -88,7 +88,7 @@ function bobinados(f) {
   const bob = (x1, y1, x2, y2, c) => { const d = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / d, (y2 - y1) / d], a = [x1 + u[0] * (d / 2 - 22), y1 + u[1] * (d / 2 - 22)], b = [x1 + u[0] * (d / 2 + 22), y1 + u[1] * (d / 2 + 22)]; return [L(`M${x1} ${y1}L${a[0]} ${a[1]}M${b[0]} ${b[1]}L${x2} ${y2}`), L(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, "bobina " + c)]; };
   const uno = (x, tit, v, estrella) => {
     const c = v > f.bobinado * 1.05 ? "mal" : v < f.bobinado * 0.95 ? "aviso" : "si", A = [x + 12, 150], B = [x + 140, 150], C = [x + 76, 40], O = [x + 76, 113];
-    return [T(x + 76, 14, tit, "rot"), estrella ? [A, B, C].map((q) => bob(...q, ...O, c)) : [bob(...A, ...B, c), bob(...B, ...C, c), bob(...C, ...A, c)], [A, B, C, ...(estrella ? [O] : [])].map((q) => s("circle", { cx: q[0], cy: q[1], r: 4, class: "nudo" })), T(x + 76, 180, `${entero(c === "si" ? f.bobinado : v)} V`, "grande " + c), T(x + 76, 200, "en cada bobinado", "suave")];
+    return [T(x + 76, 17, tit, "rot"), estrella ? [A, B, C].map((q) => bob(...q, ...O, c)) : [bob(...A, ...B, c), bob(...B, ...C, c), bob(...C, ...A, c)], [A, B, C, ...(estrella ? [O] : [])].map((q) => s("circle", { cx: q[0], cy: q[1], r: 4, class: "nudo" })), T(x + 76, 180, `${entero(c === "si" ? f.bobinado : v)} V`, "grande " + c), T(x + 76, 200, "en cada bobinado", "suave")];
   };
   return marco(210, f.alt, uno(0, "Estrella", f.linea / Math.sqrt(3), true), L("M164 8V202", "corte"), uno(176, "Triángulo", f.linea, false));
 }

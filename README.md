@@ -34,6 +34,7 @@ Los datos del código:
 - `js/control.js` y `js/sumar.js`: comparan con quien resolvió a ciegas.
 - `js/datos.js`: lo guardado en el teléfono, las copias y el cambio de formato.
 - `js/app.js` y `js/practicar.js`: las pantallas.
+- `letras/`: Barlow Semi Condensed 1.408, normal y seminegrita, para títulos, botones y números. Sale de [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed) y está recortada con fontTools a las letras latinas y los símbolos técnicos; lo que falte sale con la letra del teléfono. Licencia libre OFL, en `letras/OFL.txt`.
 
 ## Publicarla
 En GitHub: Settings → Pages → «Deploy from a branch» → `main`, carpeta `/ (root)`. La dirección queda atada al avance guardado: si cambia, cada uno tiene que pasar su copia a mano.

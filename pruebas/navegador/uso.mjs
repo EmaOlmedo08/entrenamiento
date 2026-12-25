@@ -32,7 +32,8 @@ async function parte(nombre, hacer) {
       const x = (await u.datos(t)).intentos.at(-1); assert.equal(x.key, k); assert.equal(x.bien, bien, `${k}: se esperaba ${bien ? "bien" : "mal"}`); return e;
     },
     async sesion(t, bien = () => true) { let i = 0; while (!(await t.texto()).includes("Sesión terminada")) { await u.resolver(t, bien(i++)); await t.tocar((await t.hay("Siguiente")) ? "Siguiente" : "Terminar la sesión"); assert(i < 20); } return i; },
-    async sinServidor(t) { await t.ver("navigator.serviceWorker.ready.then(()=>1)"); await t.hasta("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>10)"); await t.cerrar(); await s.apagar(); return u.abrir(); },
+    async sinServidor(t) { await t.ver("navigator.serviceWorker.ready.then(()=>1)"); await t.hasta("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>10)"); await t.cerrar(); await s.apagar(); const x = await u.abrir();
+      assert.deepEqual(await x.ver(`Promise.all([400,600].map(p=>document.fonts.load(p+' 20px "Barlow Semi Condensed"'))).then(l=>l.map(f=>f[0]?.status))`), ["loaded", "loaded"], "la letra viene en la copia sin conexión"); return x; },
     async listaHecha(t) { await t.tocar("Empezar"); await u.sesion(t, (i) => i % 2 === 0); await t.tocar("Listo por hoy"); },
   };
   try { await hacer(u); assert.deepEqual(c.errores, [], "errores en la consola"); return { nombre, hechos }; } catch (x) { return { nombre, hechos, mal: `${x.message}\n${c.errores.join("\n")}` }; } finally { await c.cerrar(); await s.apagar().catch(() => {}); fs.rmSync(copia, { recursive: true, force: true }); }

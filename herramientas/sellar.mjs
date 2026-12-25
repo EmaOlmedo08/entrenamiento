@@ -4,7 +4,7 @@
 //   node herramientas/sellar.mjs --revisar  solo avisa si falta sellar
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const lista = ["index.html", "estilo.css", "manifest.webmanifest", "docs/para-gemini-crear.md", "docs/para-gemini-resolver.md", ...["js", "packs", "iconos"].flatMap((d) => fs.readdirSync(path.join(raiz, d)).sort().map((f) => `${d}/${f}`))];
+const lista = ["index.html", "estilo.css", "manifest.webmanifest", "docs/para-gemini-crear.md", "docs/para-gemini-resolver.md", ...["js", "packs", "iconos", "letras"].flatMap((d) => fs.readdirSync(path.join(raiz, d)).sort().map((f) => `${d}/${f}`))];
 const h = crypto.createHash("sha256");
 for (const f of lista) h.update(f + "\0").update(fs.readFileSync(path.join(raiz, f)));
 const archivo = path.join(raiz, "sw.js"), viejo = fs.readFileSync(archivo, "utf8");
