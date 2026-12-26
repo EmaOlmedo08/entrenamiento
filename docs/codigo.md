@@ -1,0 +1,31 @@
+# Cómo está hecha y cómo se trabaja
+
+HTML, CSS y JavaScript, sin dependencias ni servidor.
+
+## Comandos
+No hay nada que instalar aparte de [Node](https://nodejs.org) 22 o más nuevo. Las pruebas en navegador usan Chrome.
+
+| Para | Comando |
+|---|---|
+| Verla en la PC | `node herramientas/servidor.mjs` y abrir http://localhost:8123 |
+| Pruebas rápidas | `node --test` |
+| Usarla de punta a punta en pantalla de celular y sin conexión | `node pruebas/navegador/uso.mjs` (varios minutos; con `uso.mjs fotos parte1,parte2` guarda capturas y corre solo esas partes) |
+| Dejar lista la versión para publicar | `node herramientas/sellar.mjs` |
+
+**Sellar** recalcula la versión de la copia sin conexión. Si no se hace, los celulares siguen con la anterior; `node --test` avisa.
+
+Cada pull request y cada cambio en `main` corren solos `node --test` en GitHub (`.github/workflows/probar.yml`). La prueba en navegador no: va a mano.
+
+## Qué hace cada archivo
+- `js/practica.js`: qué ejercicios tocan hoy, cuándo vuelven y cuándo una respuesta está bien. Sin pantalla.
+- `js/pack.js` y `js/formula.js`: leen y controlan un pack. Las fórmulas tienen su propio intérprete, sin `eval`.
+- `js/control.js` y `js/sumar.js`: comparan con quien resolvió a ciegas.
+- `js/datos.js`: lo guardado en el teléfono, las copias y el cambio de formato.
+- `js/app.js` y `js/practicar.js`: las pantallas.
+- `packs/mecatronica-01.json`: los ejercicios. `revisiones/`: la huella de cada uno, aprobado.
+- `sw.js`: la copia sin conexión. La escribe `sellar.mjs`; la lista y la versión no se tocan a mano.
+- `herramientas/`: servidor local, sellado y control de ejercicios. `pruebas/`: las rápidas y, en `navegador/`, la app usada en Chrome.
+- `letras/`: Barlow Semi Condensed 1.408, normal y seminegrita, para títulos, botones y números. Sale de [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed) y está recortada con fontTools a las letras latinas y los símbolos técnicos; lo que falte sale con la letra del teléfono. Licencia libre OFL, en `letras/OFL.txt`.
+
+## Publicarla
+En GitHub: Settings → Pages → «Deploy from a branch» → `main`, carpeta `/ (root)`. La dirección queda atada al avance guardado: si cambia, cada uno tiene que pasar su copia a mano. Cada cambio que entra en `main` se publica solo en unos minutos.
