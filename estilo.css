@@ -275,6 +275,8 @@ a.salir{text-decoration:none}
 /* Dibujos y calculadora: siempre pantalla oscura, también de día. Así un trazo verde o rojo significa lo mismo en los dos modos */
 .figura,.guia svg,.teclas{--texto:#eeeadf;--suave:#b3c1ba;--panel:#293935;--panel2:#33463f;--borde:#4c625a;--trazo:#7a9087;--bien:#97dbab;--aviso:#f3c66b;--mal:#ffa686;--malfondo:#51302a;--hueco:#17211f;color:var(--texto)}
 
+.mesa{margin-top:18px} .mesa .enlace{display:inline-flex;align-items:center}
+
 /* De día: gabinete gris claro, como los de verdad. Lo decide el teléfono */
 @media (prefers-color-scheme:light){
   :root{color-scheme:light;--fondo:#e2e7e1;--panel:#d0d9d1;--panel2:#bfccc2;--borde:#adbbb1;--trazo:#5f7067;--suave:#40504a;--afuera:#c8d1ca;--tecla:#f3f6f2;--canto:#97a69c;

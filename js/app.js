@@ -3,6 +3,7 @@ import { Datos, copia, juntar, vacio } from "./datos.js";
 import { armarSesion, completar, diaDe, diaSemana, diasEntre, elegirCasos, estados, paraRepasar, racha, resumen, sumarDias } from "./practica.js";
 import { TIPOS, leerJSON } from "./pack.js";
 import { h, boton, cuantos, sinTilde, abrirHoja, cerrarHoja, copiarTexto, bajarArchivo } from "./base.js";
+import { hechas } from "./laboratorio.js";
 import { avisoInstalar, cuidarInstalacion } from "./instalar.js";
 import { abrir, verEjercicio, fuente } from "./practicar.js";
 import { verSumar } from "./sumar.js";
@@ -175,10 +176,11 @@ function editarRegla(r) {
 /* ---------- Progreso ---------- */
 function verProgreso() {
   const est = estados(porFamilia()), orden = { firme: 0, bien: 1, repasar: 2 }, reales = d().intentos.filter((x) => !x.extra), seg = reales.filter((x) => x.confianza === "seguro");
-  const marcas = Object.keys(d().marcas).filter(marcada), primero = paraRepasar(casos(), porFamilia(), hoy()), cat = [...catalogo.values()].filter((c) => c.key === c.fam), archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } }), sinVer = [];
+  const marcas = Object.keys(d().marcas).filter(marcada), primero = paraRepasar(casos(), porFamilia(), hoy()), cat = [...catalogo.values()].filter((c) => c.key === c.fam), archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } }), sinVer = [], manos = hechas(localStorage);
   return { main: [h("h1", {}, "Tu progreso"), h("p", { class: "suave", style: "margin-top:6px" }, `${cuantos(d().sesiones.length, "sesión", "sesiones")}, ${cuantos(reales.length, "ejercicio", "ejercicios")}.`),
     aviso && h("p", { class: "aviso", role: "status" }, aviso),
     primero.length > 0 && h("div", { class: "primero" }, h("h2", {}, "Lo primero para repasar"), h("ul", { class: "res" }, primero.map((c) => h("li", {}, h("span", {}, c.e.titulo, h("span", { class: "chico suave", style: "display:block" }, `${area(c.e.area)}. ${c.porque}`))))), h("p", { class: "chico suave", style: "margin-top:10px" }, "Te van a ir saliendo en las próximas sesiones.")),
+    manos.length > 0 && [h("h2", {}, "Con las manos"), manos.map((m) => h("div", { class: "chapa", style: "margin-top:6px" }, h("p", { class: "regla", style: "margin-top:0" }, m.nombre), h("p", { class: "nota" }, m.texto)))],
     h("h2", {}, "Por área"), h("div", {}, [...areas].map(([id, nombre]) => {
       const l = cat.filter((c) => c.e.area === id).map((c) => est[c.key]?.nivel || "").sort((x, y) => (orden[x] ?? 3) - (orden[y] ?? 3));
       if (l.length && !l.some(Boolean)) { sinVer.push(nombre); return null; }

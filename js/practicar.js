@@ -1,5 +1,6 @@
 // Pantallas de un ejercicio: responder, decidir, comparar y ver el resultado.
 import { calcular, leerCuenta } from "./formula.js";
+import { paraLaMesa, LABORATORIO } from "./laboratorio.js";
 import { PARTES, TIPOS } from "./pack.js";
 import { suma, sortear, valorExacto, numeroBien, decisionCorrecta, textoDecision, evaluarAbierta, evaluarGuardia, accionDe, gastado, puede, repetible, estados, diasEntre } from "./practica.js";
 import { figuras } from "./figura.js";
@@ -214,6 +215,11 @@ function verResultado(ctx) {
       h("ol", { class: "experto" }, exp.map((id, i) => { const a = accionDe(e, id), ya = c.hechas.includes(id); return h("li", {}, h("span", { class: "n" }, `${i + 1}`), h("span", {}, a.texto), h("span", { class: "h " + (ya ? "t-bien" : "t-medio") }, ya ? "Lo hiciste" : "Te faltó"), h("span", { class: "r" }, a.resultado)); })),
       extra.length > 0 && [h("h2", {}, `Fuera de ese camino: ${suma(extra.map((id) => accionDe(e, id).min))} min`), h("ul", { class: "bitacora" }, extra.map((id) => h("li", {}, h("strong", {}, accionDe(e, id).texto), h("span", {}, `${accionDe(e, id).min} min. ${accionDe(e, id).resultado}`))))]);
   }
-  return { main: [veredicto(ctx), figuras(e, "explicacion", c.vars), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), h("div", { class: "enlaces" }, enlaceMal(ctx))],
+  return { main: [veredicto(ctx), figuras(e, "explicacion", c.vars), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), mesa(e), h("div", { class: "enlaces" }, enlaceMal(ctx))],
     footer: boton(ctx.ultimo ? "Terminar la sesión" : "Siguiente", ctx.siguiente) };
+}
+/** Si el ejercicio se puede ver en la mesa, lo ofrece. No corta la sesión: abre el laboratorio aparte. */
+function mesa(e) {
+  const p = paraLaMesa(localStorage, e.id); if (!p) return null;
+  return h("div", { class: "aviso mesa" }, h("p", {}, h("b", {}, "Esto lo podés ver en tu mesa."), " Armalo con un LED, cortá el cable y fijate si para. Si no tenés la placa, en el dibujo."), h("a", { class: "enlace", href: LABORATORIO, target: "_blank", rel: "noopener" }, `Abrir «${p.nombre}» en el laboratorio`));
 }
