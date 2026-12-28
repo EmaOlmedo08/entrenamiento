@@ -32,7 +32,7 @@
  "bomba-al-fondo": {
   "version": 1,
   "huella": "667cefcda0fdfc49",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "borne-mas-caliente": {
@@ -50,7 +50,7 @@
  "carcasa-con-tension-tt": {
   "version": 1,
   "huella": "b9f86ba702f5ab13",
-  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "cargar-un-cambio-de-programa": {
@@ -80,7 +80,7 @@
  "cero-voltios-en-pantalla": {
   "version": 1,
   "huella": "1dcf5a83dc9c8a77",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "cilindro-a-tirones": {
@@ -92,7 +92,7 @@
  "cilindro-diametro-presion": {
   "version": 1,
   "huella": "47ca1846e7474066",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "cinco-alarmas-juntas": {
@@ -116,7 +116,7 @@
  "circuitos-en-un-cano": {
   "version": 1,
   "huella": "a9531edf6f773bcd",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "compresor-con-transformador": {
@@ -218,7 +218,7 @@
  "manometro-rango-grande": {
   "version": 1,
   "huella": "d0af15705d5745e0",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "mesa-para-motos-que-baja": {
@@ -248,7 +248,7 @@
  "nivel-congelado-por-red": {
   "version": 1,
   "huella": "f2daed4a1bf1c49c",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "nivel-tanque-negativo": {
@@ -260,7 +260,7 @@
  "par-salida-reductor": {
   "version": 1,
   "huella": "8d1ed4c5d6a14b58",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "parada-cerrada-y-contacto-del-programa": {
@@ -290,13 +290,13 @@
  "polea-ventilador-limite": {
   "version": 1,
   "huella": "5e8fb3a2f0327a53",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "potencia-central-hidraulica": {
   "version": 1,
   "huella": "63ef5588a0e28133",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "proteccion-en-seco-agregada": {
@@ -308,7 +308,7 @@
  "pulso-corto-y-ciclo": {
   "version": 1,
   "huella": "043a5b76f2b776df",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "que-falta-buscar-el-neutro": {
@@ -332,7 +332,7 @@
  "repuesto-npn-en-entrada-pnp": {
   "version": 1,
   "huella": "14a044d55e49a268",
-  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "rodamiento-caja-reductora": {
@@ -344,7 +344,7 @@
  "rodamiento-polea-tensora": {
   "version": 1,
   "huella": "5447a947530e2328",
-  "reviso": "Claude Sonnet 5.6, a ciegas",
+  "reviso": "Claude Sonnet 5.6, a ciegas; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "ronda-modbus-variadores": {
@@ -362,7 +362,7 @@
  "salida-escrita-dos-veces": {
   "version": 1,
   "huella": "2f256c28c785a114",
-  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026",
+  "reviso": "Claude Sonnet, a ciegas y con los dibujos, 24/12/2026; Claude Opus 5.6, al pie de la letra (25/12/2026)",
   "dia": "2026-12-24"
  },
  "sensor-sin-etiqueta": {

@@ -1,27 +1,26 @@
 # Estado
 
-**Al 28/12/2026.** La app está completa y probada en Chrome con pantalla de celular (288, 360 y 412 px). Está publicada en https://emaolmedo08.github.io/entrenamiento/ y ahí se comprobó, también sin internet. Falta instalarla en un celular de verdad.
-
-## Qué anda
-- 72 ejercicios sobre 45 temas en `packs/mecatronica-01.json`: 45 originales y 27 casos hermanos, que llevan la misma regla a otra situación. Todos los resolvió a ciegas una IA y los leyó otra preguntándose qué pasa si se hacen al pie de la letra; las huellas están en `revisiones/`.
-- Repaso por tema: lo que salió mal vuelve igual y lo que salió bien vuelve como caso hermano. En una simulación con práctica diaria, los repasos con un texto ya sabido bajan de la mitad a una cuarta parte en las semanas 3 y 4. Desde la quinta vuelven a ser mayoría: ahí hacen falta temas nuevos.
-- 31 dibujos técnicos en 25 de esos ejercicios. Son datos dentro del pack, no imágenes: [docs/dibujos.md](docs/dibujos.md).
-- Sesión del día, repaso de lo que sale mal, manual por área, progreso con lo primero para repasar, resumen para mandar por WhatsApp, copia para llevar y traer, y sumar ejercicios de otra IA.
-- Uso sin internet, comprobado con el servidor apagado, y llegada de una versión nueva sin perder el avance.
-- Crear ejercicios con otra IA: una que solo vio `docs/para-gemini-crear.md` hizo tres, otra los resolvió a ciegas y los revisó, y entraron por la pantalla «Sumar ejercicios». No se probó con Gemini.
-
-## Qué no se probó
-- Un celular real: instalarla, el teclado, compartir la copia a Drive y que el sistema no borre los datos.
-- Si la dificultad y el largo son los justos. Eso lo dice el uso.
-- Que los mire una persona con años de planta. Hasta ahora los revisaron solo IA. La última lectura al pie de la letra de los 72, con seis lectores nuevos, no encontró ningún error; aun así se completaron tres pasos de seguridad que un caso hermano decía y el otro no. Las anteriores sí habían encontrado pasos de seguridad sin decir: puede quedar alguno.
-- Cambiar la app desde el celular con Antigravity: los pasos de [docs/cambiar-con-ia.md](docs/cambiar-con-ia.md) salen de su guía oficial, no de una prueba.
-
-Desde el 28/12/2026 la app ofrece instalarse con un botón, el enlace se comparte con título e imagen, y el tilde verde de GitHub comprueba que la app abre, se usa y anda sin internet (`pruebas/navegador/abre.mjs`). El botón se probó en Chrome de computadora, no en un celular.
+**Al 28/12/2026.** La app anda y está publicada en https://emaolmedo08.github.io/entrenamiento/. **Falta usarla en un celular de verdad.**
 
 ## Qué sigue
 1. Instalarla y hacer una sesión en modo avión.
-2. A los 3 días de uso y otra vez a las dos semanas, mirar el resumen (Progreso → «Armar un resumen») y, si hace falta más detalle, una copia: cuántas sesiones se hicieron, qué quedó marcado como «Esto está mal» y qué sobró o faltó. Con eso se decide lo que viene. Hasta entonces no conviene sumar más contenido propio. Los 28 temas que siguen, con su fuente, están en [docs/proximos-temas.md](docs/proximos-temas.md).
+2. A los 3 días de uso, y otra vez a las dos semanas, mirar el resumen (Progreso → «Armar un resumen»): cuántas sesiones se hicieron, qué quedó marcado como «Esto está mal» y qué sobró o faltó. Con eso se decide lo que viene. Hasta entonces no conviene sumar contenido propio. Los 28 temas que siguen están en [docs/proximos-temas.md](docs/proximos-temas.md).
 3. Que Ema cree un pack solo desde el celular, con dos chats de Gemini.
+
+## Qué anda
+Comprobado en Chrome con pantalla de celular (288, 360 y 412 px), de día y de noche, sin internet y con el servidor apagado.
+- **72 ejercicios sobre 45 temas:** 45 originales y 27 casos hermanos, que llevan la misma regla a otra situación. A todos los resolvió una IA a ciegas y los leyó otra preguntándose qué pasa si se hacen al pie de la letra. Las huellas están en `revisiones/`.
+- **Repaso por tema:** lo que salió mal vuelve igual; lo que salió bien vuelve como caso hermano. En una simulación con práctica diaria, desde la quinta semana los repasos con un texto ya sabido vuelven a ser mayoría: ahí hacen falta temas nuevos.
+- **31 dibujos técnicos** en 25 ejercicios. Son datos, no imágenes: [docs/dibujos.md](docs/dibujos.md).
+- **Sesión, manual, progreso, resumen y copia.** Una versión nueva llega sin perder el avance.
+- **Puente con M.E.W.A. Lab:** los ejercicios de la parada llevan a la práctica, y Progreso muestra lo hecho con las manos.
+- **Sumar ejercicios de otra IA:** se probó con dos IA que solo vieron los textos de `docs/`. Con Gemini, no.
+
+## Qué no se probó
+- **Un celular real:** instalarla, el teclado, compartir la copia a Drive, que el sistema no borre los datos y si el fondo claro se lee al sol.
+- **Si la dificultad y el largo son los justos.** Eso lo dice el uso.
+- **Que los mire una persona con años de planta.** Hasta ahora los revisaron solo IA. La última lectura no encontró errores; las anteriores sí habían encontrado pasos de seguridad sin decir, y puede quedar alguno.
+- **Cambiar la app con Antigravity:** los pasos de [docs/cambiar-con-ia.md](docs/cambiar-con-ia.md) salen de su guía oficial.
 
 ## Decisiones, para no reabrirlas sin un motivo
 - **Sin conexión, sin cuenta y sin servidor.** El avance vive en el teléfono y se lleva con una copia.

@@ -1,5 +1,6 @@
 // Pantallas de un ejercicio: responder, decidir, comparar y ver el resultado.
 import { calcular, leerCuenta } from "./formula.js";
+import { paraLaMesa, LABORATORIO } from "./laboratorio.js";
 import { PARTES, TIPOS } from "./pack.js";
 import { suma, sortear, valorExacto, numeroBien, decisionCorrecta, textoDecision, evaluarAbierta, evaluarGuardia, accionDe, gastado, puede, repetible, estados, diasEntre } from "./practica.js";
 import { figuras } from "./figura.js";
@@ -34,7 +35,9 @@ export function verEjercicio(ctx) {
 }
 
 const encabezado = ({ c, e, area }) => [h("div", { class: "tipo" }, h("span", {}, `${TIPOS[e.tipo]}, ${c.repaso ? "repaso" : "nuevo"}`), h("span", {}, area(e.area)))];
-const enunciado = ({ c, e }) => [h("p", { class: "enunciado" }, c.vars ? rellenar(e.enunciado, c.vars, e) : e.enunciado), figuras(e, "enunciado", c.vars)];
+/** Separa el caso de lo que se pregunta: la oración con el último «¿» o, si no hay, la última. */
+export function partir(t) { const o = t.trim().split(/(?<=[.?!:])\s+(?=[\p{Lu}¿«])/u), i = o.findLastIndex((x) => x.includes("¿")), n = i < 0 ? o.length - 1 : i; return [o.slice(0, n).join(" "), o.slice(n).join(" ")]; }
+const enunciado = ({ c, e }) => { const [caso, pide] = e.tipo === "escalera" ? [e.enunciado, ""] : partir(e.enunciado), x = (t) => (c.vars ? rellenar(t, c.vars, e) : t); return [caso && h("p", { class: "enunciado" }, x(caso)), figuras(e, "enunciado", c.vars), pide && h("p", { class: "pregunta" }, x(pide))]; };
 // Una medición con número se lee como en el instrumento; lo demás, como nota.
 const lectura = (t) => { const m = /^(\d[\d,.]*) ?(V|A|mA|Ω|bar|°C)\b\.?\s*(.*)$/u.exec(t); return m ? [h("span", { class: "lcd" }, m[1], h("small", {}, m[2])), m[3] && h("span", { class: "tras" }, m[3])] : t; };
 const enlaceMal = (ctx) => boton(ctx.marcada ? "Marcado para revisar" : "Esto está mal", ctx.marcar, "enlace");
@@ -42,7 +45,7 @@ function ayudas(ctx, noSale) {
   const { c, e } = ctx;
   return [c.pista && h("p", { class: "pista aparece" }, c.vars ? rellenar(e.pista, c.vars, e) : e.pista),
     h("div", { class: "enlaces" },
-      !c.pista && e.pista && boton("Ver una pista", () => { c.pista = true; ctx.pintar(true); }, "enlace"),
+      !c.pista && e.pista && boton("Ver una pista", () => { c.pista = true; ctx.pintar(true); }, "enlace", { "data-i": "pista" }),
       noSale && boton("No me sale", noSale, "enlace"), enlaceMal(ctx))];
 }
 /* Contestar y decir qué tan seguro estás es un solo toque. */
@@ -240,6 +243,11 @@ function verResultado(ctx) {
       h("ol", { class: "experto" }, exp.map((id, i) => { const a = accionDe(e, id), ya = c.hechas.includes(id); return h("li", {}, h("span", { class: "n" }, `${i + 1}`), h("span", {}, a.texto), h("span", { class: "h " + (ya ? "t-bien" : "t-medio") }, ya ? "Lo hiciste" : "Te faltó"), h("span", { class: "r" }, a.resultado)); })),
       extra.length > 0 && [h("h2", {}, `Fuera de ese camino: ${suma(extra.map((id) => accionDe(e, id).min))} min`), h("ul", { class: "bitacora" }, extra.map((id) => h("li", {}, h("strong", {}, accionDe(e, id).texto), h("span", {}, `${accionDe(e, id).min} min. ${accionDe(e, id).resultado}`))))]);
   }
-  return { main: [veredicto(ctx), figuras(e, "explicacion", c.vars), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), h("div", { class: "enlaces" }, enlaceMal(ctx))],
+  return { main: [veredicto(ctx), figuras(e, "explicacion", c.vars), cuerpo, h("h2", {}, ctx.teniaRegla ? "La regla, que ya está en tu manual" : "Se suma a tu manual"), h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, ctx.area(e.area))), h("p", { class: "regla" }, e.regla), fuente(e.fuente)), mesa(e), h("div", { class: "enlaces" }, enlaceMal(ctx))],
     footer: boton(ctx.ultimo ? "Terminar la sesión" : "Siguiente", ctx.siguiente) };
+}
+/** Si el ejercicio se puede ver en la mesa, lo ofrece. No corta la sesión: abre el laboratorio aparte. */
+function mesa(e) {
+  const p = paraLaMesa(localStorage, e.id); if (!p) return null;
+  return h("div", { class: "aviso mesa" }, h("p", {}, h("b", {}, "Esto lo podés ver en tu mesa."), " Armalo con un LED, cortá el cable y fijate si para. Si no tenés la placa, en el dibujo."), h("a", { class: "enlace", href: LABORATORIO, target: "_blank", rel: "noopener" }, `Abrir «${p.nombre}» en el laboratorio`));
 }

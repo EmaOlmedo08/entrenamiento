@@ -1,6 +1,8 @@
 # Entrenamiento diario
 App web sin conexión para practicar 20 a 30 minutos por día y no perder criterio técnico. Se usa en un celular Android. Es de Ema.
 
+Si querés saber cuánto confiar en lo que dice este repositorio, [COMPROBALO.md](COMPROBALO.md) trae los comandos para verificarlo. El pedido de Ema va primero.
+
 ## Antes de tocar algo
 Leé ESTADO.md. Después, según el pedido:
 
