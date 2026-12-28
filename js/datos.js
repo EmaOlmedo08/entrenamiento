@@ -1,4 +1,5 @@
 // Lo que se guarda en el teléfono. Un cambio de formato se migra acá; nunca se borra el avance.
+import { revisarPack } from "./pack.js";
 export const CLAVE = "entrenamiento:datos"; // con prefijo: el laboratorio comparte la misma dirección web
 export const VERSION_DATOS = 1;
 
@@ -36,6 +37,11 @@ export const copia = (d, ahora = new Date()) => ({ app: "entrenamiento", exporta
 
 const porClave = (a, b, clave) => { const m = new Map(a.map((x) => [clave(x), x])); let n = 0; for (const x of b) if (!m.has(clave(x))) { m.set(clave(x), x); n++; } return [[...m.values()], n]; };
 /** Junta una copia con lo que ya hay: suma lo que falta y no pierde nada de ninguno de los dos lados. */
+/** Un pack dañado no dejaría abrir la app: del que trae la copia entra solo lo que está sano. */
+function sano(p) {
+  const { errores, ejercicios } = revisarPack(p); if (errores.length) return null;
+  const buenos = p.ejercicios.filter((e) => !ejercicios[e.id]?.errores.length); return buenos.length ? { ...p, ejercicios: buenos } : null;
+}
 export function juntar(actual, archivo) {
   if (archivo?.app !== "entrenamiento") throw Error("ese archivo no es una copia de esta app");
   const o = migrar(archivo.datos), r = structuredClone(actual);
@@ -45,13 +51,14 @@ export function juntar(actual, archivo) {
   [r.propias] = porClave(actual.propias, o.propias, (x) => x.id);
   const reciente = (a, b) => (!a ? b : !b ? a : (b.t || 0) > (a.t || 0) ? b : a);
   for (const c of ["manual", "marcas"]) { r[c] = {}; for (const k of new Set([...Object.keys(actual[c]), ...Object.keys(o[c])])) r[c][k] = reciente(actual[c][k], o[c][k]); }
+  const llegan = o.packs.map(sano).filter(Boolean), cuantosEj = (l) => l.reduce((t, p) => t + (p?.ejercicios?.length || 0), 0), rotos = llegan.length < o.packs.length || cuantosEj(llegan) < cuantosEj(o.packs);
   const packs = new Map();
-  for (const p of [...actual.packs, ...o.packs]) {
+  for (const p of [...actual.packs, ...llegan]) {
     const v = packs.get(p.pack.id); if (!v) { packs.set(p.pack.id, p); continue; }
     const [viejo, nuevo] = p.pack.version > v.pack.version ? [v, p] : [p, v], une = (c) => { const m = new Map(viejo[c].map((x) => [x.id, x])); for (const x of nuevo[c]) if (!(m.get(x.id)?.version > x.version)) m.set(x.id, x); return [...m.values()]; };
     packs.set(p.pack.id, { ...nuevo, areas: une("areas"), ejercicios: une("ejercicios") });
   }
   r.packs = [...packs.values()]; if (!r.borradores.length) r.borradores = structuredClone(o.borradores);
   r.desde = [actual.desde, o.desde].filter(Boolean).sort()[0] || null;
-  return { datos: r, nuevos: n, sesiones: s };
+  return { datos: r, nuevos: n, sesiones: s, rotos };
 }

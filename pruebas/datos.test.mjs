@@ -34,4 +34,9 @@ test("sumar un pack de otra IA: solo quedan los aprobados y no se pierde lo que 
   assert.equal(balance({ p, respuestas: { [a.id]: ok(a) }, revision: { [a.id]: rev[a.id], [b.id]: { veredicto: "bien" } } }).mal.length, 1, "sin resolver no entra");
   const u = unir({ ...p, ejercicios: [b], pack: { ...p.pack, version: 3 } }, p, [a]); assert.deepEqual([u.ejercicios.map((e) => e.id).sort(), u.pack.version], [[a.id, b.id].sort(), 3]);
 });
+test("una copia con ejercicios dañados trae el avance y deja afuera lo dañado", () => {
+  const base = JSON.parse(fs.readFileSync(new URL("../packs/mecatronica-01.json", import.meta.url), "utf8")), ej = base.ejercicios.filter((e) => e.tipo === "opcion" && !e.familia).slice(0, 2), p = (id, ejercicios) => ({ ...base, pack: { ...base.pack, id }, ejercicios });
+  const traer = (packs) => juntar(vacio(), copia({ ...vacio(), intentos: [{ t: 1, key: "a/b" }], packs })), r = traer([p("sano", ej), { pack: { id: "roto" } }, null, p("a-medias", [ej[0], { ...ej[1], opciones: null }])]);
+  assert.deepEqual(r.datos.packs.map((x) => [x.pack.id, x.ejercicios.length]), [["sano", 2], ["a-medias", 1]]); assert.deepEqual([r.nuevos, r.rotos, traer([p("sano", ej)]).rotos], [1, true, false]);
+});
 test("la app está sellada: el celular recibe esta versión", async () => { const { execFileSync } = await import("node:child_process"), { fileURLToPath } = await import("node:url"); execFileSync(process.execPath, [fileURLToPath(new URL("../herramientas/sellar.mjs", import.meta.url)), "--revisar"]); });

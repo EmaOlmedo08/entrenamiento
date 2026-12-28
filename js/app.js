@@ -216,8 +216,8 @@ async function hacerCopia(compartir) {
 }
 async function traerCopia(f) {
   try {
-    const { datos: n, nuevos, sesiones } = juntar(d(), leerJSON(await f.text()));
-    datos.d = { ...n, sesion: d().sesion }; armarCatalogo(); acomodarSesion(); aviso = nuevos || sesiones ? `Listo: se sumaron ${cuantos(nuevos, "ejercicio hecho", "ejercicios hechos")} y ${cuantos(sesiones, "sesión", "sesiones")}.` : "Esa copia no traía nada que no tuvieras.";
+    const { datos: n, nuevos, sesiones, rotos } = juntar(d(), leerJSON(await f.text()));
+    datos.d = { ...n, sesion: d().sesion }; armarCatalogo(); acomodarSesion(); aviso = nuevos || sesiones ? `Listo: se sumaron ${cuantos(nuevos, "ejercicio hecho", "ejercicios hechos")} y ${cuantos(sesiones, "sesión", "sesiones")}.` : "Esa copia no traía nada que no tuvieras."; if (rotos) aviso += " Unos ejercicios sumados venían dañados y quedaron afuera.";
   } catch (x) { aviso = `No se pudo traer la copia: ${x.message}.`; }
   pintar();
 }
