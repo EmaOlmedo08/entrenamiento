@@ -39,7 +39,7 @@ Si dos cambios chocan en `sw.js`, no lo resuelvas a mano: juntá lo demás y vol
 - Nada personal en el repositorio, tampoco en el historial: es o puede ser público. Antes del primer commit mirá `git config user.email`: tiene que ser la dirección `…@users.noreply.github.com` de la cuenta de GitHub que hace el commit, no un correo real. Si no lo es, usá esa dirección solo para ese commit (`git -c user.email=…`).
 
 ## Terminado quiere decir
-`node herramientas/sellar.mjs`, `node --test` y `node pruebas/navegador/uso.mjs` (necesita Chrome y tarda varios minutos) pasan, y ESTADO.md dice qué cambió y qué sigue. Un cambio chico, como un texto, no se anota en ESTADO.md: alcanza con el pull request. Si algo no se pudo probar, se dice.
+`node herramientas/sellar.mjs`, `node --test`, `node pruebas/navegador/abre.mjs` (la que decide el tilde verde) y `node pruebas/navegador/uso.mjs` pasan. Las dos últimas necesitan Chrome, y `uso.mjs` tarda varios minutos: si no podés correrla, decilo, y ESTADO.md dice qué cambió y qué sigue. Un cambio chico, como un texto, no se anota en ESTADO.md: alcanza con el pull request. Si algo no se pudo probar, se dice.
 
 ## Preguntale a Ema antes de
 Cambiar la dirección de la app, borrar contenido o sumar una dependencia.
