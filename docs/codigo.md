@@ -23,6 +23,7 @@ Cada pull request y cada cambio en `main` corren solos `node --test` y `abre.mjs
 - `js/pack.js` y `js/formula.js`: leen y controlan un pack. Las fórmulas tienen su propio intérprete, sin `eval`.
 - `js/control.js` y `js/sumar.js`: comparan con quien resolvió a ciegas.
 - `js/datos.js`: lo guardado en el teléfono, las copias y el cambio de formato.
+- `js/escalera.js`: ejecuta el programa de una «escalera viva» y calcula qué queda en 1. `js/viva.js`: la dibuja y deja tocar sus contactos.
 - `js/app.js` y `js/practicar.js`: las pantallas.
 - `packs/mecatronica-01.json`: los ejercicios. `revisiones/`: la huella de cada uno, aprobado.
 - `sw.js`: la copia sin conexión. La escribe `sellar.mjs`; la lista y la versión no se tocan a mano.

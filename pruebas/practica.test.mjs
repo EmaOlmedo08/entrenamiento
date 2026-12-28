@@ -129,6 +129,8 @@ test("el resumen para mandar cuenta lo que pasó y nada más", () => {
   const x = (key, dia, bien, confianza = "seguro") => ({ key, dia, bien, confianza, texto: "mi respuesta privada" });
   const t = P.resumen({ sesiones: [{ min: 20, parecio: "justa" }, { min: 24, parecio: "dificil" }], intentos: [x("a", "2026-12-25", true), x("b", "2026-12-26", false), { ...x("a", "2026-12-26", true), extra: true }], marcas: [{ key: "b", texto: "falta un dato" }], nombre: (k) => `Ejercicio ${k}`, area: () => "PLC" });
   assert.match(t, /del 25\/12 al 26\/12\nPractiqué 2 días: 2 sesiones terminadas, de unos 22 min\.\nBien: 1 de 2\. Cuando dije «seguro»: 1 de 2\.\nMe resultaron: 1 justa, 1 difícil\./);
+  assert.ok(!t.includes("Escalera")); const viva = P.resumen({ sesiones: [], intentos: [{ ...x("a", "2026-12-25", true), reto: 0 }, { ...x("a", "2026-12-25", true), reto: 2, extra: true }, { ...x("a", "2026-12-25", false), reto: 1, extra: true }], marcas: [], nombre: (k) => k, area: () => "PLC" });
+  assert.match(viva, /Bien: 1 de 1\.[\s\S]*Escalera viva: 1 hecha y 2 situaciones más por mi cuenta\.$/);
   assert.match(t, /- PLC: 1 de 2[\s\S]*- Ejercicio b: falta un dato$/); assert.ok(!t.includes("privada")); assert.equal(P.resumen({ sesiones: [], intentos: [] }), "");
 });
 test("lo primero para repasar: arriba lo que se dio por seguro y no era", () => {

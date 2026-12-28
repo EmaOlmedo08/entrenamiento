@@ -198,7 +198,7 @@ const fecha = (dia) => `${Number(dia.slice(8))}/${Number(dia.slice(5, 7))}`, plu
 /** Texto corto para WhatsApp: cuánto practicó, cómo le fue y qué marcó. No lleva respuestas ni notas del manual. */
 export function resumen({ sesiones, intentos, marcas, nombre, area }) {
   const l = intentos.filter((x) => !x.extra), bien = (x) => x.filter((y) => y.bien).length; if (!l.length) return "";
-  const dias = [...new Set(l.map((x) => x.dia))].sort(), min = suma(sesiones.map((s) => s.min)), seg = l.filter((x) => x.confianza === "seguro"), por = new Map();
+  const dias = [...new Set(l.map((x) => x.dia))].sort(), min = suma(sesiones.map((s) => s.min)), seg = l.filter((x) => x.confianza === "seguro"), por = new Map(), vivas = l.filter((x) => x.reto != null).length, mas = intentos.filter((x) => x.extra && x.reto != null).length;
   for (const x of l) { const a = area(x.key); if (a) por.set(a, [...(por.get(a) || []), x]); }
   const como = [["facil", "fácil"], ["justa", "justa"], ["dificil", "difícil"]].map(([k, t]) => [sesiones.filter((s) => s.parecio === k).length, t]).filter(([n]) => n);
   return [`Mi entrenamiento${dias.length > 1 ? `, del ${fecha(dias[0])} al ${fecha(dias.at(-1))}` : `, ${fecha(dias[0])}`}`,
@@ -206,6 +206,7 @@ export function resumen({ sesiones, intentos, marcas, nombre, area }) {
     `Bien: ${bien(l)} de ${l.length}. Cuando dije «seguro»: ${bien(seg)} de ${seg.length}.`,
     como.length && `Me resultaron: ${como.map(([n, t]) => `${n} ${t}${n > 1 ? (t === "justa" ? "s" : "es") : ""}`).join(", ")}.`,
     "", "Por área:", ...[...por].map(([a, x]) => `- ${a}: ${bien(x)} de ${x.length}`),
+    vivas > 0 && `Escalera viva: ${plural(vivas, "hecha", "hechas")} y ${plural(mas, "situación más", "situaciones más")} por mi cuenta.`,
     ...(marcas.length ? ["", "Marqué que algo está mal en:", ...marcas.map((m) => `- ${nombre(m.key)}${m.texto ? `: ${m.texto}` : ""}`)] : [])].filter((x) => x !== 0 && x !== false).join("\n");
 }
 

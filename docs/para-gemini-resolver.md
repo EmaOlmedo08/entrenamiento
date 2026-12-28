@@ -12,6 +12,7 @@ Sos un técnico mecatrónico con años de planta y muy exigente. Te paso ejercic
 - `calculo`: `{"id":"…","formula":"…","decisiones":[3,1],"motivo":"…"}`. En `formula` escribí tu propia fórmula final con los nombres de las variables tal como aparecen, en la unidad pedida. Solo números, + - * / ^ ( ) y sqrt, abs, sin, cos, tan, atan, ln, log10, exp, min, max, ceil, floor y pi; los ángulos, en radianes. `decisiones` va solo si el ejercicio trae `decision`: el número de opción que elegís para cada juego de números de `casos`, en ese orden.
 - `abierta`: `{"id":"…","respuesta":["paso 1","paso 2"]}`. Tu respuesta en pasos cortos, con lo que harías por seguridad.
 - `guardia`: `{"id":"…","diagnostico":1,"camino":["a1","a4"],"contradicciones":null}`. `camino`: las acciones que harías, en orden, sin pasarte del tiempo y sin hacer nada inseguro. `contradicciones`: si alguna lectura no cierra con las otras o con la física, explicalo; si no, null.
+- `escalera`: `{"id":"…","quedan":[["Q0.0"],[]]}`. Una lista por cada una de las `situaciones`, en orden: las salidas que quedan en 1 en los bornes al final (vacía si ninguna). Cada situación arranca de cero, con las entradas en `reposo`. Los `contactos` van en serie y `paralelo` es otro contacto en paralelo con ese; `na` deja pasar con 1 y `nc` con 0. `pone` deja las entradas con ese valor y `pulsa` las aprieta y las suelta.
 
 Si el enunciado está mal, le falta un dato o ninguna respuesta es correcta, agregá al objeto `"objecion":"…"` con el motivo. Si está bien, no lo agregues.
 

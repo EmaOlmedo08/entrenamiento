@@ -30,7 +30,7 @@ Contestá **solo con un JSON**, sin texto antes ni después. Si no te digo cuán
 Áreas que ya existen: `control` (PLC y automatización), `electricidad` (Instalaciones y máquinas eléctricas), `mecanica` (Mecánica), `neumatica-hidraulica` (Neumática e hidráulica), `instrumentacion` (Instrumentación). Declarar en `areas` las que uses. Los `id` van en minúsculas, sin tildes, con guiones, y no se repiten.
 
 ## Lo que llevan todos
-`id`, `version` (1), `tipo` (`opcion`, `calculo`, `abierta` o `guardia`), `titulo` (hasta 70 letras), `area`, `nivel` (1 fácil, 2 medio, 3 difícil), `minutos` (opción 3, cálculo 5, abierta 8, guardia 10), `enunciado` (hasta 80 palabras), `regla` (hasta 260 letras) y `fuente`: `{ "texto": "…", "url": "https://…", "cotejada": "2026-12-24" }`; `url` y `cotejada` solo si la abriste. Sin `delicado` alcanza con `texto`: de qué principio o práctica sale.
+`id`, `version` (1), `tipo` (`opcion`, `calculo`, `abierta`, `guardia` o `escalera`), `titulo` (hasta 70 letras), `area`, `nivel` (1 fácil, 2 medio, 3 difícil), `minutos` (opción 3, cálculo 5, abierta 8, guardia 10), `enunciado` (hasta 80 palabras), `regla` (hasta 260 letras) y `fuente`: `{ "texto": "…", "url": "https://…", "cotejada": "2026-12-24" }`; `url` y `cotejada` solo si la abriste. Sin `delicado` alcanza con `texto`: de qué principio o práctica sale.
 Opcionales: `pista`, `etiquetas` (lista de palabras) y `delicado` (lista con `"seguridad"`, `"norma"` o `"fabricante"`; obliga a poner `url` y `cotejada`).
 
 ## Opción múltiple
@@ -110,3 +110,13 @@ Un caso de falla con tiempo limitado. Cada acción gasta minutos y devuelve una 
 Antes de contestar, resolvé cada ejercicio de nuevo como si no conocieras la respuesta. Si te da distinto, corregilo.
 
 **El tema:** 
+
+## Escalera viva
+Un programa de PLC en contactos que la persona predice, toca y ve correr. El pack lleva `"formato": 4`.
+```json
+"entradas": [ { "dir": "I0.0", "nombre": "Marcha", "reposo": false }, { "dir": "I0.1", "nombre": "Parada", "reposo": true } ],
+"salidas": [ { "dir": "Q0.0", "nombre": "Bomba" } ],
+"programa": [ { "nota": "1. Arranque con retención", "contactos": [ { "tipo": "na", "de": "I0.0", "paralelo": { "tipo": "na", "de": "Q0.0" } }, { "tipo": "na", "de": "I0.1" } ], "bobina": "Q0.0" } ],
+"retos": [ { "pasos": [ { "que": "Apretás Marcha", "pone": { "I0.0": true } }, { "que": "Soltás Marcha", "pone": { "I0.0": false } } ], "porque": "…" } ]
+```
+Hasta 4 renglones de hasta 3 contactos en serie, nombres de hasta 10 letras y de 3 a 8 situaciones. `reposo` es lo que vale la entrada sin tocarla. `pone` deja las entradas con ese valor y `pulsa` (`["I0.0"]`) las aprieta y las suelta. No escribas la respuesta: la calcula la app ejecutando el programa. Si alguna situación depende del orden de los renglones, el enunciado dice cómo los resuelve ese PLC. Una salida en 1 es una orden, no la prueba de que la máquina se mueve: no escribas que un piloto avisa que algo está detenido o es seguro.
