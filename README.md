@@ -17,8 +17,6 @@ Una sesión de unos 25 minutos por día para no perder criterio técnico en meca
 
 Tu avance queda solo en ese teléfono. Guardá una copia de vez en cuando desde Progreso.
 
-¿Da error 404? Falta prender la página, una sola vez: [entrá acá](https://github.com/EmaOlmedo08/entrenamiento/settings/pages#pages-source-label) desde Chrome con tu cuenta abierta, tocá «None», elegí *main* y tocá «Save». Tarda unos minutos.
-
 ## ¿Qué querés hacer?
 | | |
 |---|---|

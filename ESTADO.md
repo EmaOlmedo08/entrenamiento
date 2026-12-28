@@ -1,6 +1,6 @@
 # Estado
 
-**Al 26/12/2026.** La app está completa y probada en Chrome con pantalla de celular (288, 360 y 412 px). Ya está en GitHub; falta activar la página (Settings → Pages) e instalarla en un celular de verdad.
+**Al 28/12/2026.** La app está completa y probada en Chrome con pantalla de celular (288, 360 y 412 px). Está publicada en https://emaolmedo08.github.io/entrenamiento/ y ahí se comprobó, también sin internet. Falta instalarla en un celular de verdad.
 
 ## Qué anda
 - 72 ejercicios sobre 45 temas en `packs/mecatronica-01.json`: 45 originales y 27 casos hermanos, que llevan la misma regla a otra situación. Todos los resolvió a ciegas una IA y los leyó otra preguntándose qué pasa si se hacen al pie de la letra; las huellas están en `revisiones/`.
@@ -17,7 +17,7 @@
 - Cambiar la app desde el celular con Antigravity: los pasos de [docs/cambiar-con-ia.md](docs/cambiar-con-ia.md) salen de su guía oficial, no de una prueba.
 
 ## Qué sigue
-1. Activar la página, instalarla y hacer una sesión en modo avión.
+1. Instalarla y hacer una sesión en modo avión.
 2. A los 3 días de uso y otra vez a las dos semanas, mirar el resumen (Progreso → «Armar un resumen») y, si hace falta más detalle, una copia: cuántas sesiones se hicieron, qué quedó marcado como «Esto está mal» y qué sobró o faltó. Con eso se decide lo que viene. Hasta entonces no conviene sumar más contenido propio. Los 28 temas que siguen, con su fuente, están en [docs/proximos-temas.md](docs/proximos-temas.md).
 3. Que Ema cree un pack solo desde el celular, con dos chats de Gemini.
 
