@@ -3,6 +3,7 @@ import { Datos, copia, juntar, vacio } from "./datos.js";
 import { armarSesion, completar, diaDe, diaSemana, diasEntre, elegirCasos, estados, paraRepasar, racha, resumen, sumarDias } from "./practica.js";
 import { TIPOS, leerJSON } from "./pack.js";
 import { h, boton, cuantos, sinTilde, abrirHoja, cerrarHoja, copiarTexto, bajarArchivo } from "./base.js";
+import { avisoInstalar, cuidarInstalacion } from "./instalar.js";
 import { abrir, verEjercicio, fuente } from "./practicar.js";
 import { verSumar } from "./sumar.js";
 
@@ -58,7 +59,7 @@ function verHoy() {
   const fechaLarga = h("p", { class: "suave" }, `${DIAS[diaSemana(dia)]} ${Number(dia.slice(8))} de ${MESES[Number(dia.slice(5, 7)) - 1]}`);
   const cuenta = h("div", { class: "racha chico suave" }, h("span", {}, r.dias ? `${cuantos(r.dias, "día seguido", "días seguidos")}${r.comodines ? `, podés faltar ${r.comodines}` : ""}` : d().intentos.length ? "Hoy arranca de nuevo la cuenta" : "Hoy arranca la cuenta de días"),
     h("span", { class: "dias", role: "img", "aria-label": "Los últimos siete días" }, [6, 5, 4, 3, 2, 1, 0].map((n) => { const m = r.marca[sumarDias(dia, -n)]; return h("i", { class: n ? { hecho: "", comodin: "comodin" }[m] ?? "nada" : m === "hecho" ? "hoy-si" : "hoy-no" }); })));
-  const avisos = [nuevaVersion && h("div", { class: "aviso" }, h("span", {}, "Hay una versión nueva de la app."), boton("Actualizar", actualizar, "enlace")),
+  const avisos = [avisoInstalar(), nuevaVersion && h("div", { class: "aviso" }, h("span", {}, "Hay una versión nueva de la app."), boton("Actualizar", actualizar, "enlace")),
     sinCopia >= 7 && h("div", { class: "aviso" }, h("span", {}, d().ultimaCopia ? `Hace ${sinCopia} días que no guardás una copia.` : "Todavía no guardaste ninguna copia de tu avance."), boton("Hacerla ahora", hacerCopia, "enlace"))];
   if (hecho && !s) return { main: h("div", { class: "hoy" }, fechaLarga, h("div", { class: "listo" }, h("i", { class: "piloto", "aria-hidden": "true" }), h("h1", {}, "Por hoy cumpliste")), avisos, loDeHoy(dia), cuenta, items.length > 0 && h("div", { class: "alpie" }, boton("Hacer otra sesión", empezar, "boton sec"))) };
   return { main: h("div", { class: "hoy" },
@@ -233,6 +234,7 @@ async function sinConexion() {
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) datos.guardar(); else if (vista === "hoy") { acomodarSesion(); pintar(true); } });
 
+cuidarInstalacion("entrenamiento", "Entrenamiento", () => { if (vista === "hoy" && catalogo.size) pintar(true); });
 try {
   base = await Promise.all(PACKS.map(async (p) => { const r = await fetch(p); if (!r.ok) throw Error(`no se pudo abrir ${p}`); return r.json(); }));
   armarCatalogo(); acomodarSesion(); mostrar(location.hash.slice(1)); if (d().intentos.length) cuidar().then(() => vista === "progreso" && pintar(true));

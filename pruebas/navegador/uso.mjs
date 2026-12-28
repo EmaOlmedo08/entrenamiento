@@ -48,7 +48,7 @@ const PARTES = {
   },
   // Del viernes al martes: el fin de semana trae un caso de guardia y lo que se falló vuelve.
   async semana(u) {
-    u.c.reloj = ((5 - new Date().getDay() + 7) % 7) * DIA; let t = await u.sinServidor(await u.abrir());
+    u.c.reloj = ((5 - new Date(Date.now() - 3 * 3600e3).getDay() + 7) % 7) * DIA; /* hasta las 3 de la mañana sigue siendo el día anterior */ let t = await u.sinServidor(await u.abrir());
     for (const dia of ["viernes", "sábado", "domingo", "lunes", "martes"]) {
       assert.match((await t.texto()).toLowerCase(), new RegExp(dia)); const finde = /sábado|domingo/.test(dia), antes = [...u.vistos]; u.vistos.delete("guardia");
       if (finde) assert.match(await t.texto(), /Modo Guardia/); await t.tocar("Empezar"); await u.sesion(t, (i) => i !== 1); if (finde) assert(u.vistos.has("guardia"), `${dia} sin caso de guardia`); if (antes.includes("guardia")) u.vistos.add("guardia");

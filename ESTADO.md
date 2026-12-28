@@ -16,6 +16,8 @@
 - Que los mire una persona con años de planta. Hasta ahora los revisaron solo IA. La última lectura al pie de la letra de los 72, con seis lectores nuevos, no encontró ningún error; aun así se completaron tres pasos de seguridad que un caso hermano decía y el otro no. Las anteriores sí habían encontrado pasos de seguridad sin decir: puede quedar alguno.
 - Cambiar la app desde el celular con Antigravity: los pasos de [docs/cambiar-con-ia.md](docs/cambiar-con-ia.md) salen de su guía oficial, no de una prueba.
 
+Desde el 28/12/2026 la app ofrece instalarse con un botón, el enlace se comparte con título e imagen, y el tilde verde de GitHub comprueba que la app abre, se usa y anda sin internet (`pruebas/navegador/abre.mjs`). El botón se probó en Chrome de computadora, no en un celular.
+
 ## Qué sigue
 1. Instalarla y hacer una sesión en modo avión.
 2. A los 3 días de uso y otra vez a las dos semanas, mirar el resumen (Progreso → «Armar un resumen») y, si hace falta más detalle, una copia: cuántas sesiones se hicieron, qué quedó marcado como «Esto está mal» y qué sobró o faltó. Con eso se decide lo que viene. Hasta entonces no conviene sumar más contenido propio. Los 28 temas que siguen, con su fuente, están en [docs/proximos-temas.md](docs/proximos-temas.md).

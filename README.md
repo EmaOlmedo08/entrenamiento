@@ -13,7 +13,7 @@ Una sesión de unos 25 minutos por día para no perder criterio técnico en meca
 
 ## Instalarla
 1. Abrí [la app](https://emaolmedo08.github.io/entrenamiento/) en Chrome, con internet.
-2. Tocá los tres puntitos de Chrome → «Agregar a la pantalla principal» → «Instalar».
+2. Tocá «Instalar», en la primera pantalla. Si Chrome todavía no lo ofrece, la app te muestra cómo hacerlo.
 
 Tu avance queda solo en ese teléfono. Guardá una copia de vez en cuando desde Progreso.
 
