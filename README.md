@@ -9,6 +9,7 @@ Una sesión de unos 25 minutos por día para no perder criterio técnico en meca
 ![La sesión del día, un caso de Modo Guardia y un ejercicio resuelto](docs/portada.png)
 
 - **72 ejercicios** de PLC, electricidad, instrumentación, mecánica, neumática e hidráulica.
+- **3 escaleras vivas:** un programa de PLC que se toca. Decís qué va a quedar prendido y lo comprobás.
 - **Lo que te sale mal vuelve** a los pocos días, hasta que quede firme.
 - **Modo Guardia** los fines de semana: una falla, tiempo limitado, y decidís qué medir primero.
 - **Con las manos:** la regla de la parada se puede armar y romper en [M.E.W.A. Lab](https://emaolmedo08.github.io/laboratorio/).

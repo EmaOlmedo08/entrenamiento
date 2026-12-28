@@ -10,6 +10,7 @@
 ## Qué anda
 Comprobado en Chrome con pantalla de celular (288, 360 y 412 px), de día y de noche, sin internet y con el servidor apagado.
 - **72 ejercicios sobre 45 temas:** 45 originales y 27 casos hermanos, que llevan la misma regla a otra situación. A todos los resolvió una IA a ciegas y los leyó otra preguntándose qué pasa si se hacen al pie de la letra. Las huellas están en `revisiones/`.
+- **3 escaleras vivas** (`packs/escalera-01.json`), a prueba: programas de PLC que se tocan, con 15 situaciones resueltas a ciegas por una IA. Si gustan, se hacen más; si no, se sacan.
 - **Repaso por tema:** lo que salió mal vuelve igual; lo que salió bien vuelve como caso hermano. En una simulación con práctica diaria, desde la quinta semana los repasos con un texto ya sabido vuelven a ser mayoría: ahí hacen falta temas nuevos.
 - **31 dibujos técnicos** en 25 ejercicios. Son datos, no imágenes: [docs/dibujos.md](docs/dibujos.md).
 - **Sesión, manual, progreso, resumen y copia.** Una versión nueva llega sin perder el avance.
