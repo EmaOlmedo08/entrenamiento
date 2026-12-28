@@ -7,7 +7,7 @@ import { avisoInstalar, cuidarInstalacion } from "./instalar.js";
 import { abrir, verEjercicio, fuente } from "./practicar.js";
 import { verSumar } from "./sumar.js";
 
-const PACKS = ["packs/mecatronica-01.json"]; // los que vienen con la app
+const PACKS = ["packs/mecatronica-01.json", "packs/escalera-01.json"]; // los que vienen con la app
 const app = document.getElementById("app");
 const datos = new Datos(localStorage), d = () => datos.d;
 let base = [], catalogo = new Map(), areas = new Map(), rotacion = {}, vista = "hoy", busca = "", nuevaVersion = null, aviso = "", protegido = null;
@@ -101,12 +101,13 @@ function verPractica() {
       const x = { t: Date.now(), dia: hoy(), key: c.key, version: e.version, tipo: e.tipo, bien: r.bien, confianza: c.confianza, seg: Math.round((Date.now() - c.t0) / 1000) };
       if (c.pista) x.pista = true; if (c.extra) x.extra = true; if (r.puntos != null) x.puntos = r.puntos; if (e.tipo === "guardia") { x.acerto = r.acerto; x.camino = c.hechas; }
       if (e.tipo === "calculo") { x.valor = c.valor; x.vars = c.vars; }
+      if (e.tipo === "escalera") x.reto = c.reto;
       if (c.texto) x.texto = c.texto;
       d().intentos.push(x); if (!c.extra) s.res[s.i] = { key: c.key, bien: r.bien, acerto: r.acerto, confianza: c.confianza, nueva: !c.teniaRegla };
       if (!c.teniaRegla) d().manual[fam(c.key)] = { t: Date.now(), dia: hoy() };
       pintar();
     },
-    marcar: () => marcar(c.key), repetir: () => { s.cur = { ...abrir(s.items[s.i], e, c.vars), extra: true }; pintar(); },
+    marcar: () => marcar(c.key), repetir: () => { s.cur = { ...abrir(s.items[s.i], e, c.vars ?? c.reto), extra: true }; pintar(); },
     siguiente: () => { s.i++; saltear(s); pintar(); } });
   return { ...v, header: [h("div", { class: "barra" }, boton("Salir", () => ir("hoy"), "salir"), h("div", { class: "pasos", "aria-hidden": "true" }, s.items.map((_, i) => h("i", { class: i < s.i ? "ya" : i === s.i ? "act" : "" }))), h("span", { class: "num suave" }, `${s.i + 1} de ${s.items.length}`)), v.header] };
 }

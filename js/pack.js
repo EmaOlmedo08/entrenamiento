@@ -3,15 +3,17 @@
 import { calcular, valoresDe } from "./formula.js";
 import { valorExacto, decisionCorrecta, evaluarGuardia, evaluarAbierta, puede, gastado, suma } from "./practica.js";
 import { revisarFiguras } from "./figura.js";
+import { revisarEscalera } from "./escalera.js";
 
-export const FORMATO = 3; // el 2 suma los dibujos y el 3, los casos hermanos; los packs anteriores siguen entrando
-export const TIPOS = { opcion: "Opción múltiple", calculo: "Cálculo", abierta: "Pregunta abierta", guardia: "Modo Guardia" };
+export const FORMATO = 4; // el 2 suma los dibujos; el 3, los casos hermanos, y el 4, la escalera viva; los packs anteriores siguen entrando
+export const TIPOS = { opcion: "Opción múltiple", calculo: "Cálculo", abierta: "Pregunta abierta", guardia: "Modo Guardia", escalera: "Escalera viva" };
 export const DELICADO = ["seguridad", "norma", "fabricante"];
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COMUNES = ["id", "version", "tipo", "titulo", "area", "nivel", "minutos", "enunciado", "regla", "fuente"];
 const CAMPOS = {
   opcion: ["opciones"], calculo: ["variables", "formula", "unidad", "tolerancia_pct", "resultado_min", "resultado_max", "resolucion"],
   abierta: ["rubrica", "modelo", "aprueba"], guardia: ["presupuesto_min", "acciones", "diagnosticos", "camino_experto", "prueba"],
+  escalera: ["entradas", "salidas", "programa", "retos"],
 };
 const OPCIONALES = ["familia", "pista", "etiquetas", "delicado", "decision", "estados_iniciales", "dibujos"];
 const palabras = (s) => String(s).trim().split(/\s+/).length;
@@ -145,6 +147,7 @@ export function revisar(e, areas) {
         if (!evaluarAbierta(e, r.map((_, i) => i)).bien) mal("cumpliendo toda la rúbrica no se aprueba");
       }
     }
+    if (e.tipo === "escalera") revisarEscalera(e, mal);
     if (e.tipo === "guardia") { una(e.diagnosticos, "diagnósticos"); revisarGuardia(e, mal, avisa); }
   } catch (x) { mal(`no se pudo revisar: ${x.message}`); }
   return { errores, avisos };
@@ -154,7 +157,7 @@ export function revisar(e, areas) {
 export function revisarPack(p) {
   const errores = [], ejercicios = {};
   if (!p || typeof p !== "object" || Array.isArray(p)) return { errores: ["no es un pack"], ejercicios };
-  if (![1, 2, FORMATO].includes(p.formato)) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : 'falta "formato": 1'], ejercicios };
+  if (![1, 2, 3, FORMATO].includes(p.formato)) return { errores: [p.formato > FORMATO ? "el pack es de una versión más nueva de la app" : 'falta "formato": 1'], ejercicios };
   if (!ID.test(p.pack?.id || "")) errores.push("pack.id va en minúsculas, con números y guiones");
   if (!Number.isInteger(p.pack?.version) || p.pack.version < 1) errores.push("pack.version es un entero desde 1");
   if (!texto(p.pack?.titulo, 80)) errores.push("falta pack.titulo");
@@ -167,6 +170,7 @@ export function revisarPack(p) {
     const id = typeof e?.id === "string" ? e.id : `número ${i + 1}`;
     if (Object.hasOwn(ejercicios, id)) errores.push(`el id ${id} está repetido`);
     ejercicios[id] = revisar(e, areas); if (e?.dibujos && p.formato < 2) ejercicios[id].errores.push('un pack con dibujos lleva "formato": 2');
+    if (e?.tipo === "escalera" && p.formato < 4) ejercicios[id].errores.push('un pack con escaleras vivas lleva "formato": 4');
   });
   // Un hermano solo tiene sentido al lado de su original: comparten el tema, el área y la regla, palabra por palabra.
   for (const e of p.ejercicios.filter((x) => x?.familia !== undefined)) {

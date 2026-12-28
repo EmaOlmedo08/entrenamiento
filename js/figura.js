@@ -6,6 +6,7 @@ const s = (t, a, ...h) => { const e = document.createElementNS(N, t); for (const
 const L = (d, c = "") => s("path", { d, class: "l " + c }), T = (x, y, t, c = "", a = "middle") => s("text", { x, y, class: c, "text-anchor": a }, String(t)), R = (x, y, width, height, c, rx = 5) => s("rect", { x, y, width, height, rx, class: c });
 const coma = (n) => String(n).replace(".", ","), entero = (n) => coma(Math.round(n));
 const marco = (alto, alt, ...h) => { const f = document.createElement("figure"); f.className = "figura"; f.append(s("svg", { viewBox: `0 0 328 ${alto}`, role: "img", "aria-label": alt }, h)); return f; };
+export { s, L, T }; // los usa también js/viva.js
 const pasa = (k) => (k.tipo === "nc" ? !k.vale : !!k.vale);
 
 /* Programa en contactos, como se ve en línea: lo verde está cumplido. */

@@ -1,0 +1,569 @@
+{
+ "formato": 4,
+ "pack": {
+  "id": "escalera-01",
+  "version": 1,
+  "titulo": "Escalera viva, piloto"
+ },
+ "areas": [
+  {
+   "id": "control",
+   "nombre": "PLC y automatización"
+  }
+ ],
+ "ejercicios": [
+  {
+   "id": "viva-marcha-y-parada",
+   "version": 1,
+   "tipo": "escalera",
+   "titulo": "Marcha, parada y un cable cortado",
+   "area": "control",
+   "nivel": 1,
+   "minutos": 4,
+   "enunciado": "El arranque de una bomba, visto en línea. Marcha es un pulsador normalmente abierto. Parada es un pulsador normalmente cerrado: sin tocarla, su entrada vale 1. El piloto «Detenida» avisa que la bomba no está andando.",
+   "entradas": [
+    {
+     "dir": "I0.0",
+     "nombre": "Marcha",
+     "reposo": false
+    },
+    {
+     "dir": "I0.1",
+     "nombre": "Parada",
+     "reposo": true
+    }
+   ],
+   "salidas": [
+    {
+     "dir": "Q0.0",
+     "nombre": "Bomba"
+    },
+    {
+     "dir": "Q0.1",
+     "nombre": "Detenida"
+    }
+   ],
+   "programa": [
+    {
+     "nota": "1. Arranque con retención",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "I0.0",
+       "paralelo": {
+        "tipo": "na",
+        "de": "Q0.0"
+       }
+      },
+      {
+       "tipo": "na",
+       "de": "I0.1"
+      }
+     ],
+     "bobina": "Q0.0"
+    },
+    {
+     "nota": "2. Piloto",
+     "contactos": [
+      {
+       "tipo": "nc",
+       "de": "Q0.0"
+      }
+     ],
+     "bobina": "Q0.1"
+    }
+   ],
+   "retos": [
+    {
+     "pasos": [
+      {
+       "que": "Apretás Marcha",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Soltás Marcha",
+       "pone": {
+        "I0.0": false
+       }
+      }
+     ],
+     "porque": "Al soltar Marcha, el contacto de la propia bomba, en paralelo, mantiene el camino. Con la bomba en 1, el contacto cerrado del renglón 2 no deja pasar y el piloto se apaga."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás Marcha",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Soltás Marcha",
+       "pone": {
+        "I0.0": false
+       }
+      },
+      {
+       "que": "Apretás Parada",
+       "pone": {
+        "I0.1": false
+       }
+      },
+      {
+       "que": "Soltás Parada",
+       "pone": {
+        "I0.1": true
+       }
+      }
+     ],
+     "porque": "Apretar Parada pone su entrada en 0 y corta el renglón 1. Al soltarla vuelve a 1, pero la retención ya cayó: para arrancar de nuevo hace falta Marcha."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás Marcha",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Soltás Marcha",
+       "pone": {
+        "I0.0": false
+       }
+      },
+      {
+       "que": "Se corta el cable de Parada",
+       "pone": {
+        "I0.1": false
+       }
+      }
+     ],
+     "porque": "Para el PLC, un cable cortado es lo mismo que Parada apretada: la entrada cae a 0 y la bomba se detiene. Por eso la parada se cablea cerrada."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás Marcha",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Apretás Parada",
+       "pone": {
+        "I0.1": false
+       }
+      },
+      {
+       "que": "Soltás Parada",
+       "pone": {
+        "I0.1": true
+       }
+      }
+     ],
+     "porque": "Mientras las dos están apretadas manda Parada, porque está en serie con los dos caminos. Pero al soltarla con Marcha todavía apretada, el renglón 1 se cumple otra vez y la bomba arranca."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Se corta el cable de Parada",
+       "pone": {
+        "I0.1": false
+       }
+      },
+      {
+       "que": "Apretás Marcha",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Soltás Marcha",
+       "pone": {
+        "I0.0": false
+       }
+      }
+     ],
+     "porque": "Con el cable cortado la entrada de Parada vale 0 y la bomba no llega a arrancar. La falla se nota enseguida y deja la máquina detenida."
+    }
+   ],
+   "pista": "Seguí el renglón 1 de izquierda a derecha después de cada paso: ¿queda algún camino completo hasta la bobina?",
+   "regla": "El contacto del programa pregunta cuánto vale la entrada, no cómo es el pulsador. Una parada cableada cerrada vale 1 en reposo: va con contacto abierto, y un cable cortado detiene la máquina.",
+   "fuente": {
+    "texto": "Lógica de contactos: sale de seguir el valor de cada dirección. Que la parada abra el circuito al accionarla: INSST (España), NTP 86, de 1984, orientativa.",
+    "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/3-serie-ntp-numeros-086-a-120-ano-1984/ntp-86-dispositivos-de-parada-de-emergencia",
+    "cotejada": "2026-12-24"
+   },
+   "delicado": [
+    "seguridad"
+   ]
+  },
+  {
+   "id": "viva-bomba-dos-modos",
+   "version": 1,
+   "tipo": "escalera",
+   "titulo": "Una bomba, dos modos y un piloto",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 4,
+   "enunciado": "Una bomba con dos llaves independientes, Manual y Auto. En automático arranca cuando el flotante Nivel da 1. El programa se amplió hace poco. Este PLC resuelve los renglones de arriba abajo y recién al final de cada ciclo pasa las salidas a los bornes.",
+   "entradas": [
+    {
+     "dir": "I0.0",
+     "nombre": "Manual",
+     "reposo": false
+    },
+    {
+     "dir": "I0.1",
+     "nombre": "Auto",
+     "reposo": false
+    },
+    {
+     "dir": "I0.2",
+     "nombre": "Nivel",
+     "reposo": false
+    }
+   ],
+   "salidas": [
+    {
+     "dir": "Q0.0",
+     "nombre": "Bomba"
+    },
+    {
+     "dir": "Q0.1",
+     "nombre": "Piloto"
+    }
+   ],
+   "programa": [
+    {
+     "nota": "1. Bomba en manual",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "I0.0"
+      }
+     ],
+     "bobina": "Q0.0"
+    },
+    {
+     "nota": "2. Piloto de bomba en marcha",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "Q0.0"
+      }
+     ],
+     "bobina": "Q0.1"
+    },
+    {
+     "nota": "3. Bomba en automático",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "I0.1"
+      },
+      {
+       "tipo": "na",
+       "de": "I0.2"
+      }
+     ],
+     "bobina": "Q0.0"
+    }
+   ],
+   "retos": [
+    {
+     "pasos": [
+      {
+       "que": "Ponés Manual",
+       "pone": {
+        "I0.0": true
+       }
+      }
+     ],
+     "porque": "El renglón 1 pone la bomba en 1 y el piloto la lee ahí. El renglón 3 no se cumple y la vuelve a 0 en el mismo ciclo. La bomba no arranca, aunque el piloto diga que sí."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Ponés Auto",
+       "pone": {
+        "I0.1": true
+       }
+      },
+      {
+       "que": "Nivel pasa a 1",
+       "pone": {
+        "I0.2": true
+       }
+      }
+     ],
+     "porque": "El renglón 1 deja la bomba en 0 y eso lee el piloto. Después el 3 la pone en 1: la bomba anda con el piloto apagado."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Ponés Manual",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Ponés Auto",
+       "pone": {
+        "I0.1": true
+       }
+      },
+      {
+       "que": "Nivel pasa a 1",
+       "pone": {
+        "I0.2": true
+       }
+      }
+     ],
+     "porque": "Los dos renglones que escriben la bomba se cumplen, así que vale 1 en todo el ciclo. Es la única situación donde bomba y piloto coinciden prendidos, y puede esconder el error en una prueba."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Ponés Auto",
+       "pone": {
+        "I0.1": true
+       }
+      }
+     ],
+     "porque": "Sin Nivel, el renglón 3 no se cumple, y el 1 tampoco porque Manual está en 0. No queda nada en 1."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Ponés Manual",
+       "pone": {
+        "I0.0": true
+       }
+      },
+      {
+       "que": "Ponés Auto",
+       "pone": {
+        "I0.1": true
+       }
+      },
+      {
+       "que": "Nivel pasa a 1",
+       "pone": {
+        "I0.2": true
+       }
+      },
+      {
+       "que": "Nivel vuelve a 0",
+       "pone": {
+        "I0.2": false
+       }
+      }
+     ],
+     "porque": "Al caer Nivel, el renglón 3 escribe un 0 encima del 1 que puso Manual. La bomba se detiene y el piloto, que lee antes, sigue prendido."
+    }
+   ],
+   "pista": "Anotá cuánto vale Q0.0 después de cada renglón, en orden. No es lo mismo en el 2 que al final.",
+   "regla": "Una salida con bobina común se escribe en un solo lugar del programa: si aparece en dos, a los bornes llega lo que escribió la última. Lo que la lee en el medio ve otro valor.",
+   "fuente": {
+    "texto": "Ayuda en línea de CODESYS, regla SA0004: si una salida se escribe en más de un lugar no queda claro cuál vale; recomienda calcular en variables auxiliares y asignarla una sola vez. El valor en cada renglón sale de seguir el ciclo.",
+    "url": "https://content.helpme-codesys.com/en/CODESYS%20Static%20Analysis/_san_rule_sa0004.html",
+    "cotejada": "2026-12-24"
+   },
+   "delicado": [
+    "fabricante"
+   ]
+  },
+  {
+   "id": "viva-adelante-y-atras",
+   "version": 1,
+   "tipo": "escalera",
+   "titulo": "Adelante, atrás y las dos a la vez",
+   "area": "control",
+   "nivel": 2,
+   "minutos": 4,
+   "enunciado": "Un motor que gira en los dos sentidos: KM1 es adelante y KM2, atrás. Las tres entradas son pulsadores. Parada está cableada cerrada: sin tocarla, su entrada vale 1. Los contactores tienen además su enclavamiento eléctrico, que acá no se dibuja.",
+   "entradas": [
+    {
+     "dir": "I0.0",
+     "nombre": "Adelante",
+     "reposo": false
+    },
+    {
+     "dir": "I0.1",
+     "nombre": "Atrás",
+     "reposo": false
+    },
+    {
+     "dir": "I0.2",
+     "nombre": "Parada",
+     "reposo": true
+    }
+   ],
+   "salidas": [
+    {
+     "dir": "Q0.0",
+     "nombre": "KM1"
+    },
+    {
+     "dir": "Q0.1",
+     "nombre": "KM2"
+    }
+   ],
+   "programa": [
+    {
+     "nota": "1. Adelante",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "I0.0",
+       "paralelo": {
+        "tipo": "na",
+        "de": "Q0.0"
+       }
+      },
+      {
+       "tipo": "na",
+       "de": "I0.2"
+      },
+      {
+       "tipo": "nc",
+       "de": "Q0.1"
+      }
+     ],
+     "bobina": "Q0.0"
+    },
+    {
+     "nota": "2. Atrás",
+     "contactos": [
+      {
+       "tipo": "na",
+       "de": "I0.1",
+       "paralelo": {
+        "tipo": "na",
+        "de": "Q0.1"
+       }
+      },
+      {
+       "tipo": "na",
+       "de": "I0.2"
+      },
+      {
+       "tipo": "nc",
+       "de": "Q0.0"
+      }
+     ],
+     "bobina": "Q0.1"
+    }
+   ],
+   "retos": [
+    {
+     "pasos": [
+      {
+       "que": "Apretás y soltás Adelante",
+       "pulsa": [
+        "I0.0"
+       ]
+      },
+      {
+       "que": "Apretás y soltás Atrás",
+       "pulsa": [
+        "I0.1"
+       ]
+      }
+     ],
+     "porque": "Con KM1 en 1, su contacto cerrado en el renglón 2 no deja pasar: la orden de Atrás se pierde. Para invertir hay que parar primero."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás y soltás Adelante",
+       "pulsa": [
+        "I0.0"
+       ]
+      },
+      {
+       "que": "Apretás y soltás Parada",
+       "pulsa": [
+        "I0.2"
+       ]
+      },
+      {
+       "que": "Apretás y soltás Atrás",
+       "pulsa": [
+        "I0.1"
+       ]
+      }
+     ],
+     "porque": "Parada corta la retención de KM1. Con KM1 en 0, el renglón 2 queda libre: Atrás prende KM2, y KM2 se retiene con su propio contacto."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás Adelante y Atrás en el mismo instante",
+       "pone": {
+        "I0.0": true,
+        "I0.1": true
+       }
+      }
+     ],
+     "porque": "Los renglones se resuelven de arriba abajo: el 1 prende KM1 y, cuando llega al 2, su contacto cerrado ya no deja pasar. Gana el que está escrito primero."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás y soltás Adelante",
+       "pulsa": [
+        "I0.0"
+       ]
+      },
+      {
+       "que": "Apretás Atrás y no lo soltás",
+       "pone": {
+        "I0.1": true
+       }
+      },
+      {
+       "que": "Apretás y soltás Parada",
+       "pulsa": [
+        "I0.2"
+       ]
+      }
+     ],
+     "porque": "Parada corta la retención de KM1. Al soltarla, Atrás sigue apretado y KM2 prende enseguida. En una máquina real se agrega una espera para que el motor frene antes de invertir."
+    },
+    {
+     "pasos": [
+      {
+       "que": "Apretás y soltás Atrás",
+       "pulsa": [
+        "I0.1"
+       ]
+      },
+      {
+       "que": "Se corta el cable de Parada",
+       "pone": {
+        "I0.2": false
+       }
+      }
+     ],
+     "porque": "La entrada de Parada cae a 0 y está en serie en los dos renglones: KM2 pierde la retención y no queda nada en 1."
+    }
+   ],
+   "pista": "Los renglones se resuelven de arriba abajo. Cuando llega al 2, ¿cuánto vale ya KM1?",
+   "regla": "En una inversión, cada sentido lleva en serie el contacto cerrado del otro: para invertir, primero hay que parar. El programa solo no alcanza: el enclavamiento va también en el cableado, con contactos espejo.",
+   "fuente": {
+    "texto": "El funcionamiento sale de seguir el programa. Enclavamiento eléctrico: Siemens, FAQ 109480215 (12/2015): la inversión cableada usa los contactos NC espejo de los contactores.",
+    "url": "https://cache.industry.siemens.com/dl/files/215/109480215/att_862247/v2/FAQ_109480215_Safe_switching_off_reversing_combination_en.pdf",
+    "cotejada": "2026-12-24"
+   },
+   "delicado": [
+    "seguridad",
+    "fabricante"
+   ]
+  }
+ ]
+}

@@ -3,12 +3,15 @@ import { calcular, leerCuenta } from "./formula.js";
 import { PARTES, TIPOS } from "./pack.js";
 import { suma, sortear, valorExacto, numeroBien, decisionCorrecta, textoDecision, evaluarAbierta, evaluarGuardia, accionDe, gastado, puede, repetible, estados, diasEntre } from "./practica.js";
 import { figuras } from "./figura.js";
+import * as V from "./escalera.js";
+import { dibujarPrograma } from "./viva.js";
 import { h, boton, num, corto, cuantos, mezclar, abrirHoja, cerrarHoja } from "./base.js";
 
 /** Arranca un ejercicio. Todo lo que devuelve se puede guardar como JSON, así se retoma donde quedó. */
 export function abrir(item, e, antes) {
   return { key: item.key, version: e.version, repaso: item.repaso, fase: "responder", t0: Date.now(), pista: false, cuenta: "", texto: "", hechas: [], salteos: [], rub: [], elegido: null, decision: null,
     vars: e.tipo === "calculo" ? sortear(e, antes) : null,
+    ...(e.tipo === "escalera" && { reto: V.sortearReto(e, antes), marcadas: [], paso: 0, libre: null }),
     orden: mezclar((e.opciones || e.diagnosticos || []).length) };
 }
 
@@ -27,7 +30,7 @@ export function rellenar(texto, vars, e) {
 export function verEjercicio(ctx) {
   const { c, e } = ctx;
   if (c.fase === "resultado") return verResultado(ctx);
-  return { opcion: verOpcion, calculo: c.fase === "decidir" ? verDecidir : verCalculo, abierta: c.fase === "comparar" ? verComparar : verAbierta, guardia: c.fase === "diagnosticar" ? verDiagnosticar : verGuardia }[e.tipo](ctx);
+  return { escalera: c.fase === "comprobar" ? verComprobar : verEscalera, opcion: verOpcion, calculo: c.fase === "decidir" ? verDecidir : verCalculo, abierta: c.fase === "comparar" ? verComparar : verAbierta, guardia: c.fase === "diagnosticar" ? verDiagnosticar : verGuardia }[e.tipo](ctx);
 }
 
 const encabezado = ({ c, e, area }) => [h("div", { class: "tipo" }, h("span", {}, `${TIPOS[e.tipo]}, ${c.repaso ? "repaso" : "nuevo"}`), h("span", {}, area(e.area)))];
@@ -112,6 +115,30 @@ function verComparar(ctx) {
     footer: boton(`Cerrar con ${r.puntos} de ${r.total}`, () => ctx.resolver({ bien: r.bien, puntos: r.puntos })) };
 }
 
+/* Escalera viva: predecir, comprobar tocando y seguir probando. */
+const nombreDe = (e, d) => { const x = [...e.entradas, ...e.salidas].find((y) => y.dir === d); return `${x.nombre} (${d})`; };
+const enUno = (e, l) => { const x = l.filter((b) => b !== "ninguna"); return x.length ? x.map((b) => nombreDe(e, b)).join(" y ") : "Ninguna"; };
+function verEscalera(ctx) {
+  const { c, e } = ctx, marcar = (b) => { c.marcadas = b === "ninguna" ? (c.marcadas.includes(b) ? [] : [b]) : c.marcadas.includes(b) ? c.marcadas.filter((x) => x !== b) : [...c.marcadas.filter((x) => x !== "ninguna"), b]; ctx.pintar(true); };
+  return { main: [encabezado(ctx), enunciado(ctx), dibujarPrograma(e, V.reposo(e).vista), h("p", { class: "chico suave" }, "Así está sin tocar nada. Abajo de cada contacto, lo que vale su dirección."),
+      h("h2", {}, "Qué pasa"), h("ol", { class: "situacion" }, e.retos[c.reto].pasos.map((p) => h("li", {}, p.que))), h("h2", {}, "Al final, ¿qué salidas quedan en 1 en los bornes?"),
+      h("div", { class: "opciones", role: "group", "aria-label": "Qué queda en 1", "data-elegir": true }, [...V.bobinas(e), "ninguna"].map((b) => h("button", { type: "button", class: "op cuadro", role: "checkbox", "aria-checked": String(c.marcadas.includes(b)), on: { click: () => marcar(b) } }, h("span", { class: "marca" }), h("span", {}, b === "ninguna" ? "Ninguna" : nombreDe(e, b))))), ayudas(ctx)],
+    footer: confianza(ctx, c.marcadas.length > 0, "Marcá las que quedan en 1", () => { c.fase = "comprobar"; ctx.pintar(); }) };
+}
+function verComprobar(ctx) {
+  const { c, e } = ctx, pasos = e.retos[c.reto].pasos, falta = pasos[c.paso], avanzar = () => { c.paso++; ctx.pintar(true); };
+  return { main: [encabezado(ctx), h("h1", {}, "Comprobalo"), h("p", { class: "suave", style: "margin-top:4px", "aria-live": "polite" }, falta ? "Tocá en el programa lo que está marcado." : "Así queda el programa."),
+      dibujarPrograma(e, V.recorrer(e, c.reto)[c.paso].vista, falta && { tocar: avanzar, marcadas: V.toca(falta) }),
+      h("ol", { class: "situacion" }, pasos.map((p, i) => h("li", { class: i < c.paso ? "ya" : i === c.paso ? "ahora" : "" }, p.que))), h("p", { style: "margin-top:12px" }, h("span", { class: "suave" }, "Dijiste que quedaba en 1: "), h("b", {}, enUno(e, c.marcadas)))],
+    footer: falta ? boton(`Paso ${c.paso + 1}: ${falta.que}`, avanzar, "boton sec") : boton("Ver cómo te fue", () => ctx.resolver({ bien: V.acierta(e, c.reto, c.marcadas) })) };
+}
+function probarLibre(ctx) {
+  const { c, e } = ctx; c.libre ||= V.recorrer(e, c.reto).at(-1).m;
+  return [h("h2", {}, "Seguí probando"), h("p", { class: "chico suave" }, "Tocá cualquier entrada para cambiarla, y otra vez para soltarla. El programa responde al instante."),
+    dibujarPrograma(e, V.asentar(e, c.libre).vista, { tocar: (d) => { c.libre = V.asentar(e, { ...c.libre, [d]: !c.libre[d] }).m; ctx.pintar(true); } }),
+    h("div", { class: "dos", style: "margin-top:12px" }, boton("Volver al reposo", () => { c.libre = V.reposo(e).m; ctx.pintar(true); }, "boton sec"), boton("Otra situación", ctx.repetir, "boton sec"))];
+}
+
 /* Modo Guardia */
 const unicas = (l) => [...new Set(l)];
 const tira = (ctx, ids, escala) => h("div", { class: "tira", "aria-hidden": "true" }, ids.map((id) => { const a = accionDe(ctx.e, id); return h("i", { class: a.peligro ? "pel" : ctx.c.fase === "resultado" && !ctx.e.camino_experto.includes(id) ? "extra" : "", style: `width:${(a.min / escala) * 100}%` }); }));
@@ -167,11 +194,11 @@ function veredicto(ctx) {
       else [tit, txt] = ["Es esa, pero falta probarlo", "Con lo que mediste todavía podía ser otra cosa. Un diagnóstico vale cuando las mediciones descartan el resto."];
     } else [tit, txt] = ["La falla era otra", seg ? "Estabas seguro, y eso es lo que más vale encontrar: mejor acá que frente a la máquina." : "La duda estaba bien puesta: algo no cerraba."];
   } else if (c.bien) {
-    tit = { opcion: "Correcto", calculo: "Correcto", abierta: "Bien resuelta", guardia: "Diste con la falla" }[t];
+    tit = { opcion: "Correcto", calculo: "Correcto", abierta: "Bien resuelta", guardia: "Diste con la falla", escalera: "Correcto" }[t];
     txt = seg ? "Estabas seguro y tenías con qué." : "Dudaste y estaba bien. Mirá abajo qué lo confirma, para la próxima ir más firme.";
   } else {
     const nOk = t === "calculo" && numeroBien(e, c.vars, c.valor);
-    tit = { opcion: "No era esa", calculo: c.valor === null ? "Se hace así" : nOk ? "El número está bien, la decisión no" : "No da eso", abierta: c.vacia ? "Esta queda para repasar" : "Le faltó una parte" }[t];
+    tit = { escalera: "Queda distinto", opcion: "No era esa", calculo: c.valor === null ? "Se hace así" : nOk ? "El número está bien, la decisión no" : "No da eso", abierta: c.vacia ? "Esta queda para repasar" : "Le faltó una parte" }[t];
     if (t === "abierta" && evaluarAbierta(e, c.rub).faltan.length && c.texto) txt = "Faltó algo de seguridad que no se negocia: sin eso no se aprueba, por más puntos que sume el resto.";
     else txt = seg ? "Estabas seguro, y eso es lo que más vale encontrar: mejor acá que frente a la máquina. Por eso vuelve antes que el resto." : c.valor === null || c.vacia ? "Pedir ver cómo se hace también es practicar." : "La duda estaba bien puesta: algo no cerraba.";
   }
@@ -187,6 +214,7 @@ function opcionesExplicadas(lista, el) {
 function verResultado(ctx) {
   const { c, e } = ctx, cuerpo = [], fila = (a, b, cls = "") => h("div", {}, h("span", { class: "suave" }, a), h("b", { class: cls }, b));
   if (e.tipo === "opcion") cuerpo.push(h("h2", {}, "Por qué"), opcionesExplicadas(e.opciones, c.elegido));
+  if (e.tipo === "escalera") cuerpo.push(h("div", { class: "cuanto" }, fila("Dijiste", enUno(e, c.marcadas), c.bien ? "t-bien" : "t-mal"), !c.bien && fila("Queda en 1", enUno(e, V.quedan(e, c.reto)))), h("h2", {}, "Por qué"), h("ol", { class: "situacion" }, e.retos[c.reto].pasos.map((p) => h("li", {}, p.que))), h("p", { style: "margin-top:10px" }, e.retos[c.reto].porque), probarLibre(ctx));
   if (e.tipo === "calculo") {
     const x = valorExacto(e, c.vars), m = Math.abs(x) * e.tolerancia_pct / 100, ok = e.decision ? decisionCorrecta(e, c.vars) : null;
     cuerpo.push(h("div", { class: "cuanto" }, c.valor !== null && fila("Tu resultado", `${corto(c.valor)} ${e.unidad}`, numeroBien(e, c.vars, c.valor) ? "t-bien" : "t-mal"), fila("Da", `${corto(x)} ${e.unidad}`), fila("Se acepta", `de ${corto(x - m)} a ${corto(x + m)}`),

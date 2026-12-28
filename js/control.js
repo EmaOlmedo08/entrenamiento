@@ -2,6 +2,7 @@
 import { calcular, valoresDe } from "./formula.js";
 import { valorExacto, decisionCorrecta } from "./practica.js";
 import { combinar } from "./pack.js";
+import { quedan } from "./escalera.js";
 
 /** Lo que ve quien resuelve: nada que delate la respuesta (ni pista, regla, resolución, rúbrica, peligros o prueba). */
 export function aCiegas(e) {
@@ -16,6 +17,7 @@ export function aCiegas(e) {
       b.casos = casosDecision(e);
     }
   }
+  if (e.tipo === "escalera") Object.assign(b, { entradas: e.entradas, salidas: e.salidas, programa: e.programa, situaciones: e.retos.map((r) => r.pasos) });
   if (e.tipo === "guardia") Object.assign(b, {
     presupuesto_min: e.presupuesto_min,
     acciones: e.acciones.map(({ id, texto, min, resultado }) => ({ id, texto, min, resultado })),
@@ -58,6 +60,7 @@ export function comparar(e, r) {
     if (pel.length) p.push(`usa ${pel.join(", ")}, que el pack marca como peligrosa`);
     if (r.contradicciones) p.push(`ve lecturas que se contradicen: ${r.contradicciones}`);
   }
+  if (e.tipo === "escalera") e.retos.forEach((_, i) => { const a = quedan(e, i), x = r.quedan?.[i]; if (!Array.isArray(x) || [...x].sort().join() !== [...a].sort().join()) p.push(`situación ${i + 1}: dice que quedan ${JSON.stringify(x)} y el programa da ${JSON.stringify(a)}`); });
   if (e.tipo === "abierta" && !(r.respuesta?.length)) p.push("no escribió su respuesta");
   return p;
 }

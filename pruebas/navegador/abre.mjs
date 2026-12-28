@@ -16,8 +16,8 @@ async function sinInternet(t) {
   await t.cerrar(); await s.apagar(); apagado = true; return c.pestana(s.url);
 }
 /** El próximo toque para avanzar en cualquier ejercicio: escribir, usar el teclado, elegir, medir o seguir. */
-const SIGUE = `(()=>{const q=(s)=>[...document.querySelectorAll("#app "+s)].filter(e=>e.offsetParent&&!e.disabled),visor=q(".visor input")[0],libre=q("[role=radiogroup]").find(g=>!g.querySelector("[aria-checked=true]")),medir=q("button.acc");
-  if(visor&&!visor.value&&q(".teclas button").length)return q(".teclas button").find(b=>b.innerText.trim()==="1");if(libre)return libre.querySelector(".op");if(medir.length&&!document.querySelector("#app .acc.hecha"))return medir[(window.__n=(window.__n??-1)+1)%medir.length];return q("footer .boton").at(-1)})()`;
+const SIGUE = `(()=>{const q=(s)=>[...document.querySelectorAll("#app "+s)].filter(e=>e.offsetParent&&!e.disabled),visor=q(".visor input")[0],libre=q("[role=radiogroup]").find(g=>!g.querySelector("[aria-checked=true]")),medir=q("button.acc"),marcar=q("[data-elegir]").find(g=>!g.querySelector("[aria-checked=true]"));
+  if(visor&&!visor.value&&q(".teclas button").length)return q(".teclas button").find(b=>b.innerText.trim()==="1");if(marcar)return marcar.querySelector(".op");if(libre)return libre.querySelector(".op");if(medir.length&&!document.querySelector("#app .acc.hecha"))return medir[(window.__n=(window.__n??-1)+1)%medir.length];return q("footer .boton").at(-1)})()`;
 try {
   let t = await c.pestana(s.url); await pestanas(t); hecho("abre y se ven todas las pestañas");
   paso = "empezar una sesión"; await dedo(t, `document.querySelector("#app .pulsador button")`); await t.hasta(`!!JSON.parse(localStorage.getItem("entrenamiento:datos")).sesion`); await t.cerrar();
