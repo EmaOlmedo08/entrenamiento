@@ -47,7 +47,7 @@ function pintar(mismoLugar) {
   app.replaceChildren(...[v.header && h("header", {}, v.header), main, v.footer && h("footer", {}, v.footer), vista !== "practica" && pestanas()].filter(Boolean));
   if (mismoLugar) main.scrollTop = viejo; else main.focus({ preventScroll: true });
 }
-const pestanas = () => h("nav", { "aria-label": "Pantallas" }, [["hoy", "Hoy"], ["manual", "Manual"], ["progreso", "Progreso"]].map(([id, t]) => boton(t, () => ir(id), "", { "aria-current": (vista === id || (vista === "sumar" && id === "progreso")) && "page" })));
+const pestanas = () => h("nav", { "aria-label": "Pantallas" }, [["hoy", "Hoy"], ["manual", "Manual"], ["progreso", "Progreso"]].map(([id, t]) => boton(t, () => ir(id), "", { "data-i": id, "aria-current": (vista === id || (vista === "sumar" && id === "progreso")) && "page" })));
 
 /* ---------- Hoy ---------- */
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -108,7 +108,7 @@ function verPractica() {
     },
     marcar: () => marcar(c.key), repetir: () => { s.cur = { ...abrir(s.items[s.i], e, c.vars), extra: true }; pintar(); },
     siguiente: () => { s.i++; saltear(s); pintar(); } });
-  return { ...v, header: [h("div", { class: "barra" }, boton("Salir", () => ir("hoy"), "salir"), h("div", { class: "pasos", "aria-hidden": "true" }, s.items.map((_, i) => h("i", { class: i < s.i ? "ya" : i === s.i ? "act" : "" }))), h("span", { class: "num suave" }, `${s.i + 1} de ${s.items.length}`)), v.header] };
+  return { ...v, header: [h("div", { class: "barra" }, boton("Salir", () => ir("hoy"), "salir", { "data-i": "volver" }), h("div", { class: "pasos", "aria-hidden": "true" }, s.items.map((_, i) => h("i", { class: i < s.i ? "ya" : i === s.i ? "act" : "" }))), h("span", { class: "num suave" }, `${s.i + 1} de ${s.items.length}`)), v.header] };
 }
 /** Abre el ejercicio que toca. Si cambió o se sacó mientras la sesión estaba a medias, se adapta. */
 function saltear(s) {
@@ -125,6 +125,7 @@ function acomodarSesion() {
 function verCierre(s) {
   const res = s.res.filter(Boolean), sorpresas = res.filter((r) => r.confianza === "seguro" && !r.bien).length, reglas = res.filter((r) => r.nueva).length, ses = d().sesiones.find((x) => x.t === s.cerrada);
   return { main: [h("h1", {}, "Sesión terminada"), h("p", { class: "suave", style: "margin-top:6px" }, `${reglas ? cuantos(reglas, "regla nueva", "reglas nuevas") + " en tu manual. " : ""}${res.filter((r) => r.bien).length} de ${res.length} bien.`),
+      h("div", { class: "luces", "aria-hidden": "true" }, res.map((r) => h("i", { class: r.bien ? "bien" : r.acerto ? "medio" : "" }, r.bien ? "✓" : r.acerto ? "½" : "✕"))),
       h("ul", { class: "res", style: "margin-top:16px" }, res.map((r) => { const e = catalogo.get(r.key)?.e; return e && h("li", {}, h("span", {}, e.titulo, h("span", { class: "chico suave", style: "display:block" }, TIPOS[e.tipo])), h("span", { class: r.bien ? "t-bien" : r.acerto ? "t-medio" : "t-mal" }, `${r.bien ? "Bien" : r.acerto ? "A medias" : "A repasar"}, ${r.confianza === "seguro" ? "seguro" : "con duda"}`)); })),
       h("p", { style: "margin-top:18px" }, sorpresas ? `Mañana arrancás por ${sorpresas === 1 ? "el que diste por seguro y no era" : "los que diste por seguros y no eran"}.` : "Hoy no te confiaste de más en ninguno."),
       ses && [h("h2", {}, "¿Cómo te resultó?"), h("div", { class: "tres" }, [["facil", "Fácil"], ["justa", "Justa"], ["dificil", "Difícil"]].map(([k, t]) => boton(t, () => { ses.parecio = k; pintar(true); }, "boton " + (ses.parecio === k ? "" : "sec"), { "aria-pressed": String(ses.parecio === k) })))]],
@@ -145,17 +146,18 @@ function verManual() {
   const lista = h("div"), cuenta = h("p", { class: "suave chico", "aria-live": "polite", style: "margin-top:10px" });
   const reglas = [...Object.entries(d().manual).filter(([k]) => catalogo.has(k)).map(([key, m]) => { const { e } = catalogo.get(key); return { key, t: m.t, titulo: e.titulo, rotulo: area(e.area), texto: m.texto || e.regla, original: e.regla, nota: m.nota, fuente: e.fuente, etiquetas: e.etiquetas }; }),
     ...d().propias.filter((p) => !p.borrada).map((p) => ({ propia: p, t: p.t, rotulo: "Tuyas", texto: p.texto, titulo: "" }))].sort((a, b) => b.t - a.t);
-  const chapa = (r) => h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, r.titulo || "Tuya"), boton("Editar", () => editarRegla(r), "enlace oscuro")), h("p", { class: "regla" }, r.texto), r.nota && h("p", { class: "nota" }, r.nota), r.fuente && h("details", {}, h("summary", {}, "De dónde sale"), fuente(r.fuente)));
+  const chapa = (r) => h("div", { class: "chapa" }, h("div", { class: "rot2" }, h("span", {}, r.titulo || "Tuya"), boton("Editar", () => editarRegla(r), "enlace oscuro", { "data-i": "editar" })), h("p", { class: "regla" }, r.texto), r.nota && h("p", { class: "nota" }, r.nota), r.fuente && h("details", {}, h("summary", {}, "De dónde sale"), fuente(r.fuente)));
   const grupo = (rot, l, abierto) => h("details", { class: "grupo", open: abierto, on: { toggle: (ev) => { if (!busca.trim()) abiertas.set(rot, ev.target.open); } } }, h("summary", {}, h("span", {}, rot), h("span", { class: "suave" }, `${l.length}`)), h("div", { class: "lista" }, l.map(chapa)));
   const filtrar = () => {
     const q = sinTilde(busca).split(/\s+/).filter(Boolean), l = reglas.filter((r) => { const t = sinTilde([r.texto, r.titulo, r.rotulo, r.nota, r.fuente?.texto, ...(r.etiquetas || [])].filter(Boolean).join(" ")); return q.every((p) => t.includes(p)); });
     cuenta.textContent = !reglas.length ? "Cada ejercicio que hagas suma su regla acá." : q.length ? (l.length ? cuantos(l.length, "regla encontrada", "reglas encontradas") : `Ninguna regla dice «${busca.trim()}». Probá con otra palabra.`) : cuantos(reglas.length, "regla", "reglas");
     // Van por área, con la más reciente arriba. Con pocas reglas se ven todas; buscando, también.
     const por = new Map(); for (const r of l) por.set(r.rotulo, [...(por.get(r.rotulo) || []), r]);
+    if (!reglas.length) return lista.replaceChildren(h("div", { class: "chapa vacia" }, h("p", { class: "regla" }, "Acá va a quedar tu primera regla.")));
     lista.replaceChildren(...[...por].map(([rot, x], i) => grupo(rot, x, q.length > 0 || (abiertas.get(rot) ?? (i === 0 || reglas.length <= 6)))));
   };
   const b = h("input", { type: "search", "aria-label": "Buscar en el manual", placeholder: "Buscar: motor, 4-20, caudal", on: { input: () => { busca = b.value; filtrar(); } } }); b.value = busca; filtrar();
-  return { main: [h("h1", { style: "margin-bottom:14px" }, "Tu manual"), b, h("div", { class: "enlaces" }, cuenta, boton("Agregar una regla tuya", () => editarRegla({ propia: null, texto: "" }), "enlace")), lista] };
+  return { main: [h("h1", { style: "margin-bottom:14px" }, "Tu manual"), reglas.length > 0 && b, h("div", { class: "enlaces" }, cuenta, boton("Agregar una regla tuya", () => editarRegla({ propia: null, texto: "" }), "enlace", { "data-i": "sumar" })), lista] };
 }
 function editarRegla(r) {
   const t = h("textarea", { "aria-label": "La regla" }), n = h("textarea", { "aria-label": "Tu nota", placeholder: "Una nota tuya: dónde lo viste, un ejemplo" }); t.value = r.texto; n.value = r.nota || "";
@@ -167,21 +169,23 @@ function editarRegla(r) {
     listo();
   };
   abrirHoja(r.key ? "Editar la regla" : "Tu regla", t, r.key && n, r.key && r.texto !== r.original && boton("Volver al texto original", () => { t.value = r.original; }, "enlace"),
-    r.propia && boton("Borrar esta regla", () => { r.propia.borrada = true; r.propia.t = Date.now(); listo(); }, "enlace"), h("div", { class: "dos" }, boton("Cancelar", cerrarHoja, "boton sec"), boton("Guardar", guardar)));
+    r.propia && boton("Borrar esta regla", () => { r.propia.borrada = true; r.propia.t = Date.now(); listo(); }, "enlace borra", { "data-i": "borrar" }), h("div", { class: "dos" }, boton("Cancelar", cerrarHoja, "boton sec"), boton("Guardar", guardar)));
 }
 
 /* ---------- Progreso ---------- */
 function verProgreso() {
   const est = estados(porFamilia()), orden = { firme: 0, bien: 1, repasar: 2 }, reales = d().intentos.filter((x) => !x.extra), seg = reales.filter((x) => x.confianza === "seguro");
-  const marcas = Object.keys(d().marcas).filter(marcada), primero = paraRepasar(casos(), porFamilia(), hoy()), cat = [...catalogo.values()].filter((c) => c.key === c.fam), archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } });
+  const marcas = Object.keys(d().marcas).filter(marcada), primero = paraRepasar(casos(), porFamilia(), hoy()), cat = [...catalogo.values()].filter((c) => c.key === c.fam), archivo = h("input", { type: "file", hidden: true, on: { change: () => archivo.files[0] && traerCopia(archivo.files[0]) } }), sinVer = [];
   return { main: [h("h1", {}, "Tu progreso"), h("p", { class: "suave", style: "margin-top:6px" }, `${cuantos(d().sesiones.length, "sesión", "sesiones")}, ${cuantos(reales.length, "ejercicio", "ejercicios")}.`),
     aviso && h("p", { class: "aviso", role: "status" }, aviso),
     primero.length > 0 && h("div", { class: "primero" }, h("h2", {}, "Lo primero para repasar"), h("ul", { class: "res" }, primero.map((c) => h("li", {}, h("span", {}, c.e.titulo, h("span", { class: "chico suave", style: "display:block" }, `${area(c.e.area)}. ${c.porque}`))))), h("p", { class: "chico suave", style: "margin-top:10px" }, "Te van a ir saliendo en las próximas sesiones.")),
     h("h2", {}, "Por área"), h("div", {}, [...areas].map(([id, nombre]) => {
       const l = cat.filter((c) => c.e.area === id).map((c) => est[c.key]?.nivel || "").sort((x, y) => (orden[x] ?? 3) - (orden[y] ?? 3));
+      if (l.length && !l.some(Boolean)) { sinVer.push(nombre); return null; }
       return l.length > 0 && h("div", { class: "area" }, h("div", { class: "fila" }, h("span", {}, nombre), h("span", {}, `firmes: ${l.filter((x) => x === "firme").length} de ${l.length}`)), h("div", { class: "barraarea", "aria-hidden": "true" }, l.map((x) => h("i", { class: x }))));
     })),
-    h("ul", { class: "leyenda" }, [["firme", "Firme"], ["bien", "Bien, falta confirmarlo"], ["repasar", "A repasar"], ["", "Sin ver"]].map(([k, t]) => h("li", {}, h("i", { class: k }), t))),
+    sinVer.length > 0 && h("p", { class: "chico suave", style: "margin:4px 0 14px" }, sinVer.length === areas.size ? "Cada área aparece acá cuando hacés su primer ejercicio." : `Todavía no empezaste: ${sinVer.join(", ")}.`),
+    sinVer.length < areas.size && h("ul", { class: "leyenda" }, [["firme", "Firme"], ["bien", "Bien, falta confirmarlo"], ["repasar", "A repasar"], ["", "Sin ver"]].map(([k, t]) => h("li", {}, h("i", { class: k }), t))),
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Cuando decís «seguro»"), h("p", {}, seg.length ? `Acertaste ${seg.filter((x) => x.bien).length} de ${seg.length}.` : "Todavía no respondiste ninguna con «seguro».")),
     reales.length > 0 && h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Contar cómo venís"), h("p", { class: "chico suave", style: "margin-bottom:12px" }, "Un texto corto para mandar por WhatsApp. Lo ves antes de compartirlo."), boton("Armar un resumen", () => verResumen(marcas), "boton sec")),
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Copia de seguridad"), h("p", { class: "chico suave", style: "margin-bottom:12px" }, d().ultimaCopia ? `La última es del ${diaDe(new Date(d().ultimaCopia)).split("-").reverse().join("/")}.` : "Tu avance vive solo en este teléfono. Guardá una copia por semana, por ejemplo en Drive.", protegido === false ? " El teléfono podría borrarlo si se queda sin espacio." : ""),
@@ -189,7 +193,7 @@ function verProgreso() {
     h("div", { class: "aparte" }, h("h2", { style: "margin-top:0" }, "Contenido"), h("ul", { class: "res" }, [...base, ...d().packs].map((p) => h("li", {}, h("span", {}, p.pack.titulo), h("span", { class: "suave" }, cuantos(p.ejercicios.filter((e) => !e.familia).length, "tema", "temas"))))),
       marcas.length > 0 && [h("p", { style: "margin-top:14px" }, `Marcaste ${cuantos(marcas.length, "ejercicio", "ejercicios")} para revisar.`), h("div", { class: "enlaces" }, boton("Ver las marcas", () => verMarcas(marcas), "enlace"))],
       boton("Sumar ejercicios", () => ir("sumar"), "boton sec", { style: "margin-top:14px" })),
-    h("div", { class: "aparte" }, boton("Borrar todo mi avance", borrarTodo, "enlace"))] };
+    h("div", { class: "aparte" }, boton("Borrar todo mi avance", borrarTodo, "enlace borra", { "data-i": "borrar" }))] };
 }
 function verResumen(marcas) {
   const t = resumen({ sesiones: d().sesiones, intentos: d().intentos, marcas: marcas.map((key) => ({ key, texto: d().marcas[key].texto })), nombre: (k) => catalogo.get(k)?.e.titulo || k, area: (k) => catalogo.has(k) && area(catalogo.get(k).e.area) });
@@ -216,7 +220,7 @@ async function traerCopia(f) {
   pintar();
 }
 function borrarTodo() {
-  abrirHoja("¿Borrar todo tu avance?", h("p", {}, "Se borran sesiones, manual, marcas y ejercicios sumados de este teléfono. Si no guardaste una copia, no se recupera."), h("div", { class: "dos", style: "margin-top:16px" }, boton("Borrar", () => { datos.d = vacio(); armarCatalogo(); aviso = "Se borró todo."; cerrarHoja(); pintar(); }, "boton sec"), boton("Cancelar", cerrarHoja)));
+  abrirHoja("¿Borrar todo tu avance?", h("p", {}, "Se borran sesiones, manual, marcas y ejercicios sumados de este teléfono. Si no guardaste una copia, no se recupera."), h("div", { class: "dos", style: "margin-top:16px" }, boton("Borrar", () => { datos.d = vacio(); armarCatalogo(); aviso = "Se borró todo."; cerrarHoja(); pintar(); }, "boton sec borra"), boton("Cancelar", cerrarHoja)));
 }
 function activar(p) { d().packs = [...d().packs.filter((x) => x.pack.id !== p.pack.id), p]; armarCatalogo(); acomodarSesion(); }
 

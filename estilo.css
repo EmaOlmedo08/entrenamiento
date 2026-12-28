@@ -8,10 +8,11 @@
   --marcha:#1f7f4a; --marcha2:#155f36;
   --bien:#97dbab; --aviso:#f3c66b; --mal:#ffa686; --malfondo:#51302a;
   --rotulo:"Barlow Semi Condensed","sans-serif-condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --hueco:#17211f;--apagado:#93a49c;--afuera:#141d1b;--tecla:#30423c;--canto:#0f1715;--aro:#a3aba3;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#141d1b}
+html,body{margin:0;height:100%;background:var(--afuera)}
 body{font:17px/1.5 system-ui,Roboto,"Segoe UI",sans-serif;color:var(--texto);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -95,16 +96,16 @@ dl.datos dd{font-family:var(--rotulo);font-size:19px;font-weight:600;text-align:
 .op.cuadro[aria-checked=true] .marca{border:2px solid var(--chapa);background:var(--chapa) linear-gradient(45deg,transparent 0 100%);position:relative}
 .op.cuadro[aria-checked=true] .marca::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--tinta);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
 .op .pts{margin-left:auto;flex:none;font-family:var(--rotulo);color:var(--suave)}
-textarea,input[type=search]{width:100%;background:#17211f;border:2px solid var(--trazo);border-radius:8px;padding:12px 14px;font-size:17px;line-height:1.45}
+textarea,input[type=search]{width:100%;background:var(--hueco);border:2px solid var(--trazo);border-radius:8px;padding:12px 14px;font-size:17px;line-height:1.45}
 textarea{display:block;min-height:170px;resize:none;margin-top:8px}
-::placeholder{color:#93a49c;opacity:1}
+::placeholder{color:var(--apagado);opacity:1}
 .confianza p{text-align:center;font-size:15px;color:var(--suave);margin-bottom:8px}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .falta{display:block;font-size:14px;color:var(--aviso)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .boton{min-height:54px;width:100%;border-radius:8px;border:2px solid var(--chapa2);background:var(--chapa);color:var(--tinta);font:600 20px/1.15 var(--rotulo);padding:6px 10px}
 .boton:active{background:var(--chapa2)}
-.boton:disabled{background:none;border-color:var(--borde);color:#93a49c;cursor:default}
+.boton:disabled{background:none;border-color:var(--borde);color:var(--apagado);cursor:default}
 .boton.sec{background:none;color:var(--texto);border-color:var(--trazo)}
 .tres .boton{padding:6px 4px;white-space:nowrap}
 
@@ -115,7 +116,7 @@ textarea{display:block;min-height:170px;resize:none;margin-top:8px}
 .visor output{flex:none;font-family:var(--rotulo);font-weight:600;font-size:25px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .visor output small{font-size:16px;font-weight:400;margin-left:4px}
 .teclas{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 10px}
-.teclas button{height:44px;border:1px solid #17211f;border-radius:6px;background:#3b5048;font:500 21px/1 var(--rotulo);padding:0}
+.teclas button{height:44px;border:1px solid var(--hueco);border-radius:6px;background:#3b5048;font:500 21px/1 var(--rotulo);padding:0}
 .teclas button.f{background:#24332f;color:var(--suave)}
 .teclas button:active{background:var(--borde)}
 .teclas .ancha{grid-column:span 2}
@@ -124,8 +125,8 @@ textarea{display:block;min-height:170px;resize:none;margin-top:8px}
 .reloj{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--rotulo);margin:4px 0 6px;color:var(--suave);font-size:16px}
 .reloj b{font-size:25px;font-weight:600;color:var(--texto)}
 .reloj.poco b{color:var(--mal)}
-.tira{display:flex;height:16px;background:#141d1b;border-radius:3px;overflow:hidden}
-.tira i{display:block;background:var(--suave);border-right:2px solid #141d1b}
+.tira{display:flex;height:16px;background:var(--afuera);border-radius:3px;overflow:hidden}
+.tira i{display:block;background:var(--suave);border-right:2px solid var(--afuera)}
 .tira i.extra{background:repeating-linear-gradient(135deg,#7f9189 0 3px,#465a53 3px 7px)}
 .tira i.pel{background:var(--mal)}
 .acc{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--trazo);border-radius:8px;padding:12px 14px;font-size:16.5px;line-height:1.38}
@@ -134,7 +135,7 @@ textarea{display:block;min-height:170px;resize:none;margin-top:8px}
 .acc.hecha{background:none;border-color:var(--borde);cursor:default;color:var(--texto)}
 .acc.hecha .t{color:var(--suave)} .acc.hecha .min{color:var(--suave)}
 .acc:disabled{opacity:1}
-.acc.no .t,.acc.no .min{color:#93a49c}
+.acc.no .t,.acc.no .min{color:var(--apagado)}
 .lectura{display:block;margin-top:8px;padding-left:12px;border-left:3px solid var(--bien);font-weight:600}
 .lectura.pel{border-color:var(--mal)}
 .peligro{display:block;background:var(--malfondo);color:#ffe3d8;border-radius:6px;padding:10px 12px;margin-top:10px;font-size:15.5px;line-height:1.42}
@@ -166,7 +167,7 @@ textarea{display:block;min-height:170px;resize:none;margin-top:8px}
 .resol li::before{content:counter(p);position:absolute;left:0;font-family:var(--rotulo);font-size:18px;color:var(--suave)}
 details{margin-top:14px}
 summary{min-height:44px;display:flex;align-items:center;color:var(--suave);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--borde);font-size:15.5px;cursor:pointer}
-.cita{background:#17211f;border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:16px}
+.cita{background:var(--hueco);border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:16px}
 .res{display:grid;gap:0}
 .res li{padding:12px 0;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .res li>span:last-child{font-family:var(--rotulo);text-align:right;flex:none}
@@ -199,7 +200,7 @@ dialog h2{margin:0 0 6px} dialog textarea{min-height:96px;margin:12px 0}
 
 
 /* Figuras: un solo trazo para todas. Verde es «cumplido» o «con tensión», igual que en línea. */
-.figura{margin:14px 0 4px;background:#17211f;border-radius:8px;padding:12px 12px 10px}
+.figura{margin:14px 0 4px;background:var(--hueco);border-radius:8px;padding:12px 12px 10px}
 .figura svg{display:block;width:100%;height:auto;overflow:visible}
 .figura figcaption{font-size:14.5px;line-height:1.4;color:var(--suave);margin-top:8px}
 .figura .l{fill:none;stroke:var(--trazo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -207,8 +208,8 @@ dialog h2{margin:0 0 6px} dialog textarea{min-height:96px;margin:12px 0}
 .figura text{font:15px var(--rotulo);fill:var(--texto)} .figura .rot{font-size:16.5px;font-weight:600} .figura .suave{fill:var(--suave)}
 .figura text.si{fill:var(--bien)} .figura text.mal{fill:var(--mal)} .figura text.aviso{fill:var(--aviso)} .figura text.tinta{fill:#1b2623} .figura text.pide{fill:var(--aviso);font-size:19px}
 .figura .marca{stroke:var(--aviso);stroke-dasharray:4 5} .figura .corte,.figura .punteada{stroke:var(--borde);stroke-dasharray:3 6} .figura .suavel{stroke:var(--trazo)}
-.figura rect.dato{fill:var(--aviso)} .figura rect.pide{fill:#17211f;stroke:var(--aviso);stroke-width:2} .figura .caja{fill:var(--panel);stroke:var(--trazo);stroke-width:2} .figura .caja.prende{stroke:var(--bien)}
-.figura .hueco{fill:var(--panel)} .figura .borne{fill:#17211f;stroke:var(--texto);stroke-width:2} .figura .borne.si{stroke:var(--bien)} .figura .tapa{fill:#17211f} .figura .hueco2{fill:#17211f;stroke:var(--suave);stroke-width:2} .figura .punto{fill:var(--mal)}
+.figura rect.dato{fill:var(--aviso)} .figura rect.pide{fill:var(--hueco);stroke:var(--aviso);stroke-width:2} .figura .caja{fill:var(--panel);stroke:var(--trazo);stroke-width:2} .figura .caja.prende{stroke:var(--bien)}
+.figura .hueco{fill:var(--panel)} .figura .borne{fill:var(--hueco);stroke:var(--texto);stroke-width:2} .figura .borne.si{stroke:var(--bien)} .figura .tapa{fill:var(--hueco)} .figura .hueco2{fill:var(--hueco);stroke:var(--suave);stroke-width:2} .figura .punto{fill:var(--mal)}
 .lcd{display:inline-block;background:#c9d2bd;color:#1a2420;border-radius:4px;padding:1px 10px 2px;font:600 21px/1.35 var(--rotulo);font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0006 inset}
 .lcd small{font-size:14px;margin-left:3px} .bitacora li span.lcd{display:inline-block;color:#1a2420;font-size:21px;line-height:1.35;margin-top:4px} .tras{display:block;font-weight:400;margin-top:4px}
 .listo{display:flex;align-items:center;gap:12px;margin-top:2px} .hoy .listo h1{margin:0}
@@ -225,3 +226,62 @@ dialog h2{margin:0 0 6px} dialog textarea{min-height:96px;margin:12px 0}
 .primero .res li>span{flex:1;text-align:left;font-family:inherit} .res li>span:first-child{min-width:0} .tres>.boton,.dos>.boton{min-width:0;padding-inline:4px}
 @media(max-width:330px){.boton{font-size:18px} .res li>span:last-child{flex:0 1 auto;max-width:42%} .primero .res li>span:last-child{max-width:none} dl.datos div{flex-wrap:wrap;column-gap:14px;row-gap:0} dl.datos dd{margin-left:auto} .area .fila span:last-child{font-size:15px}}
 .figura .l.mal,.figura .l.g.mal{stroke:var(--mal)} .figura .nota{font-weight:600} .figura rect.falla{fill:var(--mal)} .figura .grande{font-size:24px;font-weight:600} .figura .l.bobina{stroke-width:9;stroke-linecap:butt;stroke:var(--bien)} .figura .l.bobina.mal{stroke:var(--mal)} .figura .l.bobina.aviso{stroke:var(--aviso)} .figura .l.g.aviso{stroke:var(--aviso)}
+
+/* ---------- El tablero: una sola regla para las dos apps ----------
+   Lo que se aprieta sobresale y se hunde. Lo que se lee es una chapa atornillada. Lo que se escribe es un hueco. Lo que se mide o se dibuja va en una pantalla oscura.
+   Verde: seguir, o bien. Ámbar: dato o falta. Rojo: mal, peligro o borrar. Nada se distingue solo por el color. */
+.boton{background:var(--marcha);color:#fff;border:3px solid var(--aro);border-radius:10px;box-shadow:0 4px 0 var(--canto),0 6px 9px #0004;margin-bottom:4px;transition:transform .07s,box-shadow .07s}
+.boton:active:not(:disabled){background:var(--marcha2);transform:translateY(3px);box-shadow:0 1px 0 var(--canto)}
+.boton.sec,.confianza .boton{background:var(--tecla);color:var(--texto);border:2px solid var(--trazo)}
+.boton.sec:active:not(:disabled),.confianza .boton:active:not(:disabled){background:var(--panel2)}
+.boton:disabled,.confianza .boton:disabled{background:none;color:var(--apagado);border:2px dashed var(--borde);box-shadow:none}
+.boton[aria-pressed=true]{background:var(--hueco);color:var(--texto);border:2px solid var(--texto);transform:translateY(3px);box-shadow:0 2px 5px #0005 inset}
+.op,.acc:not(.hecha):not(.no),.arranque button{background:var(--tecla);box-shadow:0 3px 0 var(--canto);transition:transform .07s,box-shadow .07s}
+.op:active,.acc:not(.hecha):not(.no):active,.arranque button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--canto)}
+.op[aria-checked=true]{border-color:var(--texto);background:var(--panel2)} .op[aria-checked=true] .marca{border-color:var(--texto)} .op.cuadro[aria-checked=true] .marca{border-color:var(--texto);background:var(--texto)} .op.cuadro[aria-checked=true] .marca::after{border-color:var(--panel2)}
+.opciones{gap:12px}
+.cuenta button{background:var(--tecla);box-shadow:0 3px 0 var(--canto)} .cuenta button:active{transform:translateY(2px);box-shadow:none}
+.aviso .boton{border-width:2px;margin-bottom:4px}
+
+/* La pregunta manda: primero se ve qué se pide y después se lee el caso */
+.pregunta{font:600 22px/1.25 var(--rotulo);margin-top:12px;text-wrap:pretty} .pregunta b{color:var(--aviso);font-size:1em;white-space:nowrap}
+
+/* Íconos: un solo trazo, del color del texto que acompañan */
+[data-i]::before{content:"";flex:none;display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-4px;margin-right:7px}
+nav button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;font-size:16px;line-height:1.1} nav button::before{width:24px!important;height:24px!important;margin:0!important} nav button[aria-current]{font-weight:600;border-top-color:var(--texto)}
+.salir[data-i]{display:inline-flex;align-items:center} .salir[data-i]::before{margin-right:4px} .salir[data-i=volver]::before{margin-left:-6px}
+a.salir{text-decoration:none}
+/* Un renglón que se abre lleva su flecha; uno que solo se lee, no */
+.renglones>:is(button,a){position:relative;padding-right:22px} .renglones>:is(button,a)::after{content:"";position:absolute;right:2px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--trazo);border-width:2px 2px 0 0;transform:rotate(45deg)} .renglones>:is(button,a):active{background:var(--panel2)}
+.enlace[data-i]{display:inline-flex;align-items:center;text-align:left}
+[data-i=volver]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>")}
+[data-i=editar]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20l1-4L16 5l3 3L8 19zM13 8l3 3'/></svg>")}
+[data-i=borrar]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/></svg>")}
+[data-i=copiar]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 8h12v12H8zM16 8V4H4v12h4'/></svg>")}
+[data-i=hoy]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v8M7.5 5.8a8 8 0 1 0 9 0'/></svg>")}
+[data-i=manual]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6'/></svg>")}
+[data-i=progreso]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 20v-8M12 20V5M19 20v-5'/></svg>")}
+[data-i=pista]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z'/></svg>")}
+[data-i=sumar]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v14M5 12h14'/></svg>")}
+/* Borrar se ve distinto antes de tocarlo y al confirmarlo */
+.borra{color:var(--mal)!important;text-decoration-color:var(--mal)!important} .boton.borra{border-color:var(--mal)}
+
+/* Resultado de la sesión de un vistazo: cada piloto lleva su signo */
+.luces{display:flex;gap:8px;margin-top:16px} .luces i{flex:1;max-width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 22px/1 var(--rotulo);border:3px solid var(--mal);color:var(--mal)} .luces i.bien{background:var(--marcha);border-color:var(--aro);color:#fff} .luces i.medio{border-color:var(--aviso);color:var(--aviso)}
+.tramo{grid-column:1/-1;display:flex;gap:3px;margin-top:8px} .tramo i{flex:1;max-width:56px;height:8px;border-radius:2px;border:1.5px solid var(--trazo)} .tramo i.hay{background:var(--bien);border-color:var(--bien)}
+.chapa.vacia{background:none;color:var(--suave);border:2px dashed var(--trazo);box-shadow:none;margin-top:18px} .chapa.vacia::before,.chapa.vacia::after{opacity:.55}
+.dias i.hecho{background:var(--bien)}
+
+/* Dibujos y calculadora: siempre pantalla oscura, también de día. Así un trazo verde o rojo significa lo mismo en los dos modos */
+.figura,.guia svg,.teclas{--texto:#eeeadf;--suave:#b3c1ba;--panel:#293935;--panel2:#33463f;--borde:#4c625a;--trazo:#7a9087;--bien:#97dbab;--aviso:#f3c66b;--mal:#ffa686;--malfondo:#51302a;--hueco:#17211f;color:var(--texto)}
+
+/* De día: gabinete gris claro, como los de verdad. Lo decide el teléfono */
+@media (prefers-color-scheme:light){
+  :root{color-scheme:light;--fondo:#e2e7e1;--panel:#d0d9d1;--panel2:#bfccc2;--borde:#adbbb1;--trazo:#5f7067;--suave:#40504a;--afuera:#c8d1ca;--tecla:#f3f6f2;--canto:#97a69c;
+    --texto:#17221f;--chapa:#fbfaf5;--chapa2:#dedcd0;--aro:#8c968e;--bien:#12603a;--aviso:#7a4f00;--mal:#a32e18;--malfondo:#f6ddd4;--apagado:#5d6963;--hueco:#fbfcfa}
+  .peligro{color:#4a170b} .pq p{color:var(--texto)}
+  .chapa,.lugar:not(.sin){background:linear-gradient(165deg,#fffefa,#fbfaf5 45%,#efede3);box-shadow:0 0 0 1px #0002,0 2px 4px #0003}
+  .gaveta{box-shadow:0 1px 0 #fff8 inset,0 3px 6px #0002} dialog::backdrop{background:#1a2420aa}
+  .boton,.boton.sec{box-shadow:0 4px 0 var(--canto),0 5px 7px #0002}
+  .piloto{box-shadow:0 0 0 1px #0003,0 0 12px #2d9a5a88}
+}

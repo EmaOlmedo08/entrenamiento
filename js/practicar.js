@@ -31,7 +31,9 @@ export function verEjercicio(ctx) {
 }
 
 const encabezado = ({ c, e, area }) => [h("div", { class: "tipo" }, h("span", {}, `${TIPOS[e.tipo]}, ${c.repaso ? "repaso" : "nuevo"}`), h("span", {}, area(e.area)))];
-const enunciado = ({ c, e }) => [h("p", { class: "enunciado" }, c.vars ? rellenar(e.enunciado, c.vars, e) : e.enunciado), figuras(e, "enunciado", c.vars)];
+/** Separa el caso de lo que se pregunta: la oración con el último «¿» o, si no hay, la última. */
+export function partir(t) { const o = t.trim().split(/(?<=[.?!:])\s+(?=[\p{Lu}¿«])/u), i = o.findLastIndex((x) => x.includes("¿")), n = i < 0 ? o.length - 1 : i; return [o.slice(0, n).join(" "), o.slice(n).join(" ")]; }
+const enunciado = ({ c, e }) => { const [caso, pide] = partir(e.enunciado), x = (t) => (c.vars ? rellenar(t, c.vars, e) : t); return [caso && h("p", { class: "enunciado" }, x(caso)), figuras(e, "enunciado", c.vars), h("p", { class: "pregunta" }, x(pide))]; };
 // Una medición con número se lee como en el instrumento; lo demás, como nota.
 const lectura = (t) => { const m = /^(\d[\d,.]*) ?(V|A|mA|Ω|bar|°C)\b\.?\s*(.*)$/u.exec(t); return m ? [h("span", { class: "lcd" }, m[1], h("small", {}, m[2])), m[3] && h("span", { class: "tras" }, m[3])] : t; };
 const enlaceMal = (ctx) => boton(ctx.marcada ? "Marcado para revisar" : "Esto está mal", ctx.marcar, "enlace");
@@ -39,7 +41,7 @@ function ayudas(ctx, noSale) {
   const { c, e } = ctx;
   return [c.pista && h("p", { class: "pista aparece" }, c.vars ? rellenar(e.pista, c.vars, e) : e.pista),
     h("div", { class: "enlaces" },
-      !c.pista && e.pista && boton("Ver una pista", () => { c.pista = true; ctx.pintar(true); }, "enlace"),
+      !c.pista && e.pista && boton("Ver una pista", () => { c.pista = true; ctx.pintar(true); }, "enlace", { "data-i": "pista" }),
       noSale && boton("No me sale", noSale, "enlace"), enlaceMal(ctx))];
 }
 /* Contestar y decir qué tan seguro estás es un solo toque. */
